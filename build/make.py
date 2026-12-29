@@ -427,8 +427,9 @@ const light=n=>{document.documentElement.classList.toggle('night',n);$('night').
 const bare=v=>{document.body.classList.toggle('bare',v);$('back').hidden=!v;$(v?'back':'bare').focus({preventScroll:true})};$('bare').onclick=()=>bare(true);$('back').onclick=()=>bare(false);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='h'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bare(!document.body.classList.contains('bare'))});
 $('night').onclick=()=>light(!document.documentElement.classList.contains('night'));{const t=document.documentElement.dataset.theme;light(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)}
-const TIERS=[[1,1],[.86,.88],[.74,.75],[.62,.62],[.5,.5]];let tier=0;
-const dpr=()=>Math.min(devicePixelRatio,touch?1.5:2,Math.sqrt(3e6/(innerWidth*innerHeight)))*TIERS[tier][0];
+// always drawn sharp when the view is still; only while it is being moved, and only on a machine that needs it, a little lighter
+const TIERS=[[1,1],[.86,.92],[.75,.84],[.66,.74],[.58,.65]];let tier=0,moving=false,rest=1;
+const dpr=()=>Math.min(devicePixelRatio,touch?1.5:2)*(moving?Math.min(rest,TIERS[tier][0]):rest);
 const size=()=>{const w=innerWidth,h=innerHeight,d=dpr();ren.setPixelRatio(d);ren.setSize(w,h);R.setSize(Math.round(w*d),Math.round(h*d));post.uniforms.res.value.set(Math.round(w*d),Math.round(h*d));post.uniforms.u.value=d*(h>900?1.12:1);paperT.setSize(Math.round(w*d),Math.round(h*d));ren.setRenderTarget(paperT);ren.render(grain,flat);ren.setRenderTarget(null);rig.aspect=cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.min(60,h*.05),w,h);cam.updateProjectionMatrix()};
 addEventListener('resize',size);size();go('City centre');
 const ck=new T.Clock;
@@ -438,14 +439,20 @@ shut=!!want.swing||sw.userData.move.rotation.y>.004;for(const k in mv){if(k=='sw
 if(!still){clock.value+=dt;if(life){drive(dt);rolling(dt)}}ctl.update(dt);steer(dt);post.uniforms.far.value=Math.max(170,cam.position.distanceTo(ctl.target));
 thin();ren.setRenderTarget(R);ren.setClearColor(0,0);ren.clear();ren.render(sc,cam);window.__info=ren.info.render.triangles;ren.setRenderTarget(null);ren.render(quad,flat);label();tubes.draw(dt);buses.draw(dt)}
 window.__sc=sc;window.__t={sc_:sc,lod,thin,herds,solid,stands,glide:dt=>{ctl.update(dt);steer(dt)},onSpan,span_,frame,cam:rig,eye:cam,ground2,roof,ctl,release:()=>{free_=false},ren,go,want,mv,drive,clock,fleet,lanes,trains,rolling,stock};
-$('msg').remove();// watch the clock: if frames come slowly draw a little less, and try for more again once it has been smooth for a while
-const setTier=n=>{tier=Math.max(0,Math.min(TIERS.length-1,n));lodK=TIERS[tier][1];size()};window.__t.setTier=setTier;
-let last=0,gaps=[],calm=0,skip=40,lid_=0,was=0,cap=0;const pace=now=>{const g=now-last;last=now;if(g>400||g<=0){skip=10;gaps=[];return}if(skip-->0)return;gaps.push(g);if(gaps.length<(g>60?12:40))return;const m=[...gaps].sort((a,b)=>a-b)[gaps.length>>1];gaps=[];
+$('msg').remove();// watch the clock while the view moves: if frames come slowly draw a little less next time, and try for more again after a smooth spell
+const setTier=n=>{n=Math.max(0,Math.min(TIERS.length-1,n));if(n==tier)return;tier=n;lodK=TIERS[tier][1];if(moving)size()};
+let last=0,gaps=[],slow=[],calm=0,skip=30,lid_=0,was=0,cap=0,quiet=0;const mid_=a=>a.sort((a,b)=>a-b)[a.length>>1],eyeP=V(0,0,0),eyeD=V(0,0,0),eyeN=V(0,0,0);
+const pace=(now,go_)=>{const g=now-last;last=now;if(go_){quiet=0;if(!moving){moving=true;if(tier)size();skip=Math.max(skip,3)}}else if(moving&&(quiet+=g)>260){moving=false;if(tier)size();skip=6;slow=[]}
+if(g>600||g<=0){skip=6;return}if(skip-->0)return;
+if(!moving){if(slow.length<24){slow.push(g);if(slow.length==24){const m=mid_(slow);if(m>45)ctl.autoRotate=false;if(m>95&&rest==1){rest=.8;size()}}}return}
+gaps.push(g);if(gaps.length<(g>60?8:24))return;const m=mid_(gaps);gaps=[];
 // some screens and battery savers hold everything to a fixed rate: if drawing less made no difference, go back to drawing well
-if(tier>=2&&was&&m>was*.93&&m<45){cap=m*1.2;was=0;lid_=0;setTier(0);skip=12;return}
-if(m>Math.max(23,cap)&&tier<TIERS.length-1){if(!tier)was=m;if(calm<0)lid_=tier+1;calm=0;setTier(tier+(m>42?2:1));skip=12}else if(m<Math.max(18.5,cap&&cap*.6)){if(++calm>12&&tier>lid_){calm=-6;setTier(tier-1);skip=12}}else calm=Math.min(calm,0)};window.__t.pace=pace;window.__t.tier=()=>tier;
+if(tier>=2&&was&&m>was*.93&&m<45){cap=m*1.2;was=0;lid_=0;setTier(0);skip=6;return}
+if(m>Math.max(23,cap)&&tier<TIERS.length-1){if(!tier)was=m;if(calm<0)lid_=tier+1;calm=0;setTier(tier+(m>42?2:1));skip=5}else if(m<Math.max(18.5,cap&&cap*.6)){if(++calm>10&&tier>lid_){calm=-6;setTier(tier-1);skip=5}}else calm=Math.min(calm,0)};
+const stirring=()=>{cam.getWorldDirection(eyeN);const L=Math.max(20,cam.position.distanceTo(ctl.target)),m=!!fly||fingers.size>0||(!ctl.autoRotate&&(cam.position.distanceTo(eyeP)>L*.0012||eyeN.distanceTo(eyeD)>.0012));eyeP.copy(cam.position);eyeD.copy(eyeN);return m};
+Object.assign(window.__t,{setTier,pace,stirring,tier:()=>tier,scale:()=>dpr()});
 {const gl=ren.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)&&!window.__hold){const p=document.createElement('p');p.textContent='Your browser is drawing this without the graphics card, so it will be slow. Turning on “graphics acceleration” in the browser’s settings should fix it.';p.style.maxWidth='34em';document.querySelector('header').append(p)}}
-if(!window.__hold)ren.setAnimationLoop(t=>{pace(t);frame()});
+if(!window.__hold)ren.setAnimationLoop(t=>{pace(t,stirring());frame()});
 }
 </script></body></html>
 '''
