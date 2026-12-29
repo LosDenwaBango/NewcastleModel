@@ -378,8 +378,10 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i)
 float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
 void main(){vec2 px=q*res;o=vec4(vn(px/(26.*u)),vn(px/(26.*u)+40.),fb(px/(90.*u)),fb(px/(5.*u)));}`})));grain.children[0].frustumCulled=false;
 
+// the only names on the map: Metro stations, the hospital, the ground, the two universities, and the sights
+const LABELS=new Set(["St James' Park","Grey's Monument",...'Tyne Bridge|Millennium Bridge|Swing Bridge|High Level Bridge|Central Station|Monument Metro|Haymarket Metro|St James Metro|Manors Metro|Jesmond Metro|Gateshead Metro|Royal Victoria Infirmary|Newcastle University|Northumbria University|Castle Keep|St Nicholas Cathedral|Theatre Royal|The Glasshouse|Baltic|Discovery Museum|Hancock Museum|Centre for Life|Civic Centre|Bessie Surtees House|The Guildhall|Town wall|Keelmen’s Hospital|Dunston Staiths'.split('|')]);
 const cam=new T.PerspectiveCamera(40,1,3,7000),rig=cam.clone(),ctl=new OrbitControls(rig,ren.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,zoomToCursor:true,zoomSpeed:.85,rotateSpeed:.7,maxPolarAngle:1.5,minDistance:20,maxDistance:3000,autoRotate:!still,autoRotateSpeed:.18});
-'''+tags+'''].map(([n,x,y,z])=>{const e=document.createElement('span');e.textContent=n;$('tags').append(e);return{e,p:V(x,y,z)}});
+'''+tags+''',['Monument Metro',-468,66,-690],['Jesmond Metro',26,60,-1662],['Gateshead Metro',103,66,694],['Newcastle University',-567.3,85,-1220.8],['Northumbria University',-98,66,-1178]].filter(t=>LABELS.has(t[0])).map(([n,x,y,z])=>{const e=document.createElement('span');e.textContent=n;$('tags').append(e);return{e,p:V(x,y,z)}});
 let show=true;$('names').onclick=()=>{show=!show;$('names').setAttribute('aria-pressed',show);$('tags').hidden=!show||tubes.on||buses.on};
 '''+label+'''
 const near=(o,dx,y,dz,ty=14)=>[V(o.position.x+dx,y,o.position.z+dz),V(o.position.x,ty,o.position.z)];

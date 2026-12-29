@@ -47,9 +47,9 @@ const d=p(ca,b1+.1);lan(ca,b1,1.7,g-.2,g+2.2,0,1,20)}
 house([[-64,-1617],[-42,-1622.5],[-38,-1609],[-59,-1602]],52.8,{s:21,n:2,gh:3});house([[-43,-1621],[-28,-1621],[-27.5,-1614],[-41,-1611]],51.8,{s:21,n:2,gh:3});crowd(-10,-1606,5,7);for(const[x,z,h]of[[-58,-1588,8],[-5,-1623,6]])D.trees.push(x,z,gy(x,z),h)}
 {// ---------- the corner of Jesmond Road and Osborne Road: retaining walls, rail bridges and tunnel mouths
 const q=(a,b,y0,y1,s,Y0=y0,Y1=y1)=>quad4([a[0],y0,a[1]],[b[0],Y0,b[1]],[a[0],y1,a[1]],[b[0],Y1,b[1]],s);
-for(const[br,R,o]of D.jcx.walls){const W=[];for(let i=0;i<R.length;i+=6)W.push(R.slice(i,i+6));const at=(w,k)=>[w[0]+w[4]*k,w[1]+w[5]*k];
-for(let i=0;i<W.length-1;i++){const a=W[i],b=W[i+1],ta=a[2]+1,tb=b[2]+1,la=Math.min(a[3],a[2]-.2)-1.5,lb=Math.min(b[3],b[2]-.2)-1.5;q(a,b,la,ta,21,lb,tb);q(at(a,.4),at(b,.4),a[2]-.5,ta,21,b[2]-.5,tb);quad4([a[0],ta,a[1]],[...at(a,.4)].flatMap((v,i)=>i?[ta,v]:[v]),[b[0],tb,b[1]],[...at(b,.4)].flatMap((v,i)=>i?[tb,v]:[v]),40);
-const A=at(a,3.8),B=at(b,3.8);quad4([a[0],a[2]+.05,a[1]],[A[0],a[2]+.05,A[1]],[b[0],b[2]+.05,b[1]],[B[0],b[2]+.05,B[1]],36)}
+for(const[br,R,o,m_=21,wide_=0,ho]of D.jcx.walls){const WD=wide_?5.3:3.8;const W=[];for(let i=0;i<R.length;i+=6)W.push(R.slice(i,i+6));const at=(w,k)=>[w[0]+w[4]*k,w[1]+w[5]*k];
+for(let i=0;i<W.length-1;i++){const a=W[i],b=W[i+1],ta=a[2]+1,tb=b[2]+1,la=Math.min(a[3],a[2]-.2)-1.5,lb=Math.min(b[3],b[2]-.2)-1.5;q(a,b,la,ta,m_,lb,tb);q(at(a,.4),at(b,.4),a[2]-.5,ta,m_,b[2]-.5,tb);quad4([a[0],ta,a[1]],[...at(a,.4)].flatMap((v,i)=>i?[ta,v]:[v]),[b[0],tb,b[1]],[...at(b,.4)].flatMap((v,i)=>i?[tb,v]:[v]),40);
+const A=at(a,WD),B=at(b,WD);quad4([a[0],a[2]+.05,a[1]],[A[0],ho?ho[i]:a[2]+.05,A[1]],[b[0],b[2]+.05,b[1]],[B[0],ho?ho[i+1]:b[2]+.05,B[1]],36)}
 if(o){const[x,z,y,h]=o,a=W[0],b=W.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],m=W[W.length>>1],n=[-m[4],-m[5]],P=(t,k)=>[x+d[0]*t+n[0]*k,z+d[1]*t+n[1]*k],T_=Math.min(y+4.5,m[2]-.8);q(P(-h,.12),P(h,.12),y-.4,T_,24);for(const s of[-1,1])q(P(s*h,.2),P(s*(h+.6),.2),y-.8,T_+.6,40);q(P(-h-.6,.2),P(h+.6,.2),T_,T_+.6,40)}}
 // square off the ground where two walls meet
 for(const[c,a,b,y]of[[[87.4,-1605.4],[-.4,-.92],[1,-.2],47.12],[[35.2,-1709.4],[-.2,1],[-1,-.2],48.95],[[114.6,-1455],[.2,1],[1,.1],46.08]]){const p=(i,j)=>[c[0]+a[0]*i+b[0]*j,c[1]+a[1]*i+b[1]*j];lid([[c,p(4.4,0),p(4.4,4.4),p(0,4.4)]],y,36)}
