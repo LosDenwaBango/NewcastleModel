@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Newcastle city model</title>
+<meta name="claude:search" content="An interactive 3D block model of Newcastle and Gateshead city centre, like a tabletop diorama. Drag to orbit round grey buildings with laser-surveyed heights, real hills and trees, St James' Park, Grey's Monument, Central Station and seven Tyne bridges led by a detailed green Tyne Bridge. Buttons jump between places, tilt and swing the moving bridges, and switch day to night.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#1b2a2b;--panel:#fffaf2ee;--line:#1b2a2b2e;--go:#1f6b4a;--sky:linear-gradient(#7fb0bd,#f1d3ae 62%,#f6dfc3)}
+:root.night{--ink:#f3ece0;--panel:#14232eee;--line:#f3ece033;--go:#7fd1a5;--sky:linear-gradient(#08121d,#1c3346 60%,#4a4a5e)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:16px/1.45 Overpass,"Trebuchet MS",sans-serif}
+#v,#v canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;left:12px;top:12px;pointer-events:none;max-width:86vw;background:var(--panel);padding:12px 16px 8px;border-radius:8px}
+h1{margin:0;font-size:clamp(20px,2.6vw,30px);line-height:1.05;font-weight:800}
+header p{margin:4px 0 0;font-size:15px}
+#tags span{position:absolute;left:0;top:0;padding:3px 9px 1px;border-radius:4px;background:var(--panel);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
+footer{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.r{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+button{flex:none;min-height:44px;padding:4px 13px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:600 15px Overpass,"Trebuchet MS",sans-serif;cursor:pointer}
+button:hover{border-color:currentColor}button:focus-visible{outline:3px solid var(--go);outline-offset:-3px}
+button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}.night button[aria-pressed=true]{color:#0c1a20}
+details{font-size:14px;max-width:560px;padding:8px 12px 6px;border-radius:6px;background:var(--panel)}summary{cursor:pointer;min-height:24px}details p{margin:6px 0}
+small{font-size:13px;padding:3px 9px 1px;border-radius:4px;background:var(--panel)}a{color:inherit}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-weight:600;pointer-events:none}
+@media(max-width:600px){header p{font-size:14px}button{font-size:14px;padding-inline:10px}footer{padding-inline:12px}}
+</style></head><body>
+<div id="v"></div><div id="tags"></div>
+<header><h1>Newcastle and Gateshead</h1><p>Drag to turn, scroll or pinch to zoom.</p></header>
+<p id="msg" role="status">Loading the map…</p>
+<footer>
+<div class="r" id="views"></div>
+<div class="r"><button id="tilt" aria-pressed="false">Tilt Millennium</button><button id="swing" aria-pressed="false">Open Swing Bridge</button><button id="night" aria-pressed="false">Night</button><button id="names" aria-pressed="true">Names</button></div>
+<details><summary>© OpenStreetMap contributors, © Environment Agency</summary>
+<p>Building outlines and streets are traced from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Ground, roof, bridge deck and tree heights come from the Environment Agency 1m laser survey (Open Government Licence), flown in 2017 and 2021.</p>
+<p>Blue-grey blocks have gone up since the survey, so their heights are guesses. Grey's Monument and the church spires are modelled by hand.</p></details>
+</footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+// map-view pixels to metres; origin is mid-river under the Tyne Bridge, x east, z south
+const at=(a,b)=>[(a*1.2603-1262.5)*.42849,(b*1.2603-1315)*.42849];
+
+// ---------- small kit: everything below is made of boxes ----------
+class Kit{
+  constructor(){this.g=[]}
+  add(g,m){if(m)g.applyMatrix4(m);g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');this.g.push(g);return this}
+  box(x,y,z,w,h,d){return this.add(new T.BoxGeometry(w,h,d),new T.Matrix4().makeTranslation(x,y+h/2,z))} // y is the underside
+  beam(a,b,w=.6,h=w){
+    const X=b.clone().sub(a),L=X.length();X.normalize();
+    const Z=Math.abs(X.y)>.999?V(0,0,1):X.clone().cross(V(0,1,0)).normalize(),Y=Z.clone().cross(X);
+    return this.add(new T.BoxGeometry(L,h,w),new T.Matrix4().makeBasis(X,Y,Z).setPosition(a.clone().lerp(b,.5)));
+  }
+  taper(x,y,z,w,d,h,k){const g=new T.CylinderGeometry(k*Math.SQRT1_2,Math.SQRT1_2,1,4,1);g.rotateY(Math.PI/4);g.scale(w,h,d);g.translate(x,y+h/2,z);const n=g.toNonIndexed();n.computeVertexNormals();return this.add(n)}
+  mesh(mat){const m=new T.Mesh(mergeGeometries(this.g),mat);m.castShadow=m.receiveShadow=true;return m}
+}
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.85,...o});
+const steel=mat('#3f9a6b',{roughness:.6}),granite=mat('#c9beac'),road=mat('#54595b'),pale=mat('#c3c2bd'),stone=mat('#aaa79f'),white=mat('#f4f3ee',{roughness:.4}),timber=mat('#8b8376');
+const span=(a,b)=>{const g=new T.Group(),[ax,az]=at(...a),[bx,bz]=at(...b);g.position.set((ax+bx)/2,0,(az+bz)/2);g.rotation.y=-Math.atan2(bz-az,bx-ax);g.userData.L=Math.hypot(bx-ax,bz-az);return g};
+
+// ---------- Tyne Bridge: 161.8 m span, crown 59 m, deck 26 m clear ----------
+function tyne(ground){
+  const g=span([850,770],[1165,1335]);g.position.set(0,0,0);
+  const S=new Kit,R=new Kit,G=new Kit,half=80.9,N=30,W=9.2,deck=28.6;
+  const low=u=>4+47.5*(1-(u/half)**2);
+  const deep=u=>{const e=1-Math.abs(u)/half;return 7.5+2.6*Math.sin(Math.PI*Math.min(1,e*1.15))*(1-e)-7.5*Math.max(0,1-e*9)**2};
+  const P=[];for(let i=0;i<=N;i++){const u=-half+2*half*i/N;P.push([u,low(u),low(u)+deep(u)])}
+  for(const s of[-1,1]){const z=s*W;
+    for(let i=0;i<=N;i++){const[u,a,b]=P[i];
+      if(i&&i<N)S.beam(V(u,a,z),V(u,b,z),.7);
+      if(i<N){const[v,c,d]=P[i+1];
+        S.beam(V(u,a,z),V(v,c,z),1.5,1.3).beam(V(u,b,z),V(v,d,z),1.5,1.3);
+        if(i&&i<N-1)i<N/2?S.beam(V(u,b,z),V(v,c,z),.6):S.beam(V(u,a,z),V(v,d,z),.6)}
+      if(a>deck+1.5)S.beam(V(u,deck,z),V(u,a,z),.42);else if(i&&i<N&&b<deck-3)S.beam(V(u,b,z),V(u,deck-2,z),.9);
+    }
+    // stiffening girder, footway edge and railings
+    S.box(0,deck-2.6,z,half*2,2.6,.7).box(0,deck+.2,s*12.3,half*2+12,.25,.2).box(0,deck+1.2,s*12.3,half*2+12,.18,.18);
+    for(let u=-84;u<=84;u+=3)S.box(u,deck,s*12.3,.14,1.3,.14);
+  }
+  for(let i=1;i<N;i++){const[u,a,b]=P[i],[v,c,d]=P[Math.min(N-1,i+1)];
+    S.beam(V(u,b,-W),V(u,b,W),.6);
+    if(a>deck+7){S.beam(V(u,a,-W),V(u,a,W),.6);
+      if(i<N-1){S.beam(V(u,b,-W),V(v,d,0),.4).beam(V(u,b,W),V(v,d,0),.4);
+        if(c>deck+7)S.beam(V(u,a,-W),V(v,c,W),.35).beam(V(u,a,W),V(v,c,-W),.35)}}
+  }
+  for(let u=-78;u<=78;u+=5.4)S.box(u,deck-2.2,0,.6,1.6,24);
+  // roadway from Pilgrim Street to Gateshead
+  const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),gnd=u=>ground(u*c,-u*s);
+  R.box(0,deck-.6,0,196,.6,17).box(0,deck-.5,-10.6,half*2+10,.6,3.4).box(0,deck-.5,10.6,half*2+10,.6,3.4);
+  for(const[a,b]of[[-98,-232],[98,232]]){const e=b<0?25.9:26.8,y=u=>deck+(e-deck)*(u-a)/(b-a),seg=(K,z,dy,w,h)=>K.beam(V(a,y(a)+dy,z),V(b,e+dy,z),w,h);
+    seg(R,0,-.3,17,.6);for(const z of[-8.4,-3,3,8.4])seg(S,z,-1.9,.6,2.6);for(const z of[-8.6,8.6])seg(S,z,.6,.2,1.2);
+    for(let u=a+Math.sign(b)*14;Math.abs(u)<Math.abs(b);u+=Math.sign(b)*22){const h=gnd(u),t=y(u)-3;
+      if(h<t-1.5)for(const z of[-6.5,6.5])S.add(new T.CylinderGeometry(1,1.1,t-h+2,8),new T.Matrix4().makeTranslation(u,(t+h-2)/2,z))}}
+  // Cornish granite towers
+  for(const s of[-1,1]){const u=s*91;
+    G.box(u,-1,0,17,6,35);
+    for(const z of[-13.4,13.4]){
+      G.box(u,4,z,14,24,8.2).taper(u,28,z,13,7.6,11,.93).box(u,39,z,12.8,1,7.8).taper(u,40,z,10.6,6,3,.86).taper(u,43,z,8,4.2,1.8,.7);
+      for(const d of[-3.8,0,3.8])G.box(u+d,6,z+Math.sign(z)*4.15,1.4,31,.7);
+      for(const d of[-1,1])G.box(u+d*7,6,z,.7,31,1.6)}
+    G.box(u,22,0,13,3.4,20);
+    for(const z of[-6,0,6])G.box(u,4,z,11,18.5,1.8);
+  }
+  g.add(S.mesh(steel),R.mesh(road),G.mesh(granite));return g;
+}
+
+// ---------- High Level Bridge: rail above, road slung below ----------
+function high(ground){
+  const g=span([478,935],[905,1535]),K=new Kit,R=new Kit,St=new Kit,L=g.userData.L,rd=26,rl=33.9,p=41.5,c0=-3;
+  K.box(0,rl-1.4,0,L,1.4,12);for(const z of[-6,6])K.box(0,rl,z,L,1,.3);
+  R.box(0,rd-.9,0,L,.9,12.4);
+  for(let k=-3;k<=3;k++){const u=c0+k*p;St.taper(u,-6,0,6,16,rd+5,.86).box(u,rd-1.4,0,5.4,1,14.6);for(const z of[-5,5])St.box(u,rd,z,3.4,rl-rd-1.4,2.2);
+    if(k<3)for(const z of[-6,-3.4,3.4,6]){let o;for(let i=0;i<=14;i++){const t=i/14,q=V(u+p*t,rd+(rl-rd-1.8)*4*t*(1-t),z);if(o)K.beam(o,q,.55,1);if(i%2==0&&i&&i<14)K.box(q.x,rd,z,.35,rl-rd-1.4,.35);o=q}}}
+  for(const s of[-1,1])for(let u=c0+s*(3*p+11);Math.abs(u)<L/2;u+=s*11){const[x,z]=[g.position.x+u*Math.cos(g.rotation.y),g.position.z-u*Math.sin(g.rotation.y)],h=ground(x,z);if(h<rl-2)St.box(u,h-3,0,2,rl-1.4-h+3,11)}
+  g.add(K.mesh(pale),R.mesh(road),St.mesh(stone));return g;
+}
+
+// ---------- Swing Bridge ----------
+function swing(ground){
+  const g=span([722,1035],[893,1259]),L=g.userData.L,F=new Kit,M=new Kit,c=5,d=6.6;
+  for(const s of[-1,1]){const w=L/2-c*s*-0-43.5;F.box(s*(43.5+w/2),d-1.6,0,w,1.6,14).box(s*45,-6,0,5,11,15).box(s*(43.5+w/2),d,-7,w,1.1,.4).box(s*(43.5+w/2),d,7,w,1.1,.4)}
+  for(const s of[-1,1]){const u=s*(L/2+26),q=ground(g.position.x+u*Math.cos(g.rotation.y),g.position.z-u*Math.sin(g.rotation.y));F.beam(V(s*L/2,d-.8,0),V(u,q-.5,0),14,1.6)}
+  F.add(new T.CylinderGeometry(8.5,9,10.5,28),new T.Matrix4().makeTranslation(0,-.6,0));
+  M.box(0,d-1.6,0,86,1.6,13.6);
+  const top=u=>d+1.8+5.6*(1-(Math.abs(u)/43)**1.6);
+  for(const z of[-6.6,6.6])for(let i=0;i<20;i++){const a=-43+i*4.3,b=a+4.3;M.beam(V(a,top(a),z),V(b,top(b),z),.6).beam(V(a,d,z),V(a,top(a),z),.35);i<10?M.beam(V(a,d,z),V(b,top(b),z),.3):M.beam(V(a,top(a),z),V(b,d,z),.3)}
+  for(const x of[-4,4])for(const z of[-6.6,6.6])M.box(x,d,z,.8,9.5,.8);
+  M.box(0,d+9,0,10,.7,15).box(0,d+9.7,0,4.6,3.4,4.6).add(new T.SphereGeometry(2.7,16,8,0,7,0,1.6),new T.Matrix4().makeTranslation(0,d+13,0)).box(0,d+15,0,.25,3,.25);
+  const m=new T.Group;m.add(M.mesh(white));g.add(F.mesh(stone),m);g.userData.move=m;
+  // timber jetty the bridge rests along when open
+  return g;
+}
+function jetty(){const K=new Kit;for(const[a,b,w]of[[[672,1262],[915,1100],13],[[800,1262],[868,1218],9]]){const p=V(at(...a)[0],-1,at(...a)[1]),q=V(at(...b)[0],-1,at(...b)[1]);K.beam(p,q,w,5)}return K.mesh(timber)}
+
+// ---------- Gateshead Millennium Bridge ----------
+function millennium(){
+  const h=4.9,g=span([1704,588],[1790,800]),L=g.userData.L,K=new Kit,B=new Kit,m=new T.Group;
+  const half=L/2,arch=t=>V(-half+L*t,4*t*(1-t)*46,4*t*(1-t)*19),dk=t=>V(-half+L*t,1.6*Math.sin(Math.PI*t),-31*Math.sin(Math.PI*t)**.8);
+  const n=40;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,w=.9+1.9*Math.sin(Math.PI*(a+b)/2);
+    K.beam(arch(a),arch(b),w*1.3,w).beam(dk(a),dk(b),7.6,.7);
+    for(const o of[-3.8,3.8])K.beam(dk(a).add(V(0,1,o)),dk(b).add(V(0,1,o)),.15)}
+  for(let i=3;i<=n-3;i+=2){const t=i/n;K.beam(arch(.12+.76*t),dk(t),.16)}
+  m.add(K.mesh(white));m.position.y=h;g.add(m);
+  for(const s of[-1,1])B.box(s*(half+1),-6,2,9,11,26).box(s*(half-5),-6,16,5,8,22);
+  g.add(B.mesh(stone));g.userData.move=m;return g;
+}
+
+// ---------- upstream bridges, on surveyed deck levels ----------
+const mid=b=>{const g=new T.Group,[ax,az]=b.a,[bx,bz]=b.b;g.position.set((ax+bx)/2,0,(az+bz)/2);g.rotation.y=-Math.atan2(bz-az,bx-ax);const L=Math.hypot(bx-ax,bz-az);
+  g.userData={L,y:u=>{const f=(u/L+.5)*(b.y.length-1),i=Math.max(0,Math.min(b.y.length-2,f|0));return b.y[i]+(b.y[i+1]-b.y[i])*(f-i)},g:u=>{const f=(u/L+.5)*(b.g.length-1),i=Math.max(0,Math.min(b.g.length-2,f|0));return b.g[i]+(b.g[i+1]-b.g[i])*(f-i)}};return g};
+function edward(b){const g=mid(b),L=g.userData.L,K=new Kit,St=new Kit,y=33.3;K.box(0,y-1,0,L,1,16);
+  for(const z of[-7,-2.4,2.4,7]){K.box(0,y-9.4,z,L,.9,.7);for(let u=-L/2,i=0;u<L/2-1;u+=7.3,i++){K.beam(V(u,i%2?y-1:y-9,z),V(u+7.3,i%2?y-9:y-1,z),.5);K.box(u,y-9,z,.4,8,.4)}}
+  for(const z of[-8,8])K.box(0,y,z,L,1.2,.2);for(const u of[-65,33,135])St.taper(u,-6,0,9,24,y-3.6,.86);St.box(-L/2+6,2,0,12,y-3,18);g.add(K.mesh(pale),St.mesh(stone));return g}
+function metro(b){const g=mid(b),{L,g:gd}=g.userData,K=new Kit,St=new Kit,a=-60,c=106,d=26.6,n=16,w=(c-a)/n;K.box(0,d-2.4,0,L,2.4,10.4);
+  const top=u=>d+9.5-3*Math.abs((u-(a+c)/2)/((c-a)/2))**2;
+  for(const z of[-5.2,5.2]){K.box(0,d,z,L,1.1,.25);for(let i=0;i<n;i++){const u=a+i*w,v=u+w;K.beam(V(u,top(u),z),V(v,top(v),z),.8);K.beam(V(u,d,z),V(u,top(u),z),.5);i%2?K.beam(V(u,top(u),z),V(v,d,z),.5):K.beam(V(u,d,z),V(v,top(v),z),.5)}K.beam(V(c,d,z),V(c,top(c),z),.5)}
+  for(let i=0;i<=n;i++)K.beam(V(a+i*w,top(a+i*w),-5.2),V(a+i*w,top(a+i*w),5.2),.4);
+  for(const u of[-146,-118,-90,a,c,136,160]){const h=Math.max(-6,gd(u)-3);if(gd(u)<d-5)St.box(u,h,0,4,d-2.4-h,9)}g.add(K.mesh(mat('#aebfc4')),St.mesh(stone));return g}
+function redheugh(b){const g=mid(b),{L,y,g:gd}=g.userData,K=new Kit,R=new Kit,p=[21,181],n=44;
+  const dep=u=>2.8+5.5*Math.max(0,...p.map(q=>1-Math.abs(u-q)/60))**2;
+  for(let i=0;i<n;i++){const u=-L/2+L*i/n,v=u+L/n,m=(u+v)/2,h=dep(m);K.beam(V(u,y(u)-.9-h/2,0),V(v,y(v)-.9-h/2,0),9,h);R.beam(V(u,y(u)-.4,0),V(v,y(v)-.4,0),16,.8);for(const z of[-8,8])K.beam(V(u,y(u)+.6,z),V(v,y(v)+.6,z),.25,1)}
+  for(let u=-250;u<L/2-20;u+=1){if(!p.includes(u)&&!((u+250)%62==0&&(u<-30||u>240)))continue;const h=Math.max(-6,gd(u)-3),t=y(u)-1-dep(u);if(t>gd(u)+3)K.box(u,h,0,p.includes(u)?6:3,t-h+.5,p.includes(u)?9:7)}
+  g.add(K.mesh(pale),R.mesh(road));return g}
+
+// ---------- scene ----------
+{
+let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch{$('msg').textContent='This model needs WebGL, which this browser has switched off.';throw 0}
+ren.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
+ren.toneMapping=T.ACESFilmicToneMapping;$('v').append(ren.domElement);
+ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','3D block model of the Tyne between Newcastle and Gateshead with four bridges');
+const sc=new T.Scene,cam=new T.PerspectiveCamera(40,1,3,7000),ctl=new OrbitControls(cam,ren.domElement);
+Object.assign(ctl,{enableDamping:true,maxPolarAngle:1.53,minDistance:45,maxDistance:3200,autoRotate:!still,autoRotateSpeed:.25});
+const hemi=new T.HemisphereLight,sun=new T.DirectionalLight;sun.castShadow=true;sun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches?2048:4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=1.1;
+Object.assign(sun.shadow.camera,{left:-1650,right:1650,top:1400,bottom:-1400,near:10,far:4600});sc.add(hemi,sun,sun.target);
+
+const D=await fetch('city.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{$('msg').textContent='The map data did not load. Try reloading the page.';throw 0});
+const{ext:[X0,Z0,X1,Z1],nx,nz,st}=D,hh=(i,j)=>D.h[Math.min(nz-1,Math.max(0,j))*nx+Math.min(nx-1,Math.max(0,i))]/10;
+const ground=(x,z)=>{const a=(x-X0)/st,b=(z-Z0)/st,i=a|0,j=b|0,u=a-i,v=b-j;return(hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v};
+const tex=await new T.TextureLoader().loadAsync('ground.jpg');tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+const land=new T.MeshStandardMaterial({map:tex,roughness:1}),quayTop=new T.MeshStandardMaterial({map:tex,roughness:1,side:T.DoubleSide});
+const uvs=g=>{const p=g.attributes.position,a=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){a[2*i]=(p.getX(i)-X0)/(X1-X0);a[2*i+1]=1-(p.getZ(i)-Z0)/(Z1-Z0)}g.setAttribute('uv',new T.BufferAttribute(a,2));return g};
+const put=(g,m,cast=true)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;sc.add(o);return o};
+
+// hills
+{const p=[],ix=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)p.push(Math.min(X1,X0+i*st),hh(i,j),Math.min(Z1,Z0+j*st));
+for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i;ix.push(a,a+nx,a+1,a+1,a+nx,a+nx+1)}
+const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();put(uvs(g),land)}
+// quaysides: exact bank lines at surveyed height, with their walls
+const edge=mat('#8f8a80',{side:T.DoubleSide}),cut=mat('#b7ab98',{side:T.DoubleSide}),deep=mat('#2c5a66',{side:T.DoubleSide});
+const pair=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
+for(const L of D.banks){const top=[],wall=[];
+  for(let i=0;i<L.length-6;i+=6){const[x,z,y,X,Z,Y,x2,z2,y2,X2,Z2,Y2]=L.slice(i,i+12);
+    top.push(x,y,z,x2,y2,z2,X,Y,Z,X,Y,Z,x2,y2,z2,X2,Y2,Z2);wall.push(x,y,z,x,-6,z,x2,y2,z2,x2,y2,z2,x,-6,z,x2,-6,z2)}
+  for(const[a,m,c]of[[top,quayTop,false],[wall,edge,true]]){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();put(m===edge?g:uvs(g),m,c)}}
+// cut sides of the model
+{const q=[],w=[];const wall=(x,z,x2,z2,a,b)=>{const t=a<0&&b<0?w:q;a=Math.max(a,0);b=Math.max(b,0);if(t===w)a=b=-.05;t.push(x,a,z,x,-16,z,x2,b,z2,x2,b,z2,x,-16,z,x2,-16,z2)};
+for(let i=0;i<nx-1;i++)for(const j of[0,nz-1]){const z=j?Z1:Z0;wall(X0+i*st,z,Math.min(X1,X0+(i+1)*st),z,hh(i,j),hh(i+1,j))}
+for(let j=0;j<nz-1;j++)for(const i of[0,nx-1]){const x=i?X1:X0;wall(x,Z0+j*st,x,Math.min(Z1,Z0+(j+1)*st),hh(i,j),hh(i,j+1))}
+for(const[a,m]of[[q,cut],[w,deep]]){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();put(g,m)}}
+
+// buildings
+{const G=[];D.b.forEach(([lo,hi,neu,...rings],k)=>{const r=rings.map(a=>pair(a).map(([x,z])=>new T.Vector2(x,-z))),s=new T.Shape(r[0]);s.holes=r.slice(1).map(h=>new T.Path(h));
+  let g=new T.ExtrudeGeometry(s,{depth:hi-lo,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,lo,0);if(g.index)g=g.toNonIndexed();g.deleteAttribute('uv');
+  const j=(Math.abs(rings[0][0]*7+rings[0][1]*3)|0)%17/17,c=neu?new T.Color('#8fa9b8'):new T.Color().setHSL(.09,.05,.66+.12*j),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));G.push(g)});
+put(mergeGeometries(G),new T.MeshStandardMaterial({vertexColors:true,roughness:.95}))}
+// spires and column too slender for the survey to catch whole
+{const K=new Kit;
+{const x=-360.5,z=-223.5;for(const i of[-1,1])for(const j of[-1,1])K.taper(x+i*4.2,60,z+j*4.2,2.2,2.2,10,.05),K.beam(V(x+i*4,63,z+j*4),V(x,71,z),.9);K.taper(x,69,z,3,3,11,.04)}
+K.box(-56.5,30,-229.3,6.6,17,6.6).taper(-56.5,47,-229.3,5.8,5.8,19,.03);
+K.box(-853.4,50,-127.9,6.4,18,6.4).taper(-853.4,68,-127.9,6,6,36,.02);
+for(const i of[-1,1])for(const j of[-1,1])K.box(-278+i*8,24,-91+j*7,4,28.5,4);
+const x=-452.9,z=-652.8,y=ground(x,z);K.box(x,y-1,z,7,3,7).box(x,y+2,z,5,5.5,5).add(new T.CylinderGeometry(1.35,1.6,27,20),new T.Matrix4().makeTranslation(x,y+21,z)).box(x,y+34.5,z,3.8,.9,3.8).add(new T.CylinderGeometry(1,1.1,1.8,12),new T.Matrix4().makeTranslation(x,y+36.2,z)).add(new T.CylinderGeometry(.35,.65,3.4,8),new T.Matrix4().makeTranslation(x,y+38.8,z)).add(new T.SphereGeometry(.38,8,6),new T.Matrix4().makeTranslation(x,y+40.8,z));
+sc.add(K.mesh(mat('#c9bfae')))}
+// surveyed surfaces: a grid with its rim snapped to the mapped outline, and straight sides
+const F={},gx1=x=>Math.max(X0,Math.min(X1,x)),gz1=z=>Math.max(Z0,Math.min(Z1,z));
+function surface(f,{thick=0,tint=null,soft=0}={}){const n=f.nx*f.nz,P=new Float32Array(n*3),ok=(i,j)=>i>=0&&j>=0&&i<f.nx&&j<f.nz&&f.h[j*f.nx+i]>-999,full=(i,j)=>ok(i,j)&&ok(i+1,j)&&ok(i,j+1)&&ok(i+1,j+1);
+for(let j=0;j<f.nz;j++)for(let i=0;i<f.nx;i++){const k=j*f.nx+i;let h=f.h[k]/10;if(soft&&ok(i,j)){let s=0,c=0;for(let a=-soft;a<=soft;a++)for(let b=-soft;b<=soft;b++)if(ok(i+a,j+b))s+=f.h[(j+b)*f.nx+i+a]/10,c++;h=s/c}
+P[k*3]=f.x+(i*f.ux-j*f.uz)*f.s;P[k*3+1]=h;P[k*3+2]=f.z+(i*f.uz+j*f.ux)*f.s}
+for(let i=0;i<f.sn.length;i+=3){P[f.sn[i]*3]=f.sn[i+1];P[f.sn[i]*3+2]=f.sn[i+2]}
+const q=[],c=[],col=new T.Color,tri=(a,b,d,side)=>{for(const v of[a,b,d])q.push(...v);if(tint){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,up=Math.abs(ny)/(Math.hypot(nx,ny,nz)||1);col.set(side?tint[2]:up<.84?tint[1]:tint[0]);for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)}},
+v=k=>[P[k*3],P[k*3+1],P[k*3+2]],wall=(a,b)=>{const A=v(a),B=v(b),lo=w=>[w[0],thick?w[1]-thick:Math.min(w[1]-.1,ground(gx1(w[0]),gz1(w[2]))-2),w[2]],C=lo(A),E=lo(B);tri(A,C,B,1);tri(B,C,E,1)};
+const E=new Map,face=(...k)=>{tri(v(k[0]),v(k[1]),v(k[2]));for(let i=0;i<3;i++){const s=k[i],t=k[(i+1)%3],r=t+'_'+s;E.has(r)?E.delete(r):E.set(s+'_'+t,[s,t])}};
+for(let j=0;j<f.nz-1;j++)for(let i=0;i<f.nx-1;i++){const a=j*f.nx+i,b=a+f.nx,k=[[a,ok(i,j)],[b,ok(i,j+1)],[b+1,ok(i+1,j+1)],[a+1,ok(i+1,j)]].filter(e=>e[1]).map(e=>e[0]);if(k.length==4){face(a,b,a+1);face(a+1,b,b+1)}else if(k.length==3)face(...k)}
+if(thick>=0)for(const[s,t]of E.values())wall(t,s);
+const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(q,3));if(tint)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
+const two={side:T.DoubleSide};
+for(const f of D.fields){const a=f.nx*f.s/2,b=f.nz*f.s/2;F[f.n]=V(f.x+a*f.ux-b*f.uz,f.g,f.z+a*f.uz+b*f.ux);
+if(f.n=='station')put(surface(f,{soft:1,tint:['#c3cbc9','#98a19f','#b5ada0']}),new T.MeshStandardMaterial({vertexColors:true,roughness:.6,...two}));
+else{const g=surface(f,{soft:2});g.deleteAttribute('normal');const w=mergeVertices(g,.05);w.computeVertexNormals();put(w,mat('#cfd6d6',{roughness:.28,metalness:.35,...two}))}}
+// St James' Park: stands and cantilever roof swept round the pitch, on the mapped outline and surveyed heights
+{const s=D.stadium,n=s.r.length/5,q={seat:[],roof:[],wall:[],trim:[]};F.stjames=V(s.c[0],s.g,s.c[1]);
+const R=i=>{const[a,b,c,d,h]=s.r.slice((i%n)*5,(i%n)*5+5);return{at:(t,y)=>[a+(c-a)*t,y,b+(d-b)*t],h}},quad=(k,a,b,c,d)=>q[k].push(...a,...b,...c,...c,...b,...d);
+for(let i=0;i<n;i++){const A=R(i),B=R(i+1),g=s.g,m=(A.h-g)*.42,k=(B.h-g)*.42;
+quad('seat',A.at(.02,g+1),B.at(.02,g+1),A.at(.45,g+m*.8),B.at(.45,g+k*.8));quad('trim',A.at(.45,g+m*.8),B.at(.45,g+k*.8),A.at(.45,g+m*1.1),B.at(.45,g+k*1.1));quad('seat',A.at(.45,g+m*1.1),B.at(.45,g+k*1.1),A.at(.9,A.h-6),B.at(.9,B.h-6));
+quad('trim',A.at(0,g-.5),B.at(0,g-.5),A.at(.02,g+1),B.at(.02,g+1));
+quad('wall',A.at(1,ground(...[A.at(1,0)[0],A.at(1,0)[2]])-2),B.at(1,ground(...[B.at(1,0)[0],B.at(1,0)[2]])-2),A.at(1,A.h-2.2),B.at(1,B.h-2.2));
+const a=.16;quad('roof',A.at(a,A.h+1.5),B.at(a,B.h+1.5),A.at(1.01,A.h),B.at(1.01,B.h));quad('roof',A.at(a,A.h),B.at(a,B.h),A.at(1.01,A.h-2.2),B.at(1.01,B.h-2.2));quad('trim',A.at(a,A.h),B.at(a,B.h),A.at(a,A.h+1.5),B.at(a,B.h+1.5));quad('trim',A.at(1.01,A.h-2.2),B.at(1.01,B.h-2.2),A.at(1.01,A.h),B.at(1.01,B.h))}
+for(const[k,c]of[['seat','#4b5157'],['roof','#e6e8e5'],['wall','#c6c1b8'],['trim','#f7f7f4']]){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(q[k],3));g.computeVertexNormals();put(g,mat(c,{...two,roughness:.8}),k!='wall')}
+const K=new Kit;for(let i=0;i<n;i+=4){const A=R(i);if(A.h-s.g>38)K.beam(V(...A.at(.2,A.h+1.8)),V(...A.at(.99,A.h+3.2)),.7,.9)}sc.add(K.mesh(white))}
+// motorway cutting in finer ground, then the raised roads on their piers
+{const m=new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:1,...two});for(const f of D.cuts)put(uvs(surface(f,{thick:-1,tint:['#fff','#cdc6bb','#fff']})),m);
+const C=new Kit,O=new Kit;for(const[x,z,dx,dz,y,top,w]of[[-21,-836,.27,-.96,31.2,38,32],[-37.5,-751,-.13,.99,31.2,38.4,32],[-124,-411,.6,-.8,23,29.2,30],[-160,-331,.05,1,22,28.6,30]]){const s=V(-dz,0,dx),o=V(x,0,z),q=(a,b,c)=>o.clone().addScaledVector(s,a).add(V(dx*c,b,dz*c));
+C.beam(q(-w/2,(y+top)/2-.6,0),q(w/2,(y+top)/2-.6,0),2.4,top-y+2.2);C.beam(q(-w/2,top+.7,.4),q(w/2,top+.7,.4),2.8,1.1);for(const c of[-w/4,w/4])O.beam(q(c-w/4+1.3,y+2.6,1.3),q(c+w/4-1.3,y+2.6,1.3),.4,5.2)}
+sc.add(C.mesh(stone),O.mesh(mat('#16191c')))}
+{const g=mergeGeometries(D.decks.map(f=>surface(f,{thick:1.3})));put(uvs(g),quayTop);
+const K=new Kit;for(let i=0;i<D.piers.length;i+=4){const[x,z,a,b]=D.piers.slice(i,i+4);K.box(x,a-2,z,b-a>14?3:1.5,b-a+.9,b-a>14?3:1.5)}sc.add(K.mesh(pale))}
+// railways: on arches where the survey shows them raised
+{const K=new Kit;for(const r of D.rails)for(let i=0;i<r.length-4;i+=4){const[x,z,y,g,x2,z2,y2,g2]=r.slice(i,i+8);if(y-g>2||y2-g2>2){K.beam(V(x,y-.8,z),V(x2,y2-.8,z2),12,1.7);if(i%8==0&&y-g>4)K.beam(V(x,g-3,z),V(x,y-1.4,z),8,2.8)}}
+sc.add(K.mesh(stone))}
+// trees
+{const n=D.trees.length/4,A=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat('#6f8f5c',{flatShading:true}),n),B=new T.InstancedMesh(new T.CylinderGeometry(.5,.7,1,5),mat('#7a6653'),n),m=new T.Matrix4,q=new T.Quaternion,c=new T.Color;
+for(let i=0;i<n;i++){const[x,z,y,h]=D.trees.slice(i*4,i*4+4),w=Math.min(5.2,1.3+h*.27);A.setMatrixAt(i,m.compose(V(x,y+h*.62,z),q.setFromAxisAngle(V(0,1,0),i),V(w,h*.42,w)));A.setColorAt(i,c.setHSL(.24+.05*((i*.618)%1),.24,.4+.12*((i*.37)%1)));B.setMatrixAt(i,m.compose(V(x,y+h*.15,z),q,V(1,h*.4,1)))}
+A.material.color.set('#fff');A.castShadow=B.castShadow=true;A.receiveShadow=true;sc.add(A,B)}
+
+const tb=tyne(ground),hl=high(ground),sw=swing(ground),mb=millennium();const kb=edward(D.br.edward),qb=metro(D.br.metro),rb=redheugh(D.br.redheugh);sc.add(tb,hl,sw,mb,kb,qb,rb,jetty());
+
+// river: a real reflection, rippled
+const water=new Reflector(new T.PlaneGeometry(X1-X0,Z1-Z0),{textureWidth:1024,textureHeight:1024,multisample:4,shader:{name:'river',
+uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0},sky:{value:new T.Color},deep:{value:new T.Color}},
+vertexShader:`uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform vec3 color,sky,deep;uniform sampler2D tDiffuse;uniform float t;varying vec4 u;varying vec3 w;
+void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);
+float a=sin(p.x*.31+p.y*.17+t*.9)+sin(p.x*-.13+p.y*.43-t*.7)+.6*sin(p.x*.83+p.y*.71+t*1.6)+.5*sin(p.x*1.3-p.y*1.1-t*1.9);
+vec2 uv=u.xy/u.w+vec2(a*.0022,a*.006)*clamp(240./d,.25,1.);vec4 r=texture2D(tDiffuse,uv);
+vec3 s=mix(sky,r.rgb,r.a);float f=pow(1.-max(normalize(cameraPosition-w).y,0.),2.2);
+gl_FragColor=vec4(mix(deep,s,.16+.68*f)+a*.006*clamp(260./d-.3,0.,1.),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}});
+water.rotation.x=-Math.PI/2;water.position.set((X0+X1)/2,0,(Z0+Z1)/2);sc.add(water);
+
+// lighting
+function light(n){document.documentElement.classList.toggle('night',n);$('night').setAttribute('aria-pressed',n);
+hemi.color.set(n?'#5f7ea6':'#dcebf2');hemi.groundColor.set(n?'#1a1d2a':'#a58f74');hemi.intensity=n?.75:1.5;
+sun.color.set(n?'#a9c3ff':'#ffe2b8');sun.intensity=n?.7:3.3;sun.target.position.set(40,0,-250);sun.position.set(...(n?[-1200,1500,-1000]:[1300,1150,650]));
+ren.toneMappingExposure=n?1:.92;const u=water.material.uniforms;u.sky.value.set(n?'#1b3145':'#cfd3c4');u.deep.value.set(n?'#07151d':'#2a5a62');
+steel.emissive.set(n?'#1f8a58':'#000');steel.emissiveIntensity=.55;white.emissive.set(n?'#8f7fe0':'#000');white.emissiveIntensity=.6;ren.shadowMap.needsUpdate=true}
+
+// labels
+const tags=[['Tyne Bridge',0,66,0],["St James' Park",F.stjames.x,118,F.stjames.z],["Grey's Monument",-453,90,-653],['Central Station',F.station.x,64,F.station.z],['St Nicholas Cathedral',-360,86,-223],['Civic Centre',-335,104,-1200],['The Glasshouse',F.glasshouse.x,62,F.glasshouse.z],['Baltic',at(1950,800)[0],54,at(1950,800)[1]],['Millennium Bridge',mb.position.x-14,58,mb.position.z],['Swing Bridge',sw.position.x,27,sw.position.z],['High Level Bridge',hl.position.x,42,hl.position.z],['Castle Keep',-278,62,-91],['Queen Elizabeth II Bridge',qb.position.x,44,qb.position.z],['King Edward VII Bridge',kb.position.x,42,kb.position.z],['Byker Bridge',870,54,-770],['Ouseburn Viaduct',790,58,-905],['Ouseburn',905,34,-560],['Central Motorway',-70,56,-900],['Redheugh Bridge',rb.position.x+60,46,rb.position.z+90]].map(([n,x,y,z])=>{const e=document.createElement('span');e.textContent=n;$('tags').append(e);return{e,p:V(x,y,z)}});
+let show=true;$('names').onclick=()=>{show=!show;$('names').setAttribute('aria-pressed',show);$('tags').hidden=!show};
+const fits=[];
+function label(){if(!show)return;fits.length=0;const W=innerWidth,H=innerHeight;for(const{e,p}of tags){const q=p.clone().project(cam),x=(q.x+1)/2*W,y=(1-q.y)/2*H,w=e.offsetWidth||110;
+const ok=q.z<1&&x>w/2&&x<W-w/2&&y>(x<430?120:30)&&y<H-150&&!fits.some(f=>Math.abs(f[0]-x)<(f[2]+w)/2+4&&Math.abs(f[1]-y)<26);
+e.style.visibility=ok?'':'hidden';if(ok){fits.push([x,y,w]);e.style.transform=`translate(${x-w/2}px,${y-24}px)`}}}
+
+// views
+const near=(o,dx,y,dz,ty=14)=>[V(o.position.x+dx,y,o.position.z+dz),V(o.position.x,ty,o.position.z)];
+const views={'City centre':[V(560,430,520),V(-230,20,-300)],'Tyne Bridge':[V(232,58,-152),V(-6,26,4)],'On the deck':[V(-62,35,-112),V(10,37,18)],"Grey's Monument":[V(-330,112,-500),V(-462,60,-672)],"St James' Park":[F.stjames.clone().add(V(210,190,240)),F.stjames.clone().add(V(0,18,0))],'Central Station':[F.station.clone().add(V(-120,120,210)),F.station.clone().add(V(0,8,-10))],'Central Motorway':[V(20,72,-590),V(-36,33,-752)],'Motorway flyover':[V(116,70,-1128),V(44,43,-1226)],'Ouseburn':[V(1010,105,-230),V(890,14,-640)],'Quayside':[V(40,210,60),V(0,0,-130)],'Swing Bridge':near(sw,92,38,-62,8),'High Level':near(hl,-150,40,105,20),'Millennium':near(mb,150,44,-40,16),'All seven bridges':[V(420,170,-120),V(-330,10,300)],'From above':[V(40,2250,330),V(40,0,-230)]};
+let fly=null;
+const go=n=>{const[p,t]=n=='Swing Bridge'&&cam.aspect<1?near(sw,46,125,-30,6):views[n],k=Math.max(1,Math.min(1.7,1.25/cam.aspect)),e=n=='On the deck'?p.clone():t.clone().add(p.clone().sub(t).multiplyScalar(k));
+for(const b of $('views').children)b.setAttribute('aria-pressed',b.textContent==n);
+if(still||!fly&&!go.up){cam.position.copy(e);ctl.target.copy(t);go.up=1}else fly={a:cam.position.clone(),b:e,c:ctl.target.clone(),d:t,k:0}};
+for(const n in views){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ctl.autoRotate=false;go(n)};$('views').append(b)}
+ctl.addEventListener('start',()=>{ctl.autoRotate=false;fly=null});
+
+// moving bridges
+const mv={tilt:[mb.userData.move,'x',.7],swing:[sw.userData.move,'y',Math.PI/2]},want={tilt:0,swing:0};
+for(const k in mv)$(k).onclick=()=>{want[k]^=1;$(k).setAttribute('aria-pressed',!!want[k])};
+$('night').onclick=()=>light(!document.documentElement.classList.contains('night'));
+const th=document.documentElement.dataset.theme;light(th?th=='dark':matchMedia('(prefers-color-scheme:dark)').matches);
+
+const size=()=>{const w=innerWidth,h=innerHeight;ren.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.min(60,h*.05),w,h);cam.updateProjectionMatrix()};addEventListener('resize',size);size();go('City centre');
+const clock=new T.Clock;
+function frame(){const dt=Math.min(.05,clock.getDelta());
+if(fly){fly.k=Math.min(1,fly.k+dt/1.5);const s=fly.k*fly.k*(3-2*fly.k);cam.position.lerpVectors(fly.a,fly.b,s);cam.position.y+=Math.sin(Math.PI*s)*25;ctl.target.lerpVectors(fly.c,fly.d,s);if(fly.k==1)fly=null}
+for(const k in mv){const[o,ax,m]=mv[k],to=want[k]*m,d=to-o.rotation[ax];if(Math.abs(d)>1e-4){o.rotation[ax]+=still?d:Math.sign(d)*Math.min(Math.abs(d),dt*m/5);ren.shadowMap.needsUpdate=true}}
+if(!still)water.material.uniforms.t.value+=dt;ctl.update(dt);ren.render(sc,cam);label()}
+window.__t={frame,cam,ctl,ren,go,want,mv};
+$('msg').remove();if(!window.__hold)ren.setAnimationLoop(frame);
+}
+</script></body></html>

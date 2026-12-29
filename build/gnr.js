@@ -1,0 +1,51 @@
+{// ---------- the Great North Road trench: board-marked concrete walls, the long ramp up from town, and the library's forecourt
+const rows=a=>{const r=[];for(let i=0;i<a.length;i+=4)r.push(a.slice(i,i+4));return r},gp=D.cuts.find(c=>c.n=='gnr'),hy=(x,z)=>{const a=Math.max(0,Math.min(gp.nx-1.001,(x-gp.x)/gp.s)),b=Math.max(0,Math.min(gp.nz-1.001,(z-gp.z)/gp.s)),i=a|0,j=b|0,u=a-i,v=b-j,q=(j*gp.nx+i),h=gp.h;return((h[q]*(1-u)+h[q+1]*u)*(1-v)+(h[q+gp.nx]*(1-u)+h[q+gp.nx+1]*u)*v)/10};
+// s: which way the high ground lies
+const wall=(R,s,cap,e=0)=>{for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1],hi=c=>Math.max(c[2],c[3])+Math.min(1.1,Math.max(.2,(c[2]-c[3])*.5)),P=(c,o,y)=>[c[0]+s*o,y,c[1]],ta=hi(a),tb=hi(b);
+quad4(P(a,-.12-e,a[3]-1.5),P(a,-.12-e,ta),P(b,-.12-e,b[3]-1.5),P(b,-.12-e,tb),4);quad4(P(a,-.2-e,ta),P(a,.32,ta),P(b,-.2-e,tb),P(b,.32,tb),21);quad4(P(a,.28,a[2]-.4),P(a,.28,ta),P(b,.28,b[2]-.4),P(b,.28,tb),4);
+if(cap)quad4(P(a,.28,a[2]+.06),P(a,cap,hy(a[0]+s*Math.max(1.4,cap),a[1])+.06),P(b,.28,b[2]+.06),P(b,cap,hy(b[0]+s*Math.max(1.4,cap),b[1])+.06),cap>2?13:21);
+near(()=>{for(let k=0;k<3;k++){const t=k/3,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,l=a[3]+(b[3]-a[3])*t,h=ta+(tb-ta)*t;if(h-l>2.4)quad4([x-s*(.15+e),l,z-.05],[x-s*(.15+e),h-.2,z-.05],[x-s*(.15+e),l,z+.05],[x-s*(.15+e),h-.2,z+.05],43)}})}};
+const W=rows(D.gnr.w),E=rows(D.gnr.e),I=rows(D.gnr.i);wall(W,-1,2.4,.5);wall(E,1,2.6);wall(I,1,1);wall(rows(D.gnr.m),-1,0,.6);
+// the slip road climbs to the roundabout deck between two solid walls
+{const L=D.lanes.map(l=>l[2]).find(p=>{const n=p.length;return Math.hypot(p[n-4]+389.2,p[n-2]+1557.7)<6||Math.hypot(p[0]+389.2,p[2]+1557.7)<6}),Q=[];for(let i=0;i<L.length;i+=4)if(L[i+2]>-1609)Q.push(L.slice(i,i+3));if(Q[0][2]>Q.at(-1)[2])Q.reverse();
+const T_=i=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2]);return[-(b[2]-a[2])/l,(b[0]-a[0])/l]},P=(i,s)=>{const n=T_(i);return[Q[i][0]+n[0]*s,Q[i][2]+n[1]*s]};
+for(let i=0;i<Q.length;i++)for(const s of[-2.95,2.95]){const a=P(i,s),ya=Q[i][1]-.25;if(i<Q.length-1){const b=P(i+1,s),yb=Q[i+1][1]-.25;quad4([a[0],Math.min(ya-.1,hy(...a)-1.5),a[1]],[a[0],ya,a[1]],[b[0],Math.min(yb-.1,hy(...b)-1.5),b[1]],[b[0],yb,b[1]],4)}}
+const a=P(0,-2.95),b=P(0,2.95),y=Q[0][1]-.25;quad4([a[0],y-9,a[1]],[a[0],y,a[1]],[b[0],y-9,b[1]],[b[0],y,b[1]],4)}
+// the ramp: tarmac beside the wall, split by a white line, climbing about five metres to the library
+const strip=(z0,z1,o0,o1,slot,dy)=>{const L=[];for(const c of E)if(c[1]>=z0&&c[1]<=z1)L.push(c);for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],q=(c,o)=>[c[0]+o,hy(c[0]+Math.max(o,1.4),c[1])+dy,c[1]];quad4(q(a,o0),q(a,o1),q(b,o0),q(b,o1),slot)}};
+strip(-1449,-1322,.6,2.9,11,.17);strip(-1449,-1322,2.9,5.3,11,.17);strip(-1449,-1322,2.75,2.93,33,.23);
+near(()=>{for(const c of E)if(c[1]>-1444&&c[1]<-1330&&Math.round(c[1]/4)%5==0){const x=c[0]+5.6,y=hy(x,c[1]);taper(x,c[1],.12,.08,y-.3,y+4.6,59,6);box6(x-.4,y+4.5,c[1],1,.18,.4,24)}});
+// forecourt: brick paving draped over the ground, the ring of concrete seats, people with room to stand
+const PL=[[-367.6,-1446],[-371.8,-1480],[-374.2,-1499],[-352,-1498],[-336.4,-1490],[-356,-1475.2],[-362.3,-1448]],ins=(x,z)=>{let c=false;for(let i=0,j=PL.length-1;i<PL.length;j=i++){const a=PL[i],b=PL[j];if(a[1]>z!=b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+for(let x=-376;x<-336;x+=2)for(let z=-1500;z<-1446;z+=2){if(!ins(x+1,z+1))continue;const wx=Math.max(...[z,z+2].map(t=>{const c=E.find(e=>e[1]>=t);return c?c[0]:-1e3}),x>-380&&z<-1500?-1e3:-1e3)+1.3;if(x+2<wx)continue;const q=(a,b)=>{a=Math.max(a,wx);return[a,hy(Math.max(a,wx+.6),b)+.09,b]};quad4(q(x,z),q(x+2,z),q(x,z+2),q(x+2,z+2),13)}
+{const c=[-361.5,-1488.5],y=hy(...c),n=14,ring=(r0,r1,y0,y1,s,skip)=>{for(let i=0;i<n;i++){if(skip&&i%7==0)continue;const a=i/n*6.2832,b=(i+1)/n*6.2832,p=(r,t)=>[c[0]+Math.cos(t)*r,c[1]+Math.sin(t)*r];sheer(p(r1,a),p(r1,b),y0,y1,s);sheer(p(r0,b),p(r0,a),y0,y1,s);const u=[p(r0,a),p(r0,b),p(r1,b),p(r1,a)];lid([turn(u)],y1,s)}};ring(2.7,3.9,y-.2,y+.62,4,true);ring(3.45,3.9,y+.5,y+1.35,43,true)}
+for(const[x,z,r,n]of[[-366,-1494,3,4],[-350,-1489,2.6,3],[-363,-1479,2.4,3]])crowd(x,z,r,n,hy(x,z));
+for(let i=0;i<12;i++){const c=E[8+((hash(i,5)*46)|0)]??E[20],x=c[0]+1.2+hash(i,9)*3.6;if(c[1]>-1444)D.folk.push(x,hy(x,c[1])+.1,c[1])}
+for(let i=0;i<14;i++){const c=W[(hash(i,15)*W.length)|0],x=c[0]-1.3;if(c[1]<-1476||c[1]>-1455)D.folk.push(x,hy(x-.6,c[1]),c[1])}
+// the museum lawn stands up behind a stone wall along Claremont Road, with steps beside Lord Armstrong
+{const L=rows(D.gnr.l),lo=D.gnr.low;for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],P=(c,o,y)=>[c[0]+o,y,c[1]],ta=a[2]+.55,tb=b[2]+.55;quad4(P(a,-.1,a[3]-1),P(a,-.1,ta),P(b,-.1,b[3]-1),P(b,-.1,tb),21);quad4(P(a,-.2,ta),P(a,.45,ta),P(b,-.2,tb),P(b,.45,tb),40);quad4(P(a,-.2,ta-.22),P(a,-.2,ta),P(b,-.2,tb-.22),P(b,-.2,tb),40);quad4(P(a,.4,a[2]-.4),P(a,.4,ta),P(b,.4,b[2]-.4),P(b,.4,tb),21);
+near(()=>{for(let k=0;k<2;k++){const t=k/2,x=a[0]+(b[0]-a[0])*t+1.4,z=a[1]+(b[1]-a[1])*t,g=new T.IcosahedronGeometry(1,0),r=.75+hash(i,k)*.4;g.scale(r,r*.85,r);g.translate(x,hy(x+1,z)+r*.5,z);put(g,19)}})}
+const b=[-444.9,-1300.1],t=[-441.5,-1304.9],top=hy(-440.2,-1306.8)+.08;flight(b,t,1.9,13,lo+.06,top,{s:40,r:21,side:40,deep:2.4,rails:[0]});const m=nor(b,t);for(const d of[-2.15,2.15]){const p=[b[0]+m[0]*d,b[1]+m[1]*d],q=[t[0]+m[0]*d,t[1]+m[1]*d];quad4([p[0],lo-.8,p[1]],[q[0],lo-.8,q[1]],[p[0],lo+1,p[1]],[q[0],top+.9,q[1]],21);const n=[(t[0]-b[0])*0+m[0]*Math.sign(d)*.4,m[1]*Math.sign(d)*.4];quad4([p[0]+n[0],lo-.8,p[1]+n[1]],[q[0]+n[0],lo-.8,q[1]+n[1]],[p[0]+n[0],lo+1,p[1]+n[1]],[q[0]+n[0],top+.9,q[1]+n[1]],21);quad4([p[0],lo+1,p[1]],[p[0]+n[0],lo+1,p[1]+n[1]],[q[0],top+.9,q[1]],[q[0]+n[0],top+.9,q[1]+n[1]],40);for(const[e,y]of[[p,lo+1.35],[q,top+1.25]])box6(e[0]+n[0]/2,lo-.8,e[1]+n[1]/2,.85,y-lo+.8,.85,40)}
+const pa=[[-441,-1305.6],[-443.4,-1311],[-448,-1322],[-450.4,-1334],[-450.4,-1347.5],[-449.8,-1354.6]];for(let i=0;i<pa.length-1;i++)for(let k=0;k<4;k++){const f=(q,w)=>{const x=pa[i][0]+(pa[i+1][0]-pa[i][0])*q,z=pa[i][1]+(pa[i+1][1]-pa[i][1])*q;return[x+w,hy(x+w,Math.min(z,-1306.4))+.13,z]};quad4(f(k/4,-1.5),f(k/4,1.5),f(k/4+.25,-1.5),f(k/4+.25,1.5),33)}
+crowd(-447.5,-1296,2.2,4,lo+.1);const e=[-424.6,-1300.4],h=[-424.2,-1309];quad4(v3(e,lo-1),v3(e,lo+2.6),v3(h,lo-1),v3(h,hy(-427,-1309)+.4),21);quad4(v3([e[0]-.4,e[1]],lo+2.6),v3(e,lo+2.6),v3([h[0]-.4,h[1]],hy(-427,-1309)+.4),v3(h,hy(-427,-1309)+.4),40)}
+{// The Response, 1923: Goscombe John's bronze volunteers marching off, before a granite screen in St Thomas's garden
+const O=[-428.9,-1181.2],d=[-.59,.807],m=[-.807,-.59],g=gy(-431.5,-1183)-.05,p=(i,j)=>[O[0]+d[0]*i+m[0]*j,O[1]+d[1]*i+m[1]*j],f=(i,j,y)=>{const q=p(i,j);return[q[0],g+y,q[1]]},w=(i,j,y)=>V(...f(i,j,y)),bx=(i0,i1,j0,j1,y0,y1,s,t=s)=>{const R=[p(i0,j1),p(i1,j1),p(i1,j0),p(i0,j0)];R.forEach((a,k)=>sheer(a,R[(k+1)%4],g+y0,g+y1,s));lid([R],g+y1,t)};
+rib([p(-15,7.5),p(15,7.5)],3.4,33,.16);rib([p(0,3),p(0,29)],3,33,.17);rib([p(-13,7.5),p(-15,-6)],2.4,33,.16);
+for(const[a,b]of[[-9,-2.2],[2.2,9]]){const R=[p(a,5.6),p(b,5.6),p(b,3),p(a,3)];drape(...R,19,.3);kerb(R,.3,40);for(let i=0;i<16;i++){const q=p(a+.5+(b-a-1)*hash(i,21),3.3+2*hash(i,22+a));box6(q[0],g+.25,q[1],.55,.4,.55,[31,32,33,31][i%4])}}
+bx(-7.8,7.8,-2.6,3.2,-.8,.22,40);bx(-7.4,7.4,-2.2,2.8,.2,.44,40);bx(-3,3,2.4,4.2,-.8,.3,40);
+bx(-6.9,6.9,-1.6,1.9,.4,1.9,21,40);bx(-1.7,1.7,1.8,2.5,.4,1.75,40);bx(-1.35,1.35,2.45,2.56,.7,1.55,46);
+bx(-6.4,6.4,-1.1,0,1.9,5.3,40);for(const s of[-1,1]){const a=s*6.4,b=s*7.1;bx(Math.min(a,b)-.35,Math.max(a,b)+.35,-1.7,.35,.4,5,21,40);bx(Math.min(a,b)-.5,Math.max(a,b)+.5,-1.85,.5,5,5.25,40)}
+{const n=8,c=4.1,h=k=>5.3+.5+.95*Math.sin(Math.PI*k/n);for(let k=0;k<n;k++){const a=-c+2*c*k/n,b=a+2*c/n;for(const j of[-1.1,0])quad4(f(a,j,5.3),f(b,j,5.3),f(a,j,h(k)),f(b,j,h(k+1)),40);quad4(f(a,-1.2,h(k)),f(b,-1.2,h(k+1)),f(a,.12,h(k)),f(b,.12,h(k+1)),40)}for(const s of[-c,c])quad4(f(s,-1.1,5.3),f(s,0,5.3),f(s,-1.1,5.8),f(s,0,5.8),40)}
+const B=24,K=new Kit,man=(i,j,y,h,t)=>{const q=p(i,j),r=p(i-.16,j),s=t==2?.42:.34;for(const e of[-.2,.2])K.beam(w(i+e*1.5,j,y),w(i,j,y+h*.5),.2,.22);taper(q[0],q[1],s,.25,g+y+h*.38,g+y+h*.8,B,6);taper(r[0],r[1],.17,.17,g+y+h*.82,g+y+h*.97,B,6);if(t<2)taper(r[0],r[1],.26,.2,g+y+h*.95,g+y+h*1.02,47,6);if(t==1)K.beam(w(i-.35,j+.24,y+h*.6),w(i+.75,j+.1,y+h*1.2),.08,.09)};
+near(()=>{for(let k=0;k<12;k++)man(-4.9+k*.86+(hash(k,31)-.5)*.2,1.25,1.95,1.85,[1,1,0,1,2,1,0,1,1,2,1,0][k]);for(let k=0;k<11;k++)man(-4.4+k*.87+(hash(k,32)-.5)*.2,.55,2.35,1.95,[1,0,1,1,1,0,1,2,1,1,1][k]);
+// the winged figure sounding a trumpet over their heads
+K.beam(w(-3.9,.75,4),w(-4.7,.7,5.9),.5,.4);{const q=p(-4.85,.7);taper(q[0],q[1],.2,.2,g+6,g+6.45,B,6)}K.beam(w(-4.8,.8,5.8),w(-5.5,.8,6.7),.12,.12);K.beam(w(-5.05,.8,6.2),w(-6.1,.8,7.6),.1,.1);{const a=w(-6.1,.8,7.6),b=w(-6.35,.8,7.95);K.beam(a,b,.28,.28)}
+for(const j of[.5,1.05])raw([...f(-4.5,j,5.7),...f(-2.2,j,6.9),...f(-3.9,j,4.7),...f(-3.9,j,4.7),...f(-2.2,j,6.9),...f(-2.6,j,5.2)],B);for(const e of K.g)put(e,B)});
+bx(-5.8,5.8,.25,1.7,1.9,2.05,B);for(let k=0;k<9;k++){const q=p(-4.6+k*1.15,1.82);box6(q[0],g+1.7,q[1],.42,.42,.2,31)}for(const i of[-.9,0,.9]){const q=p(i,3.4);box6(q[0],g+.3,q[1],.6,.16,.5,31)}
+{const q=p(0,-1.16);box6(q[0],g+2.6,q[1],.7,2.6,.5,40)}crowd(...p(6,8.5),4,5);
+for(const[i,j,h]of[[-14,-3,8],[14,-3,9],[11,-10,8.5],[-3,-14,9]]){const q=p(i,j);D.trees.push(q[0],q[1],gy(...q),h)}}
+{// the Civic Centre council chamber: a drum on legs under a green copper roof
+const x=-371,z=-1237,r=11.4,g=44,n=28,c=(k,q)=>[x+Math.cos(k/n*2*Math.PI)*q,z+Math.sin(k/n*2*Math.PI)*q];
+for(let k=0;k<n;k++){const a=c(k,r),b=c(k+1,r),e=c(k,r-2.6),h=c(k+1,r-2.6);sheer(e,h,g-1,g+4,24);sheer(a,b,g+4,g+5,40);sheer(a,b,g+5,g+11.6,48);sheer(a,b,g+11.6,g+13.4,40);quad4(v3(a,g+4),v3(b,g+4),v3(e,g+4),v3(h,g+4),4);const o=c(k,r+.25);box6(o[0],g+5,o[1],.55,6.6,.55,40);if(k%2==0){const l=c(k,r-.5);box6(l[0],g-1,l[1],.7,5,.7,40)}}
+taper(x,z,r+.35,3.6,g+13.4,g+15.2,38,n);taper(x,z,3.6,3.6,g+15.2,g+16.4,38,14);taper(x,z,3.6,.1,g+16.4,g+16.9,38,14)}
+for(const[x,z,h]of[[-353,-1424,8],[-347,-1420,7],[-341,-1417,8.5],[-358,-1420,6.5]]){D.trees.push(x,z,hy(x,z),h)}}

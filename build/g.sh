@@ -1,0 +1,1 @@
+set -e; cd "$(dirname "$0")"; python3 gates.py && python3 uni.py && python3 gnr.py && python3 boul.py && python3 jes.py && python3 edge.py && python3 streetin.py && python3 -W ignore make.py && bash js.sh
