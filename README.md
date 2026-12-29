@@ -18,6 +18,8 @@ The Manors station path, the student block and the New Bridge Street back wings 
 New Bridge Street, the Laing, St Dominic's and Gateshead Stadium Metro are in `build/nbs.py` and `build/nbs.js`.
 
 Roads that stopped short, doubled back or sat at the wrong level (City Road, St James Road, the Glasshouse Bridge and others) are put right in `build/mend.py`.
+
+The Holy Jesus Hospital is in `build/holy.py` and `build/holy.js`; the Jesmond, St Thomas', Summerhill and other terraces and Jesmond Old Cemetery are in `build/terr.py` and `build/terr.js`.
 Upright retaining walls are cut by `build/hill.py`; the names shown on the map are the `LABELS` list in `build/make.py`.
 Open the site through a web server (`python3 -m http.server -d docs`), not by double-clicking `index.html`.
 
