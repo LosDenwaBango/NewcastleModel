@@ -1,0 +1,21 @@
+# Newcastle city model
+
+An interactive 3D model of Newcastle and Gateshead city centre, drawn in the manner of a mill-town painting.
+
+- `docs/` is the finished website. GitHub Pages serves this folder.
+- `build/` holds the scripts that make it, `data/` the height survey they read.
+
+## Changing the model
+
+    bash setup.sh        # once per machine: lays out the working folders under /home/claude
+    bash build/g.sh      # rebuilds docs/ (a minute or two)
+    python3 build/check.py   # optional: checks views, traffic and trains (needs Playwright, and three@0.170.0 in /home/claude/node)
+
+Where things live: landmark buildings and streets are in `build/*.js`, road, rail and ground shapes in `build/*.py`, the menu of views in `build/make.py`.
+The stretch by the map edge and the trimming at the cut are in `build/edge.py`.
+`centre.js` is partly generated: edit `gates.js`, `uni.js`, `gnr.js`, `jes.js` and `boul.js` instead for those areas.
+Open the site through a web server (`python3 -m http.server -d docs`), not by double-clicking `index.html`.
+
+## Sources
+
+Building outlines and streets: © OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, Open Government Licence v3.0. Listed building data: Historic England, Open Government Licence. The page itself carries the full credits.
