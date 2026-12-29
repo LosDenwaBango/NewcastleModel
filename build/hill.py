@@ -19,7 +19,30 @@ _l=next(l[2] for l in C['lanes'] if abs(l[2][0]-90)<.1 and abs(l[2][2]+717.5)<.1
 for i in range(0,len(_l),4):
     if _l[i]<36: _l[i+1]=round(_l[i+1]-(36-_l[i])*.03,2)
 SP=np.array(_e).reshape(-1,3);SL=LineString(SP[:,[0,2]]);ST=np.r_[0,np.cumsum(np.hypot(np.diff(SP[:,0]),np.diff(SP[:,2])))];CL=LineString(CREST)
+# Camden Street runs along the top of the motorway's east wall; the bare-ground survey had smeared it down on to the carriageway
+CAM=[(26.6,-957),(27.6,-966),(28.2,-975),(28.9,-983),(31.3,-991),(32.9,-1000),(35.7,-1009),(37.5,-1019),(40,-1029),(43.2,-1039),(46.2,-1049),(49.4,-1059),(52.1,-1069),(55.7,-1079),(59.7,-1089),(63.4,-1099),(65.5,-1109),(67.6,-1118)]
+CR=[(44,-1037,45.8,40.9),(42,-1031,44.2,41.1),(41,-1025,42.8,41.2),(40,-1019,41.5,41.2),(39,-1013,40.1,41.2),(37,-1007,38.8,41.2),(36,-1001,37.4,41.1),(35,-994,36,40.7),(34,-988,35,40),(32,-981,33.8,39),(31,-975,32.7,38.2),(30,-968,31.6,37.4),(28,-962,30.6,36.8),(27,-955,29.6,36.4)]
+_z=np.array([-c[1] for c in CR],float);_x=np.array([c[2] for c in CR]);_y=np.array([c[3] for c in CR])
+for e in(1045,117):
+    q=C['net'][e][5]
+    for k in range(0,len(q),3):
+        if -1037.6<q[k+2]<-954: q[k]=round(float(np.interp(-q[k+2],_z[::-1],_x[::-1])),1);q[k+1]=round(float(np.interp(-q[k+2],_z[::-1],_y[::-1])),2)
+q=C['net'][99][5];q[-3],q[-2]=45.8,40.9
+CP=np.array([v for e in(99,1045,117) for v in C['net'][e][5]]).reshape(-1,3);CP=CP[(CP[:,2]<-954)];CS=LineString(CP[:,[0,2]]);CT=np.r_[0,np.cumsum(np.hypot(np.diff(CP[:,0]),np.diff(CP[:,2])))];CW=LineString(CAM)
+LZ=[955,960,970,980,990,1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1125];LY=[35.9,36,36.2,36.5,36.9,37,37.2,37.4,37.5,37.6,37.7,37.8,38,38.1,38.2,38.4,38.5,38.8]
+def camden(x,z):
+    if not(-1119<z<-956 and 18<x<82): return None
+    p=Point(x,z);D=CW.distance(p)
+    if D>13: return None
+    t=CW.project(p);a,b=CW.interpolate(max(0,t-.3)),CW.interpolate(min(CW.length,t+.3))
+    if (b.x-a.x)*(z-a.y)-(b.y-a.y)*(x-a.x)<0 and D<8.5: return float(np.interp(-z,LZ,LY))
+    if (b.x-a.x)*(z-a.y)-(b.y-a.y)*(x-a.x)<0: return None
+    d=CS.distance(p)
+    if d>7.3 and D>3.7: return None
+    y=float(np.interp(CS.project(p),CT,CP[:,1]));w=min(1,max(0,(d-3.2)/4));return y*(1-w)+gs(x,z)*w
 def level(x,z):
+    k=camden(x,z)
+    if k is not None: return k
     # known levels beside the slip road and on the landing of the station footbridge; None anywhere else
     p=Point(x,z);t=CL.project(p);a,b=CL.interpolate(max(0,t-.3)),CL.interpolate(min(CL.length,t+.3));o=(b.x-a.x)*(z-a.y)-(b.y-a.y)*(x-a.x)
     if x<78 and o<0:
@@ -32,7 +55,7 @@ def level(x,z):
 # line, a point on the high side, colour, drawn or only cut, an opening through it: x, z, floor, half width
 W=[([(-5.7,-966),(3,-993),(12.9,-1022),(17,-1039),(24.5,-1059)],(-5,-1030),4,1,None),
 ([(18,-1003),(22.4,-1017),(28,-1036),(33.5,-1047.5),(37.6,-1058.6),(41.9,-1074.8),(48,-1093),(52.9,-1110),(56.2,-1126),(56,-1132),(54.2,-1140)],(30,-1080),4,1,None),
-([(35.5,-968),(37,-1000),(38.4,-1016.7),(45.2,-1047),(51.4,-1073.8),(59,-1093),(67,-1116)],(85,-1060),4,1,None),
+(CAM,(75,-1050),4,1,None),
 (CREST,(45,-722),21,1,(15,-719.1,31.3,6)),
 
 ([(6.5,-747),(13.5,-736.9),(19.4,-730.1),(25,-727.7),(36,-726.4)],(8,-728),21,1,(14.6,-735.6,31.9,4.5)),
