@@ -198,8 +198,13 @@ const pc=(i,ang,mk)=>{const[x,y,z]=P[i],a=P[i-1],b=P[i+1],R=new T.Matrix4().make
 pc(9,0,mk=>{mk(22,K=>K.box(0,.3,-.9,9,2.1,.15).box(-4.5,.3,0,.15,2.1,1.9).box(4.5,.3,0,.15,2.1,1.9));mk(16,K=>{K.box(0,2.5,0,10.4,.25,3);for(const u of[-4.6,0,4.6])K.box(u,0,-.9,.2,2.5,.2)})});
 for(const i of[3,7,13,18,22])pc(i,0,mk=>{mk(24,K=>K.box(0,0,0,.18,4.4,.18));mk(33,K=>K.box(0,4.3,0,2.2,.18,.4))});
 for(const i of[5,15,20])pc(i,0,mk=>{mk(31,K=>K.box(0,1.5,0,3.4,.9,.14));mk(33,K=>K.box(0,1.82,0,2.7,.26,.18));mk(24,K=>K.box(-1.4,0,0,.12,1.6,.12).box(1.4,0,0,.12,1.6,.12))});
-// the footbridge over the northern tracks, with stairs down at both ends
-pc(21,0,mk=>{const Z=-1,y=6;mk(33,K=>{K.box(0,y,Z*9.2,2.6,.35,20.5);for(const s of[-1,1])K.box(s*1.3,y+.3,Z*9.2,.14,1.25,20.5);for(let k=0;k<11;k++){K.box(-1.6-k*.95,y-.55*(k+1)+.3,Z*.6,1,.25,2.2);K.box(1.6+k*.95,y-.5*(k+1)+.3,Z*18.6,1,.25,2.2)}});mk(16,K=>{for(const s of[-1,1]){K.beam(V(-1.3,y+1,Z*.6+s*1.1),V(-11.5,.9,Z*.6+s*1.1),.14,1);K.beam(V(1.3,y+1,Z*18.6+s*1.1),V(11.5,1.4,Z*18.6+s*1.1),.14,1)}for(let k=0;k<7;k++)K.box(0,y+1.5,Z*(.4+k*2.95),2.9,.16,.16)});mk(21,K=>K.box(0,-2,Z*1.2,1.2,8,1.2).box(0,-3,Z*18.4,1.2,9,1.2))});
+// the footbridge over the northern track: a short deck, stairs down to the platform one way and to the path from Kings Manor the other
+pc(24,0,mk=>{const y=6,q=P[24],a=P[23],b=P[25],L=Math.hypot(b[0]-a[0],b[2]-a[2]),dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L,at_=(u,v)=>ground2(q[0]+u*dx-v*dz,q[2]+u*dz+v*dx)-q[1],N_=-13.6,S_=-.6;
+const flight=(K,D,s,z,to)=>{const n=Math.ceil((y-to)/.42),r=(y-to)/n,run=.62;for(let k=0;k<n;k++)K.box(s*(1.35+(k+.5)*run),y-r*(k+1)+.05,z,run+.04,.3,2.1);for(const e of[-1.08,1.08]){D.beam(V(s*1.3,y+.05,z+e),V(s*(1.3+n*run),to,z+e),.16,.5);D.beam(V(s*1.3,y+1.35,z+e),V(s*(1.3+n*run),to+1.2,z+e),.1,.1);for(let k=0;k<=n;k+=3)D.box(s*(1.3+k*run),y-r*k,z+e,.08,1.35,.08)}return n*run};
+const to=at_(9.5,N_);
+mk(33,K=>{K.box(0,y,(N_+S_)/2,2.7,.35,S_-N_+2.2);for(const s of[-1,1])K.box(s*1.32,y+.3,(N_+S_)/2-s*0,.12,1.2,S_-N_-2.1);K.box(1.32,y+.3,S_,.12,1.2,2.2);K.box(-1.32,y+.3,N_,.12,1.2,2.2);K.box(0,y+.3,S_+1.08,2.7,1.2,.12);K.box(0,y+.3,N_-1.08,2.7,1.2,.12)});
+const D=new Kit;mk(43,K=>{flight(K,D,-1,S_,0);flight(K,D,1,N_,to)});mk(16,K=>{for(const g of D.g)K.g.push(g)});
+mk(21,K=>K.box(0,-.2,S_,.9,y+.2,.9).box(0,to-1.5,N_,.9,y-to+1.5,.9))});
 for(const[i,s,k]of[[4,.4,1],[6,-.3,2],[8,.5,2],[11,-.45,1],[12,.3,2],[16,-.2,1],[19,.4,2]])for(let j=0;j<k;j++){const p=at(i,s+j*.18);box6(p[0]+j*.5,p[1],p[2]-j*.4,.55,1.5,.45,24);box6(p[0]+j*.5,p[1]+1.5,p[2]-j*.4,.34,.4,.34,40);box6(p[0]+j*.5,p[1]+1.86,p[2]-j*.4,.5,.14,.5,24)}}
 
 // ---------- old streets: slate roofs, chimneys and a cornice along the fronts ----------

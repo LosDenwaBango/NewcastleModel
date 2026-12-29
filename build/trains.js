@@ -1,7 +1,7 @@
 
 // trains: u is where the low end of the train sits along its line; they ease off, call at the platform, and pull away
 const coach=(L,b,s,r)=>model([[0,.55,0,2.7,.7,L,24],[0,1.05,0,2.95,1.15,L,b],[0,2.2,0,2.97,.85,L*.96,22],[0,3.05,0,2.95,.4,L,s],[0,3.45,0,2.6,.45,L*.98,r]]);
-const stock=[[coach(22,31,33,5),28],[coach(26,32,33,32),14]].map(([g,n])=>({o:herd(g,paint,n,()=>0),n:0}));
+const stock=[[coach(22,31,33,5),28],[coach(26,32,33,32),14]].map(([g,n])=>({o:herd(g,plain_,n,()=>0),n:0}));
 const line=Object.fromEntries(D.tracks.map(([n,p])=>{const m=p.length/3,L=[0];for(let i=1;i<m;i++)L.push(L[i-1]+Math.hypot(p[i*3]-p[i*3-3],p[i*3+2]-p[i*3-1]));return[n,{p,L,n:m,len:L[m-1],hid:D.hid[n]}]}));
 const closest=(e,x,z)=>{let b=0,d=1e9;for(let i=0;i<e.n;i++){const q=Math.hypot(e.p[i*3]-x,e.p[i*3+2]-z);if(q<d){d=q;b=i}}return e.L[b]};
 const trains=[];const run=(n,k,cars,len,vmax,d,o,start,{stop=null,turn=false,park=false}={})=>{const e=line[n],f=stock[k];trains.push({n,e,f,cars,len,vmax,d,o,full:cars*(len+.8),u:start(e),stop:stop&&stop(e),turn,park,v:park?0:vmax*.7,called:false,i0:f.n,wait:0});f.n+=cars};
