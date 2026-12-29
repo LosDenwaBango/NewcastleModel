@@ -51,6 +51,7 @@ if(r.t&&!conc)for(const[u,v,k]of r.o){if(k==2||k==3)continue;const c=(u+v)/2,M_=
 for(const s of[-1,1]){const E_=(t,o,d)=>pt(f(c-(half+o)*Math.cos(Math.PI*t)),s*(W+d),sy+(rise+o)*Math.sin(Math.PI*t));for(let i=0;i<11;i++)quad4(E_(i/11,0,.09),E_(i/11,.75,.09),E_((i+1)/11,0,.09),E_((i+1)/11,.75,.09),i%2?41:40)}
 if(v-u>13||netPts.some(p=>Math.hypot(p[0]-M_.x,p[2]-M_.z)<W+3.5&&Math.abs((p[0]-M_.x)*M_.nz-(p[2]-M_.z)*M_.nx)<half+1&&p[1]<M_.y-3))continue;
 if(M_.x>-350&&M_.x<-235&&M_.z>-170&&M_.z<-20)continue;/* plain open arches round the castle: no shops there */
+if(M_.x<-200&&M_.z>430)continue;/* nor under the approach to the King Edward Bridge on the Gateshead bank */
 const h=hash(M_.x,M_.z);if(h>(r.n=='west'||r.n=='hln'?1:.5))continue;
 for(const s of[-1,1]){const hs=hash(M_.x+s*3,M_.z),cv=t=>sy+rise*Math.sqrt(Math.max(0,1-(2*t-1)**2)),F=(t,Y,d)=>pt(f(u+(v-u)*t),s*(W-.6+d),Y),R4=(t0,t1,y0,y1,d,slot)=>quad4(F(t0,y0,d),F(t0,y1,d),F(t1,y0,d),F(t1,y1,d),slot);
 const sc=[16,31,22,24,32,3][hs*6|0],sh=Math.max(2.5,Math.min(3.1,sy-g0-.3)),y1=g0+sh,y2=y1+.75;
