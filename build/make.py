@@ -212,7 +212,7 @@ let free;const steel=16,granite=17,road=18,pale=21,stone=21,white=3,timber=20,tw
 const mat=c=>({'#aebfc4':4,'#c9bfae':0,'#4b5157':9,'#e6e8e5':3,'#c6c1b8':4,'#f7f7f4':33,'#16191c':24})[c]??21;
 '''+bridges+'''
 {
-let ren;try{ren=new T.WebGLRenderer({antialias:false})}catch{$('msg').textContent='This model needs WebGL, which this browser has switched off.';throw 0}
+let ren;try{ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch{$('msg').textContent='This model needs WebGL, which this browser has switched off.';throw 0}
 $('v').append(ren.domElement);ren.outputColorSpace=T.LinearSRGBColorSpace;
 ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','3D model of Newcastle and Gateshead drawn in pencil and muted paint, with people and traffic');
 const D=await fetch('city.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{$('msg').textContent='The city did not load. Try reloading the page.';throw 0});
@@ -315,8 +315,8 @@ let run=null;const put_=()=>{run=null};
 for(let j=0;j<=n;j++){const t=lo+j*Q,Y=ys.get(j)||[],inside=iv.some(q=>t>=q[0]-.05&&t<=q[1]+.05);let a=null,b;if(Y.length){const mx=Math.max(...Y),mi=Math.min(...Y);if(inside){if(mx>gr[j]+1.5){a=gr[j]-.3;b=mx}}else if(mi>gr[j]+1.5&&mx-mi>.25&&mx-mi<9){a=mi;b=mx}}
 if(a===null){put_();continue}if(run&&Math.abs(b-run.B)<.9&&Math.abs(a-run.A)<.9){face(j-1,j,run.A,run.B,a,b,75,run.A,run.B,a,b);run={A:a,B:b}}else run={A:a,B:b}}}
 slicing=false}
-const lod=[],herds=[];for(const[key,t]of tiles){const g=new T.BufferGeometry,[a,b,w]=key.split('_');for(const k in SZ){if(k=='normal'){const o=new Int16Array(t.n*4),s=t.a.normal;for(let i=0;i<t.n;i++)for(let j=0;j<3;j++)o[i*4+j]=Math.round(s[i*3+j]*32767);g.setAttribute(k,new T.BufferAttribute(o,4,true))}else g.setAttribute(k,new T.BufferAttribute(k=='cnt'?Int16Array.from(t.a[k].subarray(0,t.n*2)):t.a[k].slice(0,t.n*SZ[k]),SZ[k]))}const m=new T.Mesh(g,paint);sc.add(m);if(w)lod.push({m,w,x:(+a+.5)*420,z:(+b+.5)*420,near:true})}tiles.clear();
-const thin=()=>{const p=cam.position;for(const l of lod){const d=Math.hypot(Math.max(0,Math.abs(p.x-l.x)-210),p.y-30,Math.max(0,Math.abs(p.z-l.z)-210));l.near=d<(l.near?620:560);l.m.visible=l.near==(l.w=='N')}const far=p.y-30>(herds.far?430:480);if(far!=herds.far){herds.far=far;for(const h of herds)h.o.geometry=far?h.b:h.a}};
+let lodK=1;const lod=[],herds=[];for(const[key,t]of tiles){const g=new T.BufferGeometry,[a,b,w]=key.split('_');for(const k in SZ){if(k=='normal'){const o=new Int16Array(t.n*4),s=t.a.normal;for(let i=0;i<t.n;i++)for(let j=0;j<3;j++)o[i*4+j]=Math.round(s[i*3+j]*32767);g.setAttribute(k,new T.BufferAttribute(o,4,true))}else g.setAttribute(k,new T.BufferAttribute(k=='cnt'?Int16Array.from(t.a[k].subarray(0,t.n*2)):t.a[k].slice(0,t.n*SZ[k]),SZ[k]))}const m=new T.Mesh(g,paint);sc.add(m);if(w)lod.push({m,w,x:(+a+.5)*420,z:(+b+.5)*420,near:true})}tiles.clear();
+const thin=()=>{const p=cam.position;for(const l of lod){const d=Math.hypot(Math.max(0,Math.abs(p.x-l.x)-210),p.y-30,Math.max(0,Math.abs(p.z-l.z)-210));l.near=d<(l.near?620:560)*lodK;l.m.visible=l.near==(l.w=='N')}const far=p.y-30>(herds.far?430:480)*lodK;if(far!=herds.far){herds.far=far;for(const h of herds)h.o.geometry=far?h.b:h.a}};
 
 // ---------- people, smoke and traffic ----------
 const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(4217);
@@ -353,8 +353,8 @@ drive(0);
 
 // ---------- pencil, paint and paper ----------
 const R=new T.WebGLRenderTarget(4,4,{count:2,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});R.textures[0].type=T.UnsignedByteType;
-const post=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:{A:{value:R.textures[0]},G:{value:R.textures[1]},res:{value:new T.Vector2},u:{value:1},far:{value:300},pal,clock},vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
-fragmentShader:`precision highp float;uniform sampler2D A,G;uniform vec2 res;uniform float u,clock,far;uniform vec3 pal[79];in vec2 q;out vec4 o;
+const post=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:{A:{value:R.textures[0]},G:{value:R.textures[1]},N:{value:null},res:{value:new T.Vector2},u:{value:1},far:{value:300},pal,clock},vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`precision highp float;uniform sampler2D A,G,N;uniform vec2 res;uniform float u,clock,far;uniform vec3 pal[79];in vec2 q;out vec4 o;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
@@ -363,14 +363,20 @@ float edge(vec2 p,float w){vec2 d=w/res;vec4 c=g(p),l=g(p-vec2(d.x,0.)),r=g(p+ve
 float n=length(l.xy-r.xy)+length(a.xy-b.xy),z=(abs(l.a+r.a-2.*c.a)+abs(a.a+b.a-2.*c.a))/min(c.a,min(min(l.a,r.a),min(a.a,b.a)));
 float win=abs(texture(A,p-vec2(d.x,0.)).a-texture(A,p+vec2(d.x,0.)).a)+abs(texture(A,p-vec2(0.,d.y)).a-texture(A,p+vec2(0.,d.y)).a);
 return max(max(smoothstep(.5,.9,n),smoothstep(.02,.05,z)),smoothstep(.3,.5,win)*.8);}
-void main(){vec2 px=q*res,p=q+(vec2(vn(px/(26.*u)),vn(px/(26.*u)+40.))-.5)*3.*u/res;vec4 a=texture(A,p),s=g(p);bool sky=s.a>8500.;vec3 c;
-float n=fb(px/(90.*u)),f=fb(px/(5.*u));
+void main(){vec2 px=q*res,p;vec4 gr=texture(N,q);p=q+(gr.xy-.5)*3.*u/res;vec4 a=texture(A,p),s=g(p);bool sky=s.a>8500.;vec3 c;
+float n=gr.z,f=gr.w;
 if(sky)c=mix(pal[26],pal[25],q.y*.9)+(n-.5)*.07;
 else{c=a.rgb+(f-.5)*.09+(n-.5)*.07;if(abs(s.z)<.04&&dot(s.xy,s.xy)<.01)c+=.05*sin(px.y/(5.*u)+6.*vn(px/(70.*u)+clock*.12));
 c=mix(c,pal[26],smoothstep(far*.95,far*4.2,s.a)*.6);}
-float e=edge(p,.9*u);c=mix(c,pal[24],e*(.42+.42*f)*(1.-smoothstep(far*1.1,far*4.,min(s.a,far*3.))*.72));
+float e=edge(p,max(.9*u,.95));c=mix(c,pal[24],e*(.42+.42*f)*(1.-smoothstep(far*1.1,far*4.,min(s.a,far*3.))*.72));
 c+=(hh(px)-.5)*.035;o=vec4(c,1.);}`});
 const quad=new T.Scene;quad.add(new T.Mesh(new T.PlaneGeometry(2,2),post));quad.children[0].frustumCulled=false;const flat=new T.Camera;
+const paperT=new T.WebGLRenderTarget(4,4,{depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.uniforms.N.value=paperT.texture;
+const grain=new T.Scene;grain.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,blending:T.NoBlending,uniforms:{res:post.uniforms.res,u:post.uniforms.u},vertexShader:post.vertexShader,fragmentShader:`precision highp float;uniform vec2 res;uniform float u;in vec2 q;out vec4 o;
+float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
+void main(){vec2 px=q*res;o=vec4(vn(px/(26.*u)),vn(px/(26.*u)+40.),fb(px/(90.*u)),fb(px/(5.*u)));}`})));grain.children[0].frustumCulled=false;
 
 const cam=new T.PerspectiveCamera(40,1,3,7000),rig=cam.clone(),ctl=new OrbitControls(rig,ren.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,zoomToCursor:true,zoomSpeed:.85,rotateSpeed:.7,maxPolarAngle:1.5,minDistance:20,maxDistance:3000,autoRotate:!still,autoRotateSpeed:.18});
 '''+tags+'''].map(([n,x,y,z])=>{const e=document.createElement('span');e.textContent=n;$('tags').append(e);return{e,p:V(x,y,z)}});
@@ -383,13 +389,33 @@ for(const b of $('views').children)if(b.id!='bare')b.setAttribute('aria-pressed'
 free_=true;if(still||!go.up){rig.position.copy(e);ctl.target.copy(t);go.up=1;snap=true}else fly={a:rig.position.clone(),b:e,c:ctl.target.clone(),d:t,k:0}};
 for(const n in views){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ctl.autoRotate=false;go(n)};$('views').append(b)}
 ctl.addEventListener('start',()=>{ctl.autoRotate=false;fly=null;free_=false});
+// touch works like a map: one finger drags the city, two fingers pinch to zoom, twist to turn, or slide together to tilt
+const fingers=new Map,UP=V(0,1,0),slide=V(0,0,0);let two=null,tap={t:0,x:0,y:0},idle=0;ctl.touches={ONE:null,TWO:null};
+const pick=(x,y)=>{const h=innerHeight,k=Math.tan(rig.fov*Math.PI/360);rig.updateMatrixWorld();const d=V((2*x/innerWidth-1)*k*rig.aspect,(1-2*(y+Math.min(60,h*.05))/h)*k,-1).applyQuaternion(rig.quaternion).normalize();if(d.y>-.14){d.y=0;d.normalize().multiplyScalar(.99);d.y=-.14}const t=Math.min((rig.position.y-ctl.target.y)/-d.y,ctl.getDistance()*5);return rig.position.clone().addScaledVector(d,Math.max(t,1))};
+const move=(x,z)=>{const t=ctl.target;x=Math.min(X1-30,Math.max(X0+30,t.x+x))-t.x;z=Math.min(Z1-30,Math.max(Z0+30,t.z+z))-t.z;t.x+=x;t.z+=z;rig.position.x+=x;rig.position.z+=z};
+const pair=()=>{const[a,b]=[...fingers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,r:Math.atan2(b.y-a.y,b.x-a.x),a:{...a},b:{...b}}};
+const wrap_=a=>Math.atan2(Math.sin(a),Math.cos(a));
+{const el=ren.domElement,lift=e=>{if(!fingers.delete(e.pointerId))return;two=null;if(fingers.size==1){const f=[...fingers.values()][0];f.t=e.timeStamp;slide.set(0,0,0)}
+if(!fingers.size){if(e.timeStamp-idle>70)slide.set(0,0,0);const q=e.timeStamp-tap.d0<260&&tap.still;if(q&&e.timeStamp-tap.t<340&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<36){const g=pick(e.clientX,e.clientY),k=Math.max(.5,30/ctl.getDistance()),z=p=>p.clone().sub(g).multiplyScalar(k).add(g);slide.set(0,0,0);if(k<1)fly={a:rig.position.clone(),b:z(rig.position),c:ctl.target.clone(),d:z(ctl.target),k:.35,h:0};tap.t=0}else if(q)tap={t:e.timeStamp,x:e.clientX,y:e.clientY};else tap.t=0}};
+el.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;ctl.dispatchEvent({type:'start'});slide.set(0,0,0);tap.d0=fingers.size?0:e.timeStamp;tap.still=!fingers.size;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,X:e.clientX,Y:e.clientY});two=fingers.size==2?{...pair(),mode:'',turn:0}:null;if(two)two.s={...two}});
+el.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const px=f.x,py=f.y;f.x=e.clientX;f.y=e.clientY;if(Math.hypot(f.x-f.X,f.y-f.Y)>9)tap.still=false;
+if(fingers.size==1){if(tap.still)return;const a=pick(px,py),b=pick(f.x,f.y).sub(a).negate(),l=b.length(),m=ctl.getDistance()*.6;if(l>m)b.multiplyScalar(m/l);move(b.x,b.z);const dt=Math.max(.004,(e.timeStamp-f.t)/1000);slide.lerp(b.divideScalar(dt).setY(0),.35);f.t=idle=e.timeStamp}
+else if(fingers.size==2&&two){const n=pair(),s=two.s;if(!two.mode){const u=n.a.y-s.a.y,v=n.b.y-s.b.y,dd=Math.abs(n.d-s.d),dr=Math.abs(wrap_(n.r-s.r))*n.d;if(u*v>0&&Math.min(Math.abs(u),Math.abs(v))>9&&Math.abs(n.y-s.y)>1.4*Math.max(dd,dr,Math.abs(n.x-s.x)))two.mode='tilt';else if(Math.max(dd,dr,Math.abs(n.x-s.x))>12)two.mode='map';else return}
+const t=ctl.target;if(two.mode=='tilt'){const o=rig.position.clone().sub(t),L=o.length(),p=Math.acos(Math.max(-1,Math.min(1,o.y/L))),P=Math.max(.05,Math.min(1.48,p-(n.y-two.y)*.0055)),h=Math.atan2(o.x,o.z);o.set(Math.sin(P)*Math.sin(h),Math.cos(P),Math.sin(P)*Math.cos(h)).multiplyScalar(L);rig.position.copy(t).add(o)}
+else{const a=pick(two.x,two.y),b=pick(n.x,n.y);move(a.x-b.x,a.z-b.z);rig.lookAt(t);const g=pick(n.x,n.y),L=ctl.getDistance(),k=Math.max(20,Math.min(3000,L*two.d/n.d))/L;for(const p of[rig.position,t])p.sub(g).multiplyScalar(k).add(g);
+const q=wrap_(n.r-two.r);two.turn+=q;if(two.free||Math.abs(two.turn)>.1){two.free=true;for(const p of[rig.position,t])p.sub(g).applyAxisAngle(UP,q).add(g)}move(0,0)}
+rig.lookAt(t);Object.assign(two,n)}});
+for(const k of['pointerup','pointercancel'])addEventListener(k,lift)}
+const hand=dt=>{if(!fingers.size&&slide.lengthSq()>.05){move(slide.x*dt,slide.z*dt);slide.multiplyScalar(Math.exp(-dt*4.5))}
+if(touch&&!free_&&!fly){const t=ctl.target,g=Math.max(ground2(t.x,t.z),0)+1.5,y=(g-t.y)*(1-Math.exp(-dt*2.5));t.y+=y;rig.position.y+=y}};
+if(touch)document.querySelector('header p').textContent='Drag to move, pinch to zoom, twist to turn. Slide two fingers up or down to tilt.';else document.querySelector('header p').textContent='Drag to turn, right-drag to move, scroll to zoom.';
 // steer: keep the hand's camera above the land and outside buildings, then let the picture catch up
 const gaze=V(0,0,0),arrow=V(0,0,0),dir=V(0,0,0);let arm=1,hop=0,ex=0,ez=0;
 const over=p=>Math.max(ground2(p.x,p.z),.3)+3;
 const steer=dt=>{const t=ctl.target;t.x=Math.min(X1-30,Math.max(X0+30,t.x));t.z=Math.min(Z1-30,Math.max(Z0+30,t.z));
 if(!free_){const g=Math.max(ground2(t.x,t.z),0)+1.5;if(t.y<g)t.y+=(g-t.y)*(1-Math.exp(-dt*8));let m=over(rig.position);const r=roof(rig.position.x,rig.position.z);if(r>rig.position.y-3)m=Math.max(m,r+3);if(rig.position.y<m)rig.position.y+=(m-rig.position.y)*(1-Math.exp(-dt*10));rig.updateMatrixWorld()}
 arrow.copy(rig.position).sub(t);const L=arrow.length()||1;arrow.divideScalar(L);
-if(snap||still){gaze.copy(t);dir.copy(arrow);arm=L;snap=false}else{const k=1-Math.exp(-dt*(fly?14:7.5));gaze.lerp(t,k);dir.lerp(arrow,k).normalize();arm*=Math.pow(L/arm,k)}
+if(snap||still){gaze.copy(t);dir.copy(arrow);arm=L;snap=false}else{const k=1-Math.exp(-dt*(fly?14:fingers.size?26:12));gaze.lerp(t,k);dir.lerp(arrow,k).normalize();arm*=Math.pow(L/arm,k)}
 cam.position.copy(gaze).addScaledVector(dir,arm);if(!free_){cam.position.y=Math.max(cam.position.y,over(cam.position)-1.2);
 const e=cam.position,vx=(e.x-ex)/(dt||1),vz=(e.z-ez)/(dt||1);ex=e.x;ez=e.z;let w=0;if(Math.hypot(vx,vz)<900)for(const s of[0,.12,.25,.4]){const r=roof(e.x+vx*s,e.z+vz*s);if(r>e.y-2)w=Math.max(w,r+2.5-e.y)}hop+=(w-hop)*(1-Math.exp(-dt*(w>hop?14:2.5)));e.y+=hop}else hop=0;cam.lookAt(gaze);const n=Math.max(.6,Math.min(3,arm*.03));if(Math.abs(n-cam.near)>.08){cam.near=n;cam.updateProjectionMatrix()}};
 '''+metro+'''
@@ -401,17 +427,25 @@ const light=n=>{document.documentElement.classList.toggle('night',n);$('night').
 const bare=v=>{document.body.classList.toggle('bare',v);$('back').hidden=!v;$(v?'back':'bare').focus({preventScroll:true})};$('bare').onclick=()=>bare(true);$('back').onclick=()=>bare(false);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='h'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bare(!document.body.classList.contains('bare'))});
 $('night').onclick=()=>light(!document.documentElement.classList.contains('night'));{const t=document.documentElement.dataset.theme;light(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)}
-const dpr=()=>Math.min(devicePixelRatio,touch?1.5:2);
-const size=()=>{const w=innerWidth,h=innerHeight,d=dpr();ren.setPixelRatio(d);ren.setSize(w,h);R.setSize(Math.round(w*d),Math.round(h*d));post.uniforms.res.value.set(Math.round(w*d),Math.round(h*d));post.uniforms.u.value=d*(h>900?1.12:1);rig.aspect=cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.min(60,h*.05),w,h);cam.updateProjectionMatrix()};
+const TIERS=[[1,1],[.86,.88],[.74,.75],[.62,.62],[.5,.5]];let tier=0;
+const dpr=()=>Math.min(devicePixelRatio,touch?1.5:2,Math.sqrt(3e6/(innerWidth*innerHeight)))*TIERS[tier][0];
+const size=()=>{const w=innerWidth,h=innerHeight,d=dpr();ren.setPixelRatio(d);ren.setSize(w,h);R.setSize(Math.round(w*d),Math.round(h*d));post.uniforms.res.value.set(Math.round(w*d),Math.round(h*d));post.uniforms.u.value=d*(h>900?1.12:1);paperT.setSize(Math.round(w*d),Math.round(h*d));ren.setRenderTarget(paperT);ren.render(grain,flat);ren.setRenderTarget(null);rig.aspect=cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.min(60,h*.05),w,h);cam.updateProjectionMatrix()};
 addEventListener('resize',size);size();go('City centre');
 const ck=new T.Clock;
-function frame(step){const dt=step??Math.min(.05,ck.getDelta());
-if(fly){fly.k=Math.min(1,fly.k+dt/1.6);const s=fly.k*fly.k*(3-2*fly.k);rig.position.lerpVectors(fly.a,fly.b,s);rig.position.y+=Math.sin(Math.PI*s)*30;ctl.target.lerpVectors(fly.c,fly.d,s);if(fly.k==1)fly=null}
+function frame(step){const dt=step??Math.min(.1,ck.getDelta());ctl.dampingFactor=1-Math.exp(-dt*7);hand(dt);
+if(fly){fly.k=Math.min(1,fly.k+dt/1.6);const s=fly.k*fly.k*(3-2*fly.k);rig.position.lerpVectors(fly.a,fly.b,s);rig.position.y+=Math.sin(Math.PI*s)*(fly.h??30);ctl.target.lerpVectors(fly.c,fly.d,s);if(fly.k==1)fly=null}
 shut=!!want.swing||sw.userData.move.rotation.y>.004;for(const k in mv){if(k=='swing'&&want.swing&&life&&!still&&fleet.some(f=>f.c.some(c=>onSpan(c,45))))continue;const[o,ax,m]=mv[k],d=want[k]*m-o.rotation[ax];if(Math.abs(d)>1e-4)o.rotation[ax]+=still?d:Math.sign(d)*Math.min(Math.abs(d),dt*m/5)}
 if(!still){clock.value+=dt;if(life){drive(dt);rolling(dt)}}ctl.update(dt);steer(dt);post.uniforms.far.value=Math.max(170,cam.position.distanceTo(ctl.target));
 thin();ren.setRenderTarget(R);ren.setClearColor(0,0);ren.clear();ren.render(sc,cam);window.__info=ren.info.render.triangles;ren.setRenderTarget(null);ren.render(quad,flat);label();tubes.draw(dt);buses.draw(dt)}
 window.__sc=sc;window.__t={sc_:sc,lod,thin,herds,solid,stands,glide:dt=>{ctl.update(dt);steer(dt)},onSpan,span_,frame,cam:rig,eye:cam,ground2,roof,ctl,release:()=>{free_=false},ren,go,want,mv,drive,clock,fleet,lanes,trains,rolling,stock};
-$('msg').remove();if(!window.__hold)ren.setAnimationLoop(()=>frame());
+$('msg').remove();// watch the clock: if frames come slowly draw a little less, and try for more again once it has been smooth for a while
+const setTier=n=>{tier=Math.max(0,Math.min(TIERS.length-1,n));lodK=TIERS[tier][1];size()};window.__t.setTier=setTier;
+let last=0,gaps=[],calm=0,skip=40,lid_=0,was=0,cap=0;const pace=now=>{const g=now-last;last=now;if(g>400||g<=0){skip=10;gaps=[];return}if(skip-->0)return;gaps.push(g);if(gaps.length<(g>60?12:40))return;const m=[...gaps].sort((a,b)=>a-b)[gaps.length>>1];gaps=[];
+// some screens and battery savers hold everything to a fixed rate: if drawing less made no difference, go back to drawing well
+if(tier>=2&&was&&m>was*.93&&m<45){cap=m*1.2;was=0;lid_=0;setTier(0);skip=12;return}
+if(m>Math.max(23,cap)&&tier<TIERS.length-1){if(!tier)was=m;if(calm<0)lid_=tier+1;calm=0;setTier(tier+(m>42?2:1));skip=12}else if(m<Math.max(18.5,cap&&cap*.6)){if(++calm>12&&tier>lid_){calm=-6;setTier(tier-1);skip=12}}else calm=Math.min(calm,0)};window.__t.pace=pace;window.__t.tier=()=>tier;
+{const gl=ren.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)&&!window.__hold){const p=document.createElement('p');p.textContent='Your browser is drawing this without the graphics card, so it will be slow. Turning on “graphics acceleration” in the browser’s settings should fix it.';p.style.maxWidth='34em';document.querySelector('header').append(p)}}
+if(!window.__hold)ren.setAnimationLoop(t=>{pace(t);frame()});
 }
 </script></body></html>
 '''
