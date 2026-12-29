@@ -53,7 +53,7 @@ const S=new Kit;S.beam(V(...Q(L+.3,w+1,0)),V(...Q(L+.3,w+1,3.6)),.16,.16);for(co
 // ---------- the seam between two sheets of ground beside the castle, filled from underneath ----------
 {const h=(x,z)=>ground2(x,z)-.06,s=1.2;for(let x=-334;x<-300;x+=s)for(let z=-108;z<-48;z+=s){const q=[[x,z],[x,z+s],[x+s,z],[x+s,z+s]].map(([a,b])=>[a,h(a,b),b]),y=q.map(p=>p[1]);if(Math.max(...y)<27.2&&Math.max(...y)-Math.min(...y)<.7)quad4(...q,10)}}
 // ---------- a few steps where a walkway stops just above sloping ground ----------
-for(const q of D.foot){const n=q.length;for(const[i,j]of[[0,3],[n-3,n-6]]){const x=q[i],y=q[i+1],z=q[i+2],l=Math.hypot(x-q[j],z-q[j+2])||1,ux=(x-q[j])/l,uz=(z-q[j+2])/l,d=y-ground2(x+ux*2.4,z+uz*2.4);if(d<.25||d>2.2)continue;
+for(const q of D.foot){const n=q.length;for(const[i,j]of[[0,3],[n-3,n-6]]){const x=q[i],y=q[i+1],z=q[i+2],l=Math.hypot(x-q[j],z-q[j+2])||1,ux=(x-q[j])/l,uz=(z-q[j+2])/l,d=y-ground2(x+ux*2.4,z+uz*2.4);if(d<.25||d>2.2||x==30.6)continue;
 for(let k=1,t=1.7;k<17;k++,t+=.42){const X=x+ux*t,Z=z+uz*t,Y=y-.17*k,g=ground2(X,Z);if(Y<g+.05)break;const K=new Kit;K.beam(V(X,(Y+g-1)/2,Z),V(X+ux*.44,(Y+g-1)/2,Z+uz*.44),3.2,Y-g+1);for(const w of K.g)put(w,k%2?43:13)}}}
 // ---------- cafes, bars and front doors round the foot of 55 Degrees North ----------
 {const q=D.swanfront;let n=0;for(let i=0;i<q.length-1;i++){const[x,z]=q[i],[X,Z]=q[i+1],L=Math.hypot(X-x,Z-z),ux=(X-x)/L,uz=(Z-z)/L,m=Math.max(1,Math.floor(L/6.2)),w=L/m,ox=-uz,oz=ux,sg=((x+X)/2+ox*3+168)**2+((z+Z)/2+oz*3+395)**2>((x+X)/2-ox*3+168)**2+((z+Z)/2-oz*3+395)**2?1:-1;

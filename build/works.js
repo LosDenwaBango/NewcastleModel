@@ -23,7 +23,7 @@ let c=0;for(const[u,v]of op){bx(c,Math.max(c,u),y-.6,y+5.1);c=v}bx(c,L,y-.6,y+5.
 // footbridges
 for(const q of D.foot){const P=[];for(let i=0;i<q.length;i+=3)P.push(q.slice(i,i+3));const at=ribbon(P,3,13,.02);ribbon(P,3.2,4,-.6);const others=D.foot.filter(o=>o!==q),near_=(x,z)=>others.some(o=>{for(let i=0;i<o.length-3;i+=3){const a=o[i],b=o[i+2],X=o[i+3]-a,Z=o[i+5]-b,t=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));if(Math.hypot(x-a-X*t,z-b-Z*t)<1.55)return true}return false});
 for(let i=0;i<P.length-1;i++)for(const s of[-1.6,1.6])for(let j=0;j<5;j++){const e=(t,d)=>{const p=at(i,s),r=at(i+1,s);return[p[0]+(r[0]-p[0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t+d,p[2]+(r[2]-p[2])*t]},m=e(j/5+.1,0);if(near_(m[0],m[2]))continue;quad4(e(j/5,-.7),e(j/5,1.15),e(j/5+.2,-.7),e(j/5+.2,1.15),4)}
-for(const p of[P[0],P.at(-1)]){const g=ground(gx1(p[0]),gz1(p[2]));if(p[1]-g>2.2)box6(p[0],g-2,p[2],3.4,p[1]-g+2,3.4,21)}}
+for(const p of[P[0],P.at(-1)]){const g=ground2(p[0],p[2]);if(p[1]-g>2.2&&!near_(p[0],p[2])&&p[0]!=-117.6&&p[0]!=30.6)box6(p[0],g-2,p[2],3.4,p[1]-g+2,3.4,21)}}
 
 // ---------- railways: ballast, rails, and arches wherever the line stands above the ground ----------
 // where one line runs on to another there is no wall between them
