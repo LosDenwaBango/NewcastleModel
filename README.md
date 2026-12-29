@@ -16,6 +16,8 @@ The stretch by the map edge and the trimming at the cut are in `build/edge.py`.
 `centre.js` is partly generated: edit `gates.js`, `uni.js`, `gnr.js`, `jes.js`, `leaz.js` (Castle Leazes, Keelmen's Hospital), `hill.js` (Manors) and `boul.js` instead for those areas.
 The Manors station path, the student block and the New Bridge Street back wings are in `build/manors.py`.
 New Bridge Street, the Laing, St Dominic's and Gateshead Stadium Metro are in `build/nbs.py` and `build/nbs.js`.
+
+Roads that stopped short, doubled back or sat at the wrong level (City Road, St James Road, the Glasshouse Bridge and others) are put right in `build/mend.py`.
 Upright retaining walls are cut by `build/hill.py`; the names shown on the map are the `LABELS` list in `build/make.py`.
 Open the site through a web server (`python3 -m http.server -d docs`), not by double-clicking `index.html`.
 
