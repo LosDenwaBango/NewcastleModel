@@ -14,6 +14,20 @@ for i,l in enumerate(LN):
         if k<n-1 and on[k]:
             if s is None: s=k
         elif s is not None: SEG.append([i,s,k]);s=None
+# carry each deck a little way on over the solid ground, so two roads that part just off its end do not leave a hole between them; and take out single dips
+for l in LN:
+    if l[1]: continue
+    q=np.array(l[2],float).reshape(-1,4)
+    for k in range(1,len(q)-1):
+        m_=(q[k-1,1]+q[k+1,1])/2
+        if -60<q[k,0]<60 and -1460<q[k,2]<-1290 and .25<abs(q[k,1]-m_)<1.2 and abs(q[k-1,1]-q[k+1,1])<1: l[2][k*4+1]=R(m_)
+for g_ in SEG:
+    i,a,b=g_;q=np.array(LN[i][2],float).reshape(-1,4)
+    if q[a,2]<-1290 or q[b,2]<-1290:
+        for _ in range(12):
+            if a>0 and np.hypot(q[a-1,0]-q[g_[1],0],q[a-1,2]-q[g_[1],2])<11: a-=1
+            if b<len(q)-1 and np.hypot(q[b+1,0]-q[g_[2],0],q[b+1,2]-q[g_[2],2])<11: b+=1
+        g_[1],g_[2]=a,b
 # the roundabout leg over the motorway at Manors
 i28=next(i for i,l in enumerate(LN) if l[1] and abs(l[2][0]+180)<.2 and abs(l[2][2]+447.6)<.2);q=np.array(LN[i28][2]).reshape(-1,4)
 k=[j for j in range(len(q)-1) if q[j,3]==2 or q[j+1,3]==2 or (q[j,0]>-135 and -428<q[j,2]<-385 and q[j+1,2]<-382)];SEG.append([i28,min(k),max(k)+1])
@@ -35,9 +49,11 @@ NET=[(LineString(np.array(e[5]).reshape(-1,3)[:,[0,2]]),np.array(e[5]).reshape(-
 OUT=[];ALL=[]
 for g in G.values():
     U=unary_union([LS[a].buffer(W[a]/2+.6,cap_style=2,join_style=1,resolution=4) for a in g]);cl=5 if max(P[a][:,0].max() for a in g)<-600 else 1.5;U=U.buffer(cl,resolution=4).buffer(-cl,resolution=4).buffer(0).simplify(.06)
+    bx=box(-48,-1442,12,-1392);near_=[LS[a].buffer(W[a]/2+.6,cap_style=2).intersection(bx) for a in g if LS[a].intersects(bx) and P[a][(abs(P[a][:,2]+1417)<25)][:,1].max(initial=0)<48.9]      # the two slips over Sandyford Road, level where they meet
+    if near_: U=U.union(unary_union(near_).buffer(3.2).buffer(-3.2)).buffer(0)
     if isinstance(U,MultiPolygon): U=unary_union([q for q in U.geoms if q.area>20])
     def Y(x,z):
-        D=sorted(yat(a,x,z)+(W[a],) for a in g);d0=D[0][0];D=[(max(0,d-w/2+1.6),y) for d,y,w in D if d<16];
+        D=sorted(yat(a,x,z)+(W[a],) for a in g);d0=D[0][0];D=[(max(0,d-w/2+1.6),y) for d,y,w in D if d<16];D=[t for t in D if abs(t[1]-min(D)[1])<4.6];          # only roads on this level
         if not D: return yat(min(g,key=lambda a:LS[a].distance(Point(x,z))),x,z)[1]
         w=np.array([1/(.12+d)**2.6 for d,_ in D]);return float((w*np.array([y for _,y in D])).sum()/w.sum())
     memo={};UP=prep(U)
@@ -48,7 +64,9 @@ for g in G.values():
             for r,ww in((2.4,1),(4.8,.7)):
                 for a in(0,.785,1.571,2.356):
                     dx,dz=r*np.cos(a),r*np.sin(a);A_,B_=Point(x+dx,z+dz),Point(x-dx,z-dz)
-                    if UP.contains(A_) and UP.contains(B_): v.append((Y(A_.x,A_.y)+Y(B_.x,B_.y))/2);wt.append(ww*2)
+                    if UP.contains(A_) and UP.contains(B_):
+                        ya,yb=Y(A_.x,A_.y),Y(B_.x,B_.y)
+                        if max(abs(ya-v[0]),abs(yb-v[0]))<3.5: v.append((ya+yb)/2);wt.append(ww*2)
             memo[k]=float(np.average(v,weights=wt))
         return memo[k]
     tri=[];polys=list(U.geoms) if isinstance(U,MultiPolygon) else [U];s=3.2
@@ -79,6 +97,10 @@ for g in G.values():
                         a=l.project(m);f,h=l.interpolate(max(0,a-1)),l.interpolate(min(l.length,a+1));e=np.array([h.x-f.x,h.y-f.y]);e/=max(1e-6,np.hypot(*e));ly=float(np.interp(a,np.r_[0,np.cumsum(np.hypot(np.diff(p[:,0]),np.diff(p[:,2])))],p[:,1]))
                         if abs(ly-y)<1.9 and (abs(e@d)<.8 or l.distance(m)<w/2-.6): open_=True;break
                 if open_:
+                    n_=np.array([-d[1],d[0]]);n_=-n_ if UP.contains(Point(mx+n_[0]*.3,mz+n_[1]*.3)) else n_      # a sloping lip down into the ground, so no slit shows under the end
+                    u0,v0=np.array([u.x,u.y])-d*.5,np.array([v.x,v.y])+d*.5;yu,yv=YY(u.x,u.y),YY(v.x,v.y);u1,v1=u0+n_*1.1,v0+n_*1.1
+                    for t in () if -1445<mz<-1410 else ([(*u0,yu),(*v0,yv),(*u1,yu-1.5)],[(*v0,yv),(*v1,yv-1.5),(*u1,yu-1.5)]):
+                        a_=(t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[2][0]-t[0][0])*(t[1][1]-t[0][1]);t=t if a_<0 else t[::-1];tri+=[R(k_) for x_,z_,y_ in t for k_ in(x_,y_-.13,z_)]
                     if len(run)>1: rim.append(run)
                     run=[]
                 else:
@@ -92,6 +114,13 @@ for g in G.values():
         W_.append([sg,[R(v) for x,z in r for v in(x,YY(x,z),z)]])
     OUT.append({'t':tri,'w':W_});ALL.append((U,[float(np.min([p[:,1].min() for p in [P[a] for a in g]])),0]));print('deck of',len(g),'roads: area',round(U.area),'triangles',len(tri)//9,'walls',len(W_),'pieces',len(polys))
 C['mdk']=OUT
+from shapely.ops import nearest_points                          # a support belongs under its deck, not beside it
+p_=C['piers'];p_=C['piers']=[v for k in range(0,len(p_),4) if not(abs(p_[k]+39.5)<.6 and abs(p_[k+1]+1420.3)<.6) for v in p_[k:k+4]]     # one stood in the open beside the road
+for k in range(0,len(p_),4):
+    m=Point(p_[k],p_[k+1])
+    for U,_ in ALL:
+        I=U.buffer(-1.0)
+        if 0<I.distance(m)<2.6: c=nearest_points(I,m)[0];print('support moved in',[R(v,1) for v in(m.x,m.y,c.x,c.y)]);p_[k],p_[k+1]=R(c.x),R(c.y);break
 for (i,a,b) in SEG:
     for k in range(a,b+1): LN[i][2][k*4+3]=3
 # edge lines stop where one carriageway runs into another

@@ -30,3 +30,5 @@ Open the site through a web server (`python3 -m http.server -d docs`), not by do
 Building outlines and streets: © OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, Open Government Licence v3.0. Listed building data: Historic England, Open Government Licence. The page itself carries the full credits.
 
 The junction round Swan House and its subways are in `build/swan.py`; the bridge at the foot of Byker Bank, the west end of the Byker Wall and Gateshead's West Street are in `build/byker.py`; Heaton's and Sandyford's terraces are traced from the height survey by `build/heaton.py` and drawn by `build/terr.js`. `build/buses.py` routes the bus map along the model's own streets and writes `build/bus.json`; run it again if the streets change.
+
+The Redheugh Bridge is drawn by `build/redh.js`, following the curve set in `build/byker.py`; the flyovers and slip roads at the north end of the motorway are joined into single decks by `build/deck.py`.

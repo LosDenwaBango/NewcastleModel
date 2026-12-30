@@ -38,6 +38,16 @@ _m=json.load(open('/home/claude/city3/meta.json'));_G=np.load('/home/claude/city
 def g_(x,z,r=3):
     i,j=int(round(x/.4284906+_m['CX'])),int(round(z/.4284906+_m['CY']));return float(np.nanmedian(_G[j-r:j+r+1,i-r:i+r+1]))
 D_={687,699,701,971,716,757,1135,764,1137,660,657,632};L_=lambda e:LineString(np.array(e[5]).reshape(-1,3)[:,[0,2]])
+# ---------- the Redheugh Bridge as surveyed: metres along the old straight line, metres to its north-east side; it bends into Scotswood Road
+RO=[(7,-8.4),(14,-6.1),(24,-3.1),(36,0),(48,2.9),(60,4.9),(72,6),(84,6.7),(108,6.7),(168,6.3),(264,5.5),(360,4.2),(456,3.1),(552,2.2),(640,1.3),(702.06,0)];C['br']['redheugh']['o']=RO
+a_,b_=np.array(C['br']['redheugh']['a']),np.array(C['br']['redheugh']['b']);l_=np.hypot(*(b_-a_));dd=(b_-a_)/l_;nn_=np.array([dd[1],-dd[0]])
+for i,e in enumerate(N):
+    q=np.array(e[5],float).reshape(-1,3);f0,f1=q[0,[0,2]],q[-1,[0,2]]
+    if np.hypot(*(f0-[-1068.7,284.8]))<2 and np.hypot(*(f1-[-962.8,431.8]))<2: D_.add(i);print('stray road beside the Redheugh Bridge gone',i)
+    if np.hypot(*(f1-b_))<3 and l_-60<np.hypot(*np.diff(q[:,[0,2]],axis=0).T).sum()<l_+30:
+        for k in range(1,len(q)-1):
+            t=float((q[k,[0,2]]-a_)@dd);o=np.interp(t,[v[0] for v in RO],[v[1] for v in RO]);c=a_+dd*t+nn_*o;q[k,0],q[k,2]=c
+        e[5]=[R(v) for v in q.ravel()];print('Redheugh traffic moved onto the deck',i)
 gone=unary_union([L_(N[i]).buffer(N[i][3]/2+4) for i in D_]);kept=unary_union([L_(e).buffer(e[3]/2+3) for i,e in enumerate(N) if i not in D_ and L_(e).distance(gone)<30]);wipe=gone.difference(kept)
 WS=LineString([(118.5,474),(124,496),(131,523),(138,552),(144,577),(152,600),(160.6,626),(162.3,653),(168,673),(170.6,690),(171.3,703)]);pave=WS.buffer(6.2,cap_style=2)
 G_=cv2.imread('site/ground.png');q_=lambda P:[np.int32([[(x-X0)*G_.shape[1]/(X1-X0)*16,(z-Z0)*G_.shape[0]/(Z1-Z0)*16] for x,z in P.exterior.coords])]

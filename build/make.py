@@ -395,8 +395,8 @@ drive(0);
 
 // ---------- pencil, paint and paper ----------
 const R=new T.WebGLRenderTarget(4,4,{count:2,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});R.textures[0].type=T.UnsignedByteType;
-const post=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:{A:{value:R.textures[0]},G:{value:R.textures[1]},N:{value:null},res:{value:new T.Vector2},u:{value:1},far:{value:300},pal,clock},vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
-fragmentShader:`precision highp float;uniform sampler2D A,G,N;uniform vec2 res;uniform float u,clock,far;uniform vec3 pal[83];in vec2 q;out vec4 o;
+const post=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:{A:{value:R.textures[0]},G:{value:R.textures[1]},N:{value:null},res:{value:new T.Vector2},u:{value:1},wob:{value:1},far:{value:300},pal,clock},vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`precision highp float;uniform sampler2D A,G,N;uniform vec2 res;uniform float u,clock,far,wob;uniform vec3 pal[83];in vec2 q;out vec4 o;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
@@ -405,7 +405,7 @@ float edge(vec2 p,float w){vec2 d=w/res;vec4 c=g(p),l=g(p-vec2(d.x,0.)),r=g(p+ve
 float n=length(l.xy-r.xy)+length(a.xy-b.xy),z=(abs(l.a+r.a-2.*c.a)+abs(a.a+b.a-2.*c.a))/min(c.a,min(min(l.a,r.a),min(a.a,b.a)));
 float win=abs(texture(A,p-vec2(d.x,0.)).a-texture(A,p+vec2(d.x,0.)).a)+abs(texture(A,p-vec2(0.,d.y)).a-texture(A,p+vec2(0.,d.y)).a);
 return max(max(smoothstep(.5,.9,n),smoothstep(.02,.05,z)),smoothstep(.3,.5,win)*.8);}
-void main(){vec2 px=q*res,p;vec4 gr=texture(N,q);p=q+(gr.xy-.5)*3.*u/res;vec4 a=texture(A,p),s=g(p);bool sky=s.a>8500.;vec3 c;
+void main(){vec2 px=q*res,p;vec4 gr=texture(N,q);p=q+(gr.xy-.5)*3.*wob*u/res;vec4 a=texture(A,p),s=g(p);bool sky=s.a>8500.;vec3 c;
 float n=gr.z,f=gr.w;
 if(sky)c=mix(pal[26],pal[25],q.y*.9)+(n-.5)*.07;
 else{c=a.rgb+(f-.5)*.09+(n-.5)*.07;if(abs(s.z)<.04&&dot(s.xy,s.xy)<.01)c+=.05*sin(px.y/(5.*u)+6.*vn(px/(70.*u)+clock*.12));
@@ -488,12 +488,14 @@ const draw_=()=>{ren.autoClear=false;let same=true;const E=cam.matrixWorld.eleme
 const k=[R.width,R.height,pal.value===EVE,U.look.value,lodK].join();if(k!=kept){kept=k;same=false}if(!same)held=false;ren.setClearColor(0,0);
 if(same&&!held){if(HS.width!=R.width||HS.height!=R.height)HS.setSize(R.width,R.height);ren.setRenderTarget(HS);ren.clear();cam.layers.set(0);ren.render(sc,cam);held=true}
 ren.setRenderTarget(R);ren.clear();if(held){ren.render(copy,flat);cam.layers.set(1)}else{cam.layers.set(0);cam.layers.enable(1)}ren.render(sc,cam);cam.layers.set(0);cam.layers.enable(1);window.__info=ren.info.render.triangles;window.__held=held};
+// the shaky pencil belongs to the paper, so buildings seem to ripple as they pass behind it: ease it to about a third while the view moves, back to full when it rests
+const wp=V(0,0,0),wd=V(0,0,0),wn=V(0,0,0);const steady=dt=>{cam.getWorldDirection(wn);const s=(wn.distanceTo(wd)+cam.position.distanceTo(wp)/Math.max(20,cam.position.distanceTo(ctl.target)))/Math.max(dt,.004),k=Math.min(1,s/.09),w=post.uniforms.wob,to=1-.68*k*(2-k);wd.copy(wn);wp.copy(cam.position);w.value+=(to-w.value)*(still?1:1-Math.exp(-dt*(to<w.value?12:2.6)))};
 function frame(step){const dt=step??Math.min(.1,ck.getDelta());ctl.dampingFactor=1-Math.exp(-dt*7);hand(dt);
 if(fly){fly.k=Math.min(1,fly.k+dt/1.6);const s=fly.k*fly.k*(3-2*fly.k);rig.position.lerpVectors(fly.a,fly.b,s);rig.position.y+=Math.sin(Math.PI*s)*(fly.h??30);ctl.target.lerpVectors(fly.c,fly.d,s);if(fly.k==1)fly=null}
 shut=!!want.swing||sw.userData.move.rotation.y>.004;for(const k in mv){if(k=='swing'&&want.swing&&life&&!still&&fleet.some(f=>f.c.some(c=>onSpan(c,45))))continue;const[o,ax,m]=mv[k],d=want[k]*m-o.rotation[ax];if(Math.abs(d)>1e-4)o.rotation[ax]+=still?d:Math.sign(d)*Math.min(Math.abs(d),dt*m/5)}
 if(!still){clock.value+=dt;if(life){drive(dt);rolling(dt)}}ctl.update(dt);steer(dt);post.uniforms.far.value=Math.max(170,cam.position.distanceTo(ctl.target));
-thin();cam.updateMatrixWorld();draw_();ren.setRenderTarget(null);ren.render(quad,flat);label();tubes.draw(dt);buses.draw(dt)}
-window.__sc=sc;window.__t={sc_:sc,lod,thin,herds,solid,stands,glide:dt=>{ctl.update(dt);steer(dt)},onSpan,span_,frame,cam:rig,eye:cam,ground2,roof,ctl,release:()=>{free_=false},ren,go,want,mv,drive,clock,fleet,lanes,trains,rolling,stock};
+thin();cam.updateMatrixWorld();steady(dt);draw_();ren.setRenderTarget(null);ren.render(quad,flat);label();tubes.draw(dt);buses.draw(dt)}
+window.__sc=sc;window.__t={sc_:sc,post,lod,thin,herds,solid,stands,glide:dt=>{ctl.update(dt);steer(dt)},onSpan,span_,frame,cam:rig,eye:cam,ground2,roof,ctl,release:()=>{free_=false},ren,go,want,mv,drive,clock,fleet,lanes,trains,rolling,stock};
 $('msg').remove();// watch the clock while the view moves: if frames come slowly draw a little less next time, and try for more again after a smooth spell
 const setTier=n=>{n=Math.max(0,Math.min(TIERS.length-1,n));if(n==tier)return;tier=n;if(moving)lodK=TIERS[tier][1];if(moving)size()};
 let last=0,gaps=[],slow=[],calm=0,skip=30,lid_=0,was=0,cap=0,quiet=0;const mid_=a=>a.sort((a,b)=>a-b)[a.length>>1],eyeP=V(0,0,0),eyeD=V(0,0,0),eyeN=V(0,0,0);
@@ -511,6 +513,8 @@ if(!window.__hold)ren.setAnimationLoop(t=>{pace(t,stirring());frame()});
 }
 </script></body></html>
 '''
+i_=page.index('function redheugh(b){');j_=page.index('g.add(K.mesh(pale),R.mesh(road));return g}',i_)+len('g.add(K.mesh(pale),R.mesh(road));return g}')
+page=page[:i_]+open('redh.js').read()+page[j_:]
 open('site/index.html','w').write(page)
 
 import os
