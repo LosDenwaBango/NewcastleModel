@@ -20,6 +20,8 @@ New Bridge Street, the Laing, St Dominic's and Gateshead Stadium Metro are in `b
 Roads that stopped short, doubled back or sat at the wrong level (City Road, St James Road, the Glasshouse Bridge and others) are put right in `build/mend.py`.
 
 The Holy Jesus Hospital is in `build/holy.py` and `build/holy.js`; the Jesmond, St Thomas', Summerhill and other terraces and Jesmond Old Cemetery are in `build/terr.py` and `build/terr.js`.
+
+Flyover decks that run into one another are joined up in `build/deck.py`. Streets missing from the first version, including bus-only roads, service roads and back lanes, are listed in `build/lost.json` and painted on by `build/lost.py`.
 Upright retaining walls are cut by `build/hill.py`; the names shown on the map are the `LABELS` list in `build/make.py`.
 Open the site through a web server (`python3 -m http.server -d docs`), not by double-clicking `index.html`.
 

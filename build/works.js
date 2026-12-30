@@ -6,13 +6,16 @@ for(let i=0;i<(closed?n:n-1);i++){const j=(i+1)%n;if(f(i,j))quad4(at(i,-w/2),at(
 // where two carriageways run together there is no wall between them
 const beside=(q,p)=>D.lanes.some(l=>{if(l[2]===q)return false;const r=l[2];for(let i=0;i<r.length-4;i+=4){if(Math.abs(r[i]-p[0])>9||Math.abs(r[i+2]-p[2])>9)continue;const x=r[i+4]-r[i],z=r[i+6]-r[i+2],m=x*x+z*z||1,t=Math.max(0,Math.min(1,((p[0]-r[i])*x+(p[2]-r[i+2])*z)/m)),e=Math.hypot(r[i]+x*t-p[0],r[i+2]+z*t-p[2]);if(e<l[0]/2+.75&&Math.abs(r[i+1]-p[1])<2.2)return true}return false});
 for(const[w,closed,q]of D.lanes){const P=[];for(let i=0;i<q.length;i+=4)P.push(q.slice(i,i+4));const n=P.length;
-const at=ribbon(P,w,11,.1,closed);
+const at=ribbon(P,w,11,.1,closed,(i,j)=>P[i][3]!=3||P[j][3]!=3);
 // broken white line between two lanes
 if(w>6.4){let run=0;for(let i=0;i<(closed?n:n-1);i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[2]-a[2]),x=(b[0]-a[0])/L,z=(b[2]-a[2])/L;for(let s=(9-run)%9;s<L-1;s+=9){const p=t=>[a[0]+x*t,a[1]+(b[1]-a[1])*t/L+.17,a[2]+z*t],u=p(s),v=p(Math.min(L,s+3.4));quad4([u[0]+z*.17,u[1],u[2]-x*.17],[u[0]-z*.17,u[1],u[2]+x*.17],[v[0]+z*.17,v[1],v[2]-x*.17],[v[0]-z*.17,v[1],v[2]+x*.17],33)}run=(run+L)%9}}
 for(let i=0;i<(closed?n:n-1);i++){const j=(i+1)%n,A=P[i],B=P[j],e=(k,s,d)=>{const p=at(k,s);return[p[0],P[k][1]+d,p[2]]};
 if(A[3]==1&&B[3]==1){const h=5.1,v=w/2+.45;for(const s of[-v,v])quad4(e(i,s,-.4),e(i,s,h),e(j,s,-.4),e(j,s,h),22);quad4(e(i,-v,h),e(i,v,h),e(j,-v,h),e(j,v,h),22)}
 // flyovers: slab and parapets
 if(A[3]==2||B[3]==2){const v=w/2+.6;quad4(e(i,-v,-1.2),e(i,v,-1.2),e(j,-v,-1.2),e(j,v,-1.2),4);for(const s of[-v,v]){const mid=e(i,s,0),en=e(j,s,0);if(beside(q,[(mid[0]+en[0])/2,(mid[1]+en[1])/2,(mid[2]+en[2])/2]))continue;quad4(e(i,s,-1.2),e(i,s,.95),e(j,s,-1.2),e(j,s,.95),21);const t=s*(1-.35/v);quad4(e(i,t,0),e(i,t,.95),e(j,t,0),e(j,t,.95),21);quad4(e(i,s,.95),e(i,t,.95),e(j,s,.95),e(j,t,.95),21)}}}}
+// decks that run together: one surface and soffit, a wall round the outside
+for(const d of D.mdk){for(const[h,s]of[[.1,11],[-1.2,4]])raw(d.t.map((v,i)=>i%3==1?v+h:v),s);for(const[sg,p]of d.w){const Q=[];for(let i=0;i<p.length;i+=3)Q.push(p.slice(i,i+3));const n=Q.length,N=Q.map((_,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(n-1,i+1)],x=b[0]-a[0],z=b[2]-a[2],l=Math.hypot(x,z)||1;return[-z/l*.35*sg,x/l*.35*sg]}),e=(i,o,y)=>[Q[i][0]+N[i][0]*o,Q[i][1]+y,Q[i][2]+N[i][1]*o];
+for(let i=0;i<n-1;i++){const j=i+1;quad4(e(i,0,-1.2),e(i,0,.95),e(j,0,-1.2),e(j,0,.95),21);quad4(e(i,1,0),e(i,1,.95),e(j,1,0),e(j,1,.95),21);quad4(e(i,0,.95),e(i,1,.95),e(j,0,.95),e(j,1,.95),21)}for(const i of[0,n-1])quad4(e(i,0,-1.2),e(i,1,-1.2),e(i,0,.95),e(i,1,.95),21)}}
 // upright retaining walls with a parapet along the rim
 for(const q of D.slots){const R=[];for(let i=0;i<q.length;i+=7)R.push(q.slice(i,i+7));for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];quad4([a[0],a[6]-.02,a[1]],[a[3],a[6]-.02,a[4]],[b[0],b[6]-.02,b[1]],[b[3],b[6]-.02,b[4]],11);
 for(const[o,s]of[[0,-1],[3,1]]){const x=c=>{const l=Math.hypot(c[3]-c[0],c[4]-c[1]);return[(c[3]-c[0])/l*s*.45,(c[4]-c[1])/l*s*.45]},t=c=>c[o+2]+Math.min(1,Math.max(0,c[o+2]-c[6]-.6)),[ax,az]=x(a),[bx,bz]=x(b),I=(c,y)=>[c[o],y,c[o+1]],A=y=>[a[o]+ax,y,a[o+1]+az],B=y=>[b[o]+bx,y,b[o+1]+bz];
