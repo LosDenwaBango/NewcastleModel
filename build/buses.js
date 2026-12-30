@@ -3,20 +3,27 @@ const buses=(()=>{const COL={north:'#3f78b5',spine:'#c4513f',west:'#8661a6',rvi:
 const scn=new T.Scene,mats=[];BUS.forEach(([L,T_],i)=>{for(const p of T_)for(const[c,k,o]of[['#f8f5ec',1.45,1],[COL[L],1,2]]){const g=new LineGeometry;g.setPositions(p);const m=new LineMaterial({linewidth:3,transparent:true,depthTest:false,depthWrite:false});m.color.setStyle(c,T.LinearSRGBColorSpace);m.k=k;m.L=L;m.casing=o==1;const l=new Line2(g,m);l.renderOrder=o*100+i;l.frustumCulled=false;scn.add(l);mats.push(m)}});
 // where the roads leave the model: [title, x, z, y, [line, numbers, where to]...]
 const G=[['North: Great North Road',-446,-1796,66,[['north','X7 X8 X9 X10 X11 X30','Blyth'],['north','X14 X15 X16 X18','Morpeth, Alnwick, Berwick'],['north','X20 X21 X22 BX21','Ashington, Alnwick'],['north','43','Cramlington, Morpeth'],['north','44 45','Dinnington'],['north','49 X46','Great Park'],['north','54A 354 355 356','Killingworth, coast'],['spine','30 31 35','Fawdon, Kenton, Red House Farm'],['quay','Q3X','Brunton Park']]],
+['North: Osborne Road',72,-1802,66,[['quay','Q3','Jesmond, Brunton Park']]],
 ['North-west: Claremont Road',-490,-1355,60,[['spine','10 11','North Kenton'],['clare','71 72 87','Chapel Park, Newbiggin Hall'],['clare','X87 X88','Newbiggin Hall'],['clare','X77 X78 X79','Ponteland, Darras Hall'],['clare','74','Ponteland, Hexham'],['clare','X47','Kingston Park, Great Park'],['clare','X74','Darras Hall, Jedburgh']]],
-['West: Richardson Road',-1488,-1796,96,[['rvi','32 32A','Elswick, Cowgate, North Kenton'],['rvi','36','Fenham']]],
-['West: Barrack Road',-1178,-815,68,[['west','12','Two Ball Lonnen'],['west','39 40','Chapel House, Dumpling Hall'],['west','62 63','Throckley, North Walbottle'],['west','787','Airport (night)']]],
+['North-west: Barrack Road',-2180,-1800,96,[['west','62 63','Throckley, North Walbottle'],['rvi','32 32A','Elswick, Cowgate, North Kenton'],['rvi','36','Fenham']]],
+['West: Studley Terrace',-2230,-1295,100,[['west','12','Two Ball Lonnen']]],
+['West: Stanhope Street',-2230,-839,96,[['west','39 40','Chapel House, Dumpling Hall'],['west','787','Airport (night)']]],
 ['West: Gallowgate',-970,-630,60,[['hex','X82','Throckley'],['hex','X85 684','Hexham'],['hex','685','Hexham, Carlisle']]],
-['West: Westgate Road',-1180,-332,60,[['spine','10 11','West Denton Park, Chapel House'],['spine','37 38 38A','Whickham View']]],
-['West: Westmorland Road',-1178,-58,50,[['spine','1','Slatyford'],['spine','30 31','Elswick Road, Fenham']]],
+['West: Westgate Road',-2230,-638,92,[['spine','10 11','West Denton Park, Chapel House'],['spine','37 38 38A','Whickham View']]],
+['West: Elswick Road',-2230,-82,80,[['spine','30 31','Fenham']]],
+['West: Westmorland Road',-2230,248,60,[['spine','1','Slatyford']]],
 ['West: Scotswood Road',-2225,560,30,[['scots','22 22X','Throckley'],['scots','12','Blaydon, Winlaton']]],
-['South-west: Askew Road West',-930,1325,46,[['red','6 X30 X31 X73','Whickham, Stanley'],['red','10 10A 10B','Blaydon, Prudhoe, Hexham'],['red','X45 47 X71','Consett'],['red','91','Team Valley'],['loop','53 54','Saltwell Park loop']]],
-['South: Durham Road',386,1322,78,[['tyne','21 X21 X12','Chester-le-Street, Durham'],['tyne','22 28 28B 29','Birtley, Chester-le-Street'],['tyne','X1 X1A X1B','Washington, Peterlee'],['tyne','X10','Peterlee, Middlesbrough'],['tyne','X32 X70 X71A X72','Stanley, Consett']]],
-['South: Old Durham Road',470,1300,72,[['level','56 X24 X24A','Sunderland'],['level','27 X34','South Shields'],['level','57 58 58A X58','Heworth, Wardley, Follingsby'],['level','91A','Team Valley'],['level','301 301A','Whickham, Metrocentre']]],
+['South-west: Askew Road West',-930,1325,46,[['red','6 47 X30 X31 X43 X73','Whickham, Stanley'],['red','10 10A 10B','Blaydon, Prudhoe, Hexham'],['red','X45 47 X71','Consett'],['red','91','Team Valley'],['loop','53 54','Saltwell Park loop']]],
+['South-west: Bensham Road',-425,1328,60,[['red','49 49A','Metrocentre, Blaydon, Winlaton'],['red','93 94','Team Valley, Low Fell'],['red','96','Lobley Hill, Metrocentre'],['red','301 301A','Whickham, Metrocentre']]],
+['South: Coatsworth Road',-140,1312,66,[['loop','53 54','Saltwell Park loop']]],
+['South: Prince Consort Road',208,1328,70,[['tyne','29','Kibblesworth, Chester-le-Street'],['tyne','51 52','Wrekenton, Heworth loop']]],
+['South: Durham Road',386,1322,78,[['tyne','21 X21 X12','Chester-le-Street, Durham'],['tyne','22 28 28B 81','Birtley, Chester-le-Street'],['tyne','X1 X1A X1B','Washington, Peterlee'],['tyne','X10','Peterlee, Middlesbrough'],['tyne','X32 X70 X71A X72','Stanley, Consett']]],
+['South: Old Durham Road',470,1300,72,[['level','56 X24 X24A','Sunderland'],['level','X34','South Shields'],['level','57 58 58A X58','Heworth, Wardley, Follingsby'],['level','51 52','Heworth, Wrekenton loop']]],
+['South-east: Sunderland Road',1215,1328,50,[['level','27','Heworth, Jarrow, South Shields']]],
 ['East: Byker Bridge',1250,-928,45,[['west','12 39 40 787','Walker, Wallsend'],['west','62 63 X63','Killingworth'],['scots','22 22X','Cobalt'],['scots','91','West Chirton'],['scots','301','Wallsend, Whitley Bay']]],
 ['East: City Road',1255,-412,35,[['quay','Q3 Q3X',"St Peter's Basin, Walker, Wallsend"]]],
-['North-east: Jesmond Road',394,-1798,66,[['coast','X39','Cobalt Park'],['coast','306 307','North Shields, Tynemouth'],['coast','308 309','Blyth'],['coast','350 351','Whitley Bay'],['coast','352','Cramlington'],['spine','1','Coach Lane Campus'],['spine','37 38 38A','Freeman Hospital, Cramlington'],['quay','Q3','Jesmond, Brunton Park']]],
-['North-east: Warwick Street',770,-1270,45,[['rvi','32 32A','Heaton, Walker'],['spine','1','Coach Lane Campus, Buddle Road']]]];
+['North-east: Jesmond Road',394,-1798,66,[['coast','X39','Cobalt Park'],['coast','306 307','North Shields, Tynemouth'],['coast','308 309','Blyth'],['coast','350 351','Whitley Bay'],['coast','352','Cramlington'],['spine','1','Coach Lane Campus'],['spine','37 38 38A','Freeman Hospital, Cramlington']]],
+['East: Heaton Park Road',1264,-1310,62,[['rvi','32 32A','Heaton, Walker'],['spine','1','Coach Lane Campus, Buddle Road']]]];
 const edge=[];let pick=null;const chip=(L,n)=>`<em style="background:${COL[L]};color:${DARKTXT[L]?'#29292b':'#fff'}">${n}</em>`;
 const cards=G.map(([n,x,z,y,r])=>{const e=document.createElement('button');e.className='gate';e.setAttribute('aria-pressed',false);const Ls=[...new Set(r.map(q=>q[0]))];e.innerHTML=`<b><u>${Ls.map(l=>`<s style="background:${COL[l]}"></s>`).join('')}</u>${n}</b><div>${r.map(q=>`<p>${chip(q[0],q[1])}to ${q[2]}</p>`).join('')}</div>`;const c={e,p:V(x,y+2,z),Ls};e.onclick=()=>{pick=pick==c?null:c;for(const o of cards)o.e.setAttribute('aria-pressed',o==pick)};$('btags').append(e);return c});
 // the bus stations: footprint picked out on the map, and a dark sign that always gets its place first

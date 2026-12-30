@@ -15,7 +15,9 @@ C['kd']['393']=49                                                # the Manors mu
 # City Road climbs from the railway bridge to the roundabout
 CR=[(-54.5,23.4,-400.9),(-66.5,23.9,-396.8),(-78.5,24.7,-392.7),(-90.5,25.4,-388.6),(-102.5,26.2,-384.5),(-114.5,27.2,-380.4)]
 e=C['net'][340][5]
-for i in range(0,len(e),3): e[i+1]=R(np.interp(e[i],[p[0] for p in CR[::-1]],[p[1] for p in CR[::-1]]))
+for i in range(0,len(e),3):
+    k_=1.4*min(1,max(0,min(np.hypot(e[i]+54.5,e[i+2]+400.9),np.hypot(e[i]+114.5,e[i+2]+380.4))/12));e[i+1]=R(np.interp(e[i],[p[0] for p in CR[::-1]],[p[1] for p in CR[::-1]]));e[i]=R(e[i]+V[0]*k_);e[i+2]=R(e[i+2]+V[1]*k_)
+CR=[(a,b,c) for a,b,c in np.array(e).reshape(-1,3)[::1 if e[0]>-80 else -1].tolist()]
 if C['net'][1266][0]==952: C['net'][1266][5][1]=23.4
 RD=[(LineString([(a,c) for a,b,c in CR]),np.array(CR))]
 q=np.array(C['net'][357][5]).reshape(-1,3);RD.append((LineString(q[:,[0,2]]),q));q=np.array([(-129.7,28.1,-399.4),(-127,27.8,-392.4),(-125.5,27.6,-383.3),(-126.5,27.4,-374.9),(-128.2,27.3,-370.9)]);RD.append((LineString(q[:,[0,2]]),q))

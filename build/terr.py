@@ -45,6 +45,7 @@ ROWS=[
 ('Ravensworth Terrace',7,7,[(-1393.6,-359.4),(-1337.4,-344.9)]),
 ('Ravensworth Terrace east',7,7,[(-1332.3,-343.7),(-1240.4,-319.3)]),
 ('Winchester Terrace',7,7,[(-1451,-281),(-1440.5,-343)])]
+ROWS+=[(a,b,c,[tuple(q) for q in d]) for a,b,c,d in json.load(open('heaton.json'))]     # traced by heaton.py
 LONG={'Jesmond Road West, south':1,'Ravensworth Terrace east':1,'Winchester Terrace':0}     # rows that ran off my survey picture: follow the roof to its end
 def along(P,n):
     P=np.array(P,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];T=np.linspace(0,t[-1],n+1);return np.c_[np.interp(T,t,P[:,0]),np.interp(T,t,P[:,1])],t[-1]
@@ -115,6 +116,10 @@ for i,b in enumerate(C['b']):
 print('old blocks hidden',hid,'trimmed',cut)
 GZ=prep(unary_union(gone).buffer(1.2));C['eave']=[e for e in C['eave'] if not GZ.contains(Point((e[0]+e[2])/2,(e[1]+e[3])/2))]
 C['terr']=OUT
+for i,b in enumerate(C['b']):                                   # whatever is left among the Heaton streets is brick too, not sheds
+    if b[3]<0: continue
+    x,z=np.array(b[4],float).reshape(-1,2).mean(0)
+    if 760<x and -1560<z<-1085 and not(905<x<1040 and -1235<z<-1130) and not(880<x<915 and -1195<z<-1160): C['kd'][str(i)]=[1,2,1,82][i%4]
 # ---------- Jesmond Old Cemetery
 W=[(268.6,-1727.6),(300,-1744.6),(340,-1767),(378.6,-1788.4)],[(406.5,-1801.5),(418,-1808.6)],[(536,-1808.6),(505,-1742.6),(486.5,-1705.5),(483.4,-1698.6)],[(478,-1685.6),(470,-1667.5),(452.8,-1637),(440.6,-1622),(410.9,-1603),(356.7,-1567.3),(312,-1648),(268.6,-1727.6)]
 GR=Polygon([(268.6,-1727.6),(390,-1794),(418,-1808.6),(536,-1808.6),(505,-1742.6),(480,-1692),(470,-1667.5),(452.8,-1637),(440.6,-1622),(410.9,-1603),(356.7,-1567.3)]);IN=GR.buffer(-3.5)
