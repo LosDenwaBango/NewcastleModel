@@ -67,7 +67,7 @@ R4(.005,.995,y1,y2,.22,sc);for(let i=0;i<9;i++)if((hs*977+i*7.3)%3>.7)R4(.26+i*.
 for(const t of[.14,.32,.5,.68,.86])if(cv(t)>y2+.4)R4(t-.008,t+.008,y2,cv(t)-.05,.1,hs<.6?33:24);
 for(const q of[.38,.72]){const Y=y2+(sy+rise-y2)*q,e=Y>sy?Math.sqrt(Math.max(0,1-((Y-sy)/rise)**2)):1;if(sy+rise-y2>1)R4(.5-e/2+.01,.5+e/2-.01,Y-.06,Y+.06,.1,hs<.6?33:24)}}}
 // sleepers and two rails for every track
-const off=r.n=='cw'||r.n=='cx'?[-1.9]:r.t==4?[-5.7,-1.9,1.9,5.7]:r.t==2?[-1.9,1.9]:r.t?[0]:[];
+const off=r.n=='cw'||r.n=='cx'?[-1.9]:r.n=='gst'||r.n=='gsb'?[0]:r.t==4?[-5.7,-1.9,1.9,5.7]:r.t==2?[-1.9,1.9]:r.t?[0]:[];
 for(const o of off){for(let i=0;i<P.length-1;i++)for(const g of[-.8,.8]){const a=f(S[i]+.001),b=f(S[i+1]-.001);quad4(pt(a,o+g-.13,a.y+.3),pt(a,o+g+.13,a.y+.3),pt(b,o+g-.13,b.y+.3),pt(b,o+g+.13,b.y+.3),24)}
 for(let s=1;s<L;s+=2.6){const a=f(s),b=f(s+.5);quad4(pt(a,o-1.3,a.y+.18),pt(a,o+1.3,a.y+.18),pt(b,o-1.3,b.y+.18),pt(b,o+1.3,b.y+.18),20)}}}
 
@@ -114,12 +114,12 @@ for(let i=0;i<n-1;i++){for(const s of[-1,1]){quad4(at(i,s*W_/2,38),at(i,0,39.6),
 for(const i of[0,n-1])raw([...at(i,-W_/2,37.6),...at(i,0,39.6),...at(i,W_/2,37.6)],33)}
 
 // ---------- railway tunnels: a stone portal, wing walls down the cutting, and a dark bore behind ----------
-for(const{w:W_,m:[x,y0,z,dx,dz],top:tp,b:bq}of D.tun){const y=y0-.25,a=W_/2-.35,sp=y+2.3,cr=y+4.75,hw=W_/2+4.6,low=tp<y+4.6,hi=Math.max(tp,y+5.2)+1,R=new T.Matrix4().makeRotationY(Math.atan2(dx,dz)).setPosition(x,0,z),lay=(g,slot)=>{g.applyMatrix4(R);put(g,slot)},bx=(X,Y,Z,w,h,d,s)=>{const g=new T.BoxGeometry(w,h,d);g.translate(X,Y+h/2,Z);lay(g,s)};
+for(const{w:W_,m:[x,y0,z,dx,dz],top:tp,b:bq,s:own}of D.tun){const y=y0-.25,a=W_/2-.35,sp=y+2.3,cr=y+4.75,hw=W_/2+(own?2.4:4.6),low=tp<y+4.6,hi=Math.max(tp,y+5.2)+1,R=new T.Matrix4().makeRotationY(Math.atan2(dx,dz)).setPosition(x,0,z),lay=(g,slot)=>{g.applyMatrix4(R);put(g,slot)},bx=(X,Y,Z,w,h,d,s)=>{const g=new T.BoxGeometry(w,h,d);g.translate(X,Y+h/2,Z);lay(g,s)};
 const arch=(p,o)=>{p.moveTo(-a-o,y-1.6);p.lineTo(-a-o,sp);for(let i=1;i<=14;i++){const t=Math.PI*(1-i/14);p.lineTo((a+o)*Math.cos(t),sp+(cr-sp+o)*Math.sin(t))}p.lineTo(a+o,y-1.6);p.closePath()};
 const f=new T.Shape();f.moveTo(-hw,y-1.6);f.lineTo(hw,y-1.6);f.lineTo(hw,hi);f.lineTo(-hw,hi);f.closePath();const h=new T.Path();arch(h,0);f.holes.push(h);
 let g=new T.ExtrudeGeometry(f,{depth:1.5,bevelEnabled:false});g.translate(0,0,-1.3);lay(g,21);
 const v=new T.Shape();arch(v,.75);const vh=new T.Path();arch(vh,0);v.holes.push(vh);g=new T.ExtrudeGeometry(v,{depth:.35,bevelEnabled:false});g.translate(0,0,.2);lay(g,0);
-bx(0,hi-1.15,-5.2,W_+2.4,.6,10.6,21);bx(0,hi-1.25,.35,hw*2+.5,.4,.7,0);bx(0,hi,-.5,hw*2+.6,.35,2,0);for(const s of[-1,1])bx(s*(a+2.1),y-1.6,.35,1.2,hi-y+.6,.7,21);
+own?bx(0,y-1,-1.6,a*2+.6,cr-y+1.6,.2,24):bx(0,hi-1.15,-5.2,W_+2.4,.6,10.6,21);bx(0,hi-1.25,.35,hw*2+.5,.4,.7,0);bx(0,hi,-.5,hw*2+.6,.35,2,0);for(const s of[-1,1])bx(s*(a+2.1),y-1.6,.35,1.2,hi-y+.6,.7,21);
 if(low){for(const s of[-1,1])bx(s*(hw-1.2),y-1.6,-6.5,2.4,hi-y+1.6,11,21);bx(0,cr+.2,-6.5,hw*2,hi-cr-.2,11,21)}
 // wing walls run down the cutting on each side
 const P=(u,Y,d)=>[x+dz*u+dx*d,Y,z-dx*u+dz*d];if(!low)for(const s of[-1,1]){const A=s*(W_/2+1.2),B=s*(W_/2+3.6),h0=hi-1.1,h1=y+1.1,D1=10;quad4(P(A,y-2,.2),P(A,h0,.2),P(B,y-2,D1),P(B,h1,D1),21);quad4(P(A,h0,.2),P(A+s*.8,h0,.2),P(B,h1,D1),P(B+s*.8,h1,D1),0);quad4(P(A+s*.8,h0,.2),P(A+s*.8,y-2,.2),P(B+s*.8,h1,D1),P(B+s*.8,y-2,D1),21)}

@@ -40,3 +40,5 @@ The seven petrol stations, and the KFC and Morrisons in Byker, are placed by `bu
 Roads that pass under the railway on flat modern bridges (Elizabeth Street, Coulthards Lane) are opened up by `build/under.py`.
 
 The Gateshead end of the Redheugh Bridge (railway line, ground, joined carriageways and abutments) is put right by `build/redg.py`.
+
+The retaining wall and trees along Skinnerburn Road, the tunnel under Askew Road and the Metro tunnel mouth near Gateshead Stadium are made by `build/skin.py`.
