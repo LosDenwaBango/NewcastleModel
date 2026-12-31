@@ -1,0 +1,2 @@
+# find and level every place where roads, bridges and ground disagree, starting from a map with no beds; then check again
+set -e; echo '[]' > bed.json; bash g.sh >/dev/null 2>&1; python3 dump.py >/dev/null 2>&1; python3 roadcheck.py 0; python3 rough.py 0; python3 bedfind.py; bash g.sh 2>&1 | grep -a "Trace\|Error\|beds"; python3 dump.py >/dev/null 2>&1; python3 roadcheck.py 0; python3 rough.py ${1:-40}

@@ -99,7 +99,7 @@ for g in G.values():
                 if open_:
                     n_=np.array([-d[1],d[0]]);n_=-n_ if UP.contains(Point(mx+n_[0]*.3,mz+n_[1]*.3)) else n_      # a sloping lip down into the ground, so no slit shows under the end
                     u0,v0=np.array([u.x,u.y])-d*.5,np.array([v.x,v.y])+d*.5;yu,yv=YY(u.x,u.y),YY(v.x,v.y);u1,v1=u0+n_*1.1,v0+n_*1.1
-                    for t in () if -1445<mz<-1410 else ([(*u0,yu),(*v0,yv),(*u1,yu-1.5)],[(*v0,yv),(*v1,yv-1.5),(*u1,yu-1.5)]):
+                    for t in () if not(mz<-1700 or (mx>-25 and -1390<mz<-1345)) else ([(*u0,yu),(*v0,yv),(*u1,yu-1.5)],[(*v0,yv),(*v1,yv-1.5),(*u1,yu-1.5)]):
                         a_=(t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[2][0]-t[0][0])*(t[1][1]-t[0][1]);t=t if a_<0 else t[::-1];tri+=[R(k_) for x_,z_,y_ in t for k_ in(x_,y_-.13,z_)]
                     if len(run)>1: rim.append(run)
                     run=[]
