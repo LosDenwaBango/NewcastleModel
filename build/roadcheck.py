@@ -34,3 +34,13 @@ print('road samples',len(S),'out by more than 40-55cm:',int(bad.sum()),'in',len(
 R=sorted(G.values(),key=lambda v:-len(v))
 for v in R[:int(sys.argv[1]) if len(sys.argv)>1 else 60]:
     v=np.array(v);h=v[:,6];print(len(v),'at',v[:,[3,5]].mean(0).round().astype(int).tolist(),'over',round(h.max(),1),'under',round(h[h>-50].min() if (h>-50).any() else -99,1),'none',int((h<-50).sum()),'edges',sorted(set(v[:,0].astype(int)))[:6],'k',sorted({C['net'][int(i)][4] for i in v[:,0]}))
+# a road painted under a railway where no opening is listed would run into a blank wall
+import cv2
+G_=cv2.imread('site/ground.png');kx=G_.shape[1]/(X1-X0);kz=G_.shape[0]/(Z1-Z0);w_=[]
+for r in C['rails']:
+    q=np.array(r['p'],float).reshape(-1,4);s=np.r_[0,np.cumsum(np.hypot(np.diff(q[:,0]),np.diff(q[:,2])))]
+    if r['n'] in('over','bykroad','cx','cw') or r['bk']: continue
+    for i in range(1,len(q)-1):
+        x,z=q[i,0],q[i,2]
+        if X0<x<X1 and Z0<z<Z1 and G_[int((z-Z0)*kz),int((x-X0)*kx),2]>150 and q[i,1]-q[i,3]>2 and not any(o[0]-4<s[i]<o[1]+4 for o in r['o']): w_.append((r['n'],round(x),round(z)))
+print('roads into a railway wall:',w_)

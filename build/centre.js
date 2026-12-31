@@ -1125,6 +1125,8 @@ if(a[1]<-1005&&b[1]<-1005){F.q(2,L-1,.08,y,y+4.4,23);near(()=>{for(let x=2;x<=L-
 else if(L>40){for(const x of[L*.3,L*.36,L*.42])F.q(x-1.8,x+1.8,.08,y,y+3.6,56);near(()=>{for(const x of[L*.3,L*.36,L*.42])for(let j=1;j<6;j++)F.q(x-1.8,x+1.8,.11,y+j*.6,y+j*.6+.05,65)});for(const x of[L*.62,L*.72,L*.82,L*.92])F.q(x-2,x+2,.08,y+1.4,y+4,23)}}
 lid([q],y+h,56);const u=[.24,.97];for(let k=0;k<4;k++){const c=[1249+k*4.2,-1002+k*15];slab(rc(c[0],c[1],7,3,...u),y+h,y+h+.5,59)}for(const[x,z]of[[1262,-1008],[1263,-990],[1266,-972]])slab(rc(x,z,3,2.2,...u),y+h,y+h+1.6,65)}
 }
+{// ---------- concrete side walls where a road dips under the railway
+const both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};for(const U of D.under)for(const[,R]of U)for(let i=0;i<R.length-1;i++){const[x,z,y,t,X,Z,g]=R[i],[a,b,c,d,A,B,h]=R[i+1],T=t+.35,V=d+.35;both([x,y-1.2,z],[a,c-1.2,b],[x,T,z],[a,V,b],4);const m=(p,q,P,Q)=>[p+(P-p)*.14,q+(Q-q)*.14],k=m(x,z,X,Z),l=m(a,b,A,B);both([x,T,z],[a,V,b],[k[0],T,k[1]],[l[0],V,l[1]],49);both([k[0],T-.1,k[1]],[l[0],V-.1,l[1]],[X,g+.04,Z],[A,h+.04,B],36);both([k[0],T,k[1]],[l[0],V,l[1]],[k[0],T-.4,k[1]],[l[0],V-.4,l[1]],8)}}
 
 {// ---------- terraces, house by house: [front left, front right, back right, back left, ground, eaves, ridge, offshoot length and height]
 // w wall, d dressings, b basement height and slot, bay storeys (0 none), f floor height, wide = door in the middle, dm dormers, band = coloured course under the eaves
