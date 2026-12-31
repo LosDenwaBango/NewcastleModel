@@ -8,7 +8,7 @@ SEG=[]                                                          # stretches of r
 for i,l in enumerate(LN):
     if l[1]: continue
     q=np.array(l[2],float).reshape(-1,4);n=len(q);s=None
-    if l[0]>20 or not((q[:,2].min()<-1290 and -700<q[:,0].min() and q[:,0].max()<130) or (-200<q[:,0].min() and q[:,0].max()<-40 and q[:,2].max()<-380 and q[:,2].min()>-600)): continue
+    if l[0]>20 or not((q[:,2].min()<-1290 and -700<q[:,0].min() and q[:,0].max()<130) or (-200<q[:,0].min() and q[:,0].max()<-40 and q[:,2].max()<-380 and q[:,2].min()>-600) or (l[0]>7 and -700<q[:,0].min() and q[:,0].max()<-560 and q[:,2].min()>840)): continue
     on=[(q[k,3]==2 or q[k+1,3]==2) for k in range(n-1)]
     for k in range(n):
         if k<n-1 and on[k]:

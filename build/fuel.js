@@ -34,3 +34,14 @@ lid([q],y+h,56);const u=[.24,.97];for(let k=0;k<4;k++){const c=[1249+k*4.2,-1002
 }
 {// ---------- concrete side walls where a road dips under the railway
 const both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};for(const U of D.under)for(const[,R]of U)for(let i=0;i<R.length-1;i++){const[x,z,y,t,X,Z,g]=R[i],[a,b,c,d,A,B,h]=R[i+1],T=t+.35,V=d+.35;both([x,y-1.2,z],[a,c-1.2,b],[x,T,z],[a,V,b],4);const m=(p,q,P,Q)=>[p+(P-p)*.14,q+(Q-q)*.14],k=m(x,z,X,Z),l=m(a,b,A,B);both([x,T,z],[a,V,b],[k[0],T,k[1]],[l[0],V,l[1]],49);both([k[0],T-.1,k[1]],[l[0],V-.1,l[1]],[X,g+.04,Z],[A,h+.04,B],36);both([k[0],T,k[1]],[l[0],V,l[1]],[k[0],T-.4,k[1]],[l[0],V-.4,l[1]],8)}}
+{// ---------- the concrete barrier down the middle of the A189 over the railway
+const b=D.redg,both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};for(let i=0;i<b.length-3;i+=3){const p=b.slice(i,i+3),q=b.slice(i+3,i+6),L=Math.hypot(q[0]-p[0],q[2]-p[2]),n=[-(q[2]-p[2])/L,(q[0]-p[0])/L],P=(v,o,h)=>[v[0]+n[0]*o,v[1]+h,v[2]+n[1]*o];for(const s of[-1,1])both(P(p,.3*s,-.3),P(q,.3*s,-.3),P(p,.12*s,.85),P(q,.12*s,.85),8);both(P(p,-.12,.85),P(q,-.12,.85),P(p,.12,.85),P(q,.12,.85),49)}}
+for(const[a,b,c,d,lo,hi,ex,ez]of D.abut){const both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};both([a,lo,b],[c,lo,d],[a,hi,b],[c,hi,d],21);for(const[x,z]of[[a,b],[c,d]])both([x,lo,z],[x+ex,lo,z+ez],[x,hi,z],[x+ex,hi,z+ez],21)}// abutments with side walls running back into the bank
+{// ---------- the way in to Eldon Square car park: a lane off Percy Street into the foot of the round tower
+const c=[-601-17.3*.707,-892+17.3*.707],g=gy(c[0]-1.5,c[1]+1.5)+.2,F=front([c[0]-3.2,c[1]-3.2],[c[0]+3.2,c[1]+3.2]),L=F.L,B=(x0,x1,o0,o1,y0,y1,s)=>F.box(x0,x1,o0,o1,g+y0,g+y1,s);
+rib([[-622.5,-903],[-627,-892],[-625,-884],[-618,-879],[-608,-884]],5.6,11,.24);
+F.q(-1,L+1,-3.6,g-.5,g+3.6,67);for(const x of[0,L])B(x-.3,x+.3,-.5,.5,-1,3.3,33);B(-.3,L+.3,-.45,.45,3.3,4.7,61);
+B(L/2-.45,L/2+.45,-1.5,1.6,-.5,.35,8);B(L/2-.2,L/2+.2,.7,1.1,.35,1.7,32);// island and ticket machine
+for(const[x,X]of[[.4,L/2-.5],[L/2+.5,L-.4]]){B(x,X,.2,.34,2.75,3.0,32);for(let k=0;k<6;k++)B(x+(X-x)*k/6,x+(X-x)*(k+1)/6,.5,.6,.95,1.15,k%2?31:33)}
+near(()=>{const P=(x,y,h,s)=>{F.q(x,x+h*.18,.48,g+y,g+y+h,s);F.q(x,x+h*.6,.48,g+y+h*.82,g+y+h,s);F.q(x,x+h*.6,.48,g+y+h*.42,g+y+h*.6,s);F.q(x+h*.45,x+h*.62,.48,g+y+h*.42,g+y+h,s)};P(L/2-.3,3.45,1.1,33);for(let k=0;k<9;k++){F.q(.6+k*.36,.8+k*.36,.48,g+3.85,g+4.2,33);F.q(L-3.7+k*.36,L-3.5+k*.36,.48,g+3.85,g+4.2,33)}});
+const x=-632,z=-893,h=gy(x,z);box6(x,h-1,z,.25,5,.25,65);box6(x,h+3,z,1.7,1.9,.3,61);near(()=>{for(const s of[-1,1]){const G=s>0?front([x-.85,z+.17],[x+.85,z+.17]):front([x+.85,z-.17],[x-.85,z-.17]);G.q(.5,.72,.02,h+3.3,h+4.6,33);G.q(.5,1.2,.02,h+4.38,h+4.6,33);G.q(.5,1.2,.02,h+3.85,h+4.05,33);G.q(1,1.22,.02,h+3.85,h+4.6,33)}})}

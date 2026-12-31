@@ -30,7 +30,7 @@ const yaw=y=>3.15*(1-(y-t1)/(tip-t1));{const y=t1+2.2,r=yaw(y)*.93,e=[c[0]+N[0]*
 fine(()=>{const y=t1+16,r=yaw(y)*.93,e=[c[0]+N[0]*(r+.06),c[1]+N[1]*(r+.06)];win(e,N,.55,y,y+1.3,0,24)})});
 lid([[K_(-1,-1),K_(1,-1),K_(1,1),K_(-1,1)]],t1,5);
 const K=new Kit,E=(k,y)=>{const r=3.45*(1-(y-t1)/(tip-t1)),a=Math.atan2(u[1],u[0])+Math.PI/8+k*Math.PI/4;return[c[0]+Math.cos(a)*r,y,c[1]+Math.sin(a)*r]};for(let k=0;k<8;k++){for(const[a,b]of[[t1,t1+12],[t1+12,t1+22],[t1+22,tip-.4]])quad4(E(k,a),E(k+1,a),E(k,b),E(k+1,b),ST);K.beam(V(...E(k,t1+.2)),V(...E(k,tip-.8)),.16,.16)}
-fine(()=>{for(const y of[t1+12,t1+21,t1+28]){const Q=new Kit;for(let k=0;k<8;k++)Q.beam(V(...E(k,y)),V(...E(k+1,y)),.22,.22);for(const g of Q.g)put(g,TR)}for(let k=0;k<8;k++)for(let y=t1+3;y<tip-3;y+=2.4){const p=E(k,y);box6(p[0],y,p[1],.34,.34,.34,TR)}});
+fine(()=>{for(const y of[t1+12,t1+21,t1+28]){const Q=new Kit;for(let k=0;k<8;k++)Q.beam(V(...E(k,y)),V(...E(k+1,y)),.22,.22);for(const g of Q.g)put(g,TR)}for(let k=0;k<8;k++)for(let y=t1+3;y<tip-3;y+=2.4){const p=E(k,y);box6(p[0],y,p[2],.34,.34,.34,TR)}});
 for(const g of K.g)put(g,TR);const X=new Kit;X.beam(V(c[0],tip-1,c[1]),V(c[0],tip+2.2,c[1]),.16,.16);X.beam(V(c[0]-.7,tip+1.3,c[1]),V(c[0]+.7,tip+1.3,c[1]),.14,.14);for(const g of X.g)put(g,24);
 win([c[0]+w[0]*(h+.05),c[1]+w[1]*(h+.05)],w,2.1,G-.2,G+3.2,0,31)}
 {// the porch: a small many-sided chapel in the corner by Clayton Street

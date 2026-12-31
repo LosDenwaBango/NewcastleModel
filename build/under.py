@@ -50,7 +50,7 @@ for nm,rn,at,H,head,way,w,join in J:
         X,Z=np.meshgrid(cc['x']+np.arange(cc['nx'])*cc['s'],cc['z']+np.arange(cc['nz'])*cc['s']);X,Z=X.ravel(),Z.ravel();x0,z0=P.min(0)-14;x1,z1=P.max(0)+14
         for i in np.flatnonzero((X>x0)&(X<x1)&(Z>z0)&(Z<z1)):
             h=cc['h'][i]/10
-            if h<-900: continue
+            if h<-90: continue
             f=L.project(Point(X[i],Z[i]));dd=L.distance(Point(X[i],Z[i]));yr=float(np.interp(f,t,y))-.1;inn=abs(f-d0)<W/sn+17 and dd<H+3.0
             if (dd<w/2+1.4 or inn) and (join or abs(f-d0)<W/sn+17): nh=yr if dd<w/2+1.4 or abs(f-d0)<W/sn+1 else min(h,yr)
             elif join and dd<w/2+9 and not inn and abs(f-d0)>W/sn+6: b_=(dd-w/2-1.4)*.5;nh=np.clip(h,yr-b_,yr+b_)

@@ -41,10 +41,10 @@ rib([[-649,-874],[-620,-874],[-592,-871],[-566,-872]],16,11);rib([[-572,-869],[-
 blk([[-643,-860],[-556,-864],[-555,-855],[-640,-850]],41,50.8,(a,b,y0,y1)=>{const g=Math.min(gy(...a),gy(...b));sheer(a,b,y0,g+.5,21);seam(a,b,g+.5,y1-1,48,2.6,2.7);sheer(a,b,y1-1,y1,43)},43,.3);
 canopy([[-645,-861.5],[-555,-865.7]],5,50.2);for(let i=0;i<11;i++){const x=-638+i*7.6,z=-863.6-i*.36,g=gy(x,z);seam([x,z],[x-3.2,z-3.6],g+.2,g+2.7,48,2,2.5);sheer([x,z],[x-3.2,z-3.6],g+2.7,g+3,31);if([1,2,5,8,9].includes(i))stand(x+1.6,z-7.2,.62)}
 // the helix: brick bands round eight decks of parked cars, and two bridges across to the centre
-{const X=-601,Z=-892,g=gy(X,Z-19);disc(X,Z,17.4,g+.15,11,32);drum(X,Z,12.6,g-2,66.6,24,20);const f=(66.6-g-1.2)/7;for(let k=0;k<8;k++){const y=k==7?66.6:g+1.2+k*f;for(let i=0;i<36;i++){const a=i/36*6.2832,b=(i+1)/36*6.2832,y0=y-f+f*i/36*(k<7&&k>0?1:0)+(k<7&&k>0?f*.5:f),y1=y-f+f*(i+1)/36*(k<7&&k>0?1:0)+(k<7&&k>0?f*.5:f),p=(t,r,h)=>[X+Math.cos(t)*r,h,Z+Math.sin(t)*r];
+{const X=-601,Z=-892,g=gy(X,Z-19);disc(X,Z,17.4,g+.15,11,32);drum(X,Z,12.6,g-2,66.6,24,20);const f=(66.6-g-1.2)/7;for(let k=0;k<8;k++){const y=k==7?66.6:g+1.2+k*f;for(let i=0;i<36;i++){if(k==0&&i>11&&i<15)continue;/* the way in */const a=i/36*6.2832,b=(i+1)/36*6.2832,y0=y-f+f*i/36*(k<7&&k>0?1:0)+(k<7&&k>0?f*.5:f),y1=y-f+f*(i+1)/36*(k<7&&k>0?1:0)+(k<7&&k>0?f*.5:f),p=(t,r,h)=>[X+Math.cos(t)*r,h,Z+Math.sin(t)*r];
 quad4(p(a,17,y0-.45),p(b,17,y1-.45),p(a,17,y0-.15),p(b,17,y1-.15),33);quad4(p(a,17,y0-.15),p(b,17,y1-.15),p(a,17,y0+1.1),p(b,17,y1+1.1),2);quad4(p(a,12.5,y0-.2),p(b,12.5,y1-.2),p(a,17,y0-.2),p(b,17,y1-.2),43);
 if(k<7&&hash(i+k*3.7,k)<.72){const s=[30,31,5,33,21,61,43][(i*5+k*3)%7],c=a+.03,d=b-.06;quad4(p(c,15.6,y0+.3),p(d,15.6,y1+.3),p(c,15.6,y0+1.6),p(d,15.6,y1+1.6),s);quad4(p(c,15.6,y0+1.6),p(d,15.6,y1+1.6),p(c,13,y0+1.6),p(d,13,y1+1.6),s)}}}
-for(let i=0;i<14;i++){const a=i/14*6.2832;box6(X+Math.cos(a)*16.2,g-1,Z+Math.sin(a)*16.2,.6,66.2-g+1,.6,33)}disc(X,Z,17,66.5,11,32);for(let i=0;i<26;i++){const a=i/26*6.2832;if(hash(i,9)<.6)topcars.push(X+Math.cos(a)*13.6,66.55,Z+Math.sin(a)*13.6,Math.PI/2-a)}drum(X+2,Z,4,66.4,71.4,2,8);disc(X+2,Z,4,71.4,43,8);
+for(let i=0;i<14;i++){const a=i/14*6.2832;const w=i==5?g+3.4:g-1;box6(X+Math.cos(a)*16.2,w,Z+Math.sin(a)*16.2,.6,66.2-w,.6,33)}disc(X,Z,17,66.5,11,32);for(let i=0;i<26;i++){const a=i/26*6.2832;if(hash(i,9)<.6)topcars.push(X+Math.cos(a)*13.6,66.55,Z+Math.sin(a)*13.6,Math.PI/2-a)}drum(X+2,Z,4,66.4,71.4,2,8);disc(X+2,Z,4,71.4,43,8);
 const br=(x,w,y0,y1,s)=>{for(const d of[-w/2,w/2])seam([x+d,-876],[x+d,-849],y0,y1,s,2.4,y1-y0);for(const y of[y0,y1])quad4([x-w/2,y,-876],[x+w/2,y,-876],[x-w/2,y,-849],[x+w/2,y,-849],43)};br(-593,6.4,63.4,67.2,65);br(-612,4,52,55,48)}
 
 // Haymarket bus station: one long roof, glass to the stands, the buses angled in from Percy Street
@@ -1127,6 +1127,17 @@ lid([q],y+h,56);const u=[.24,.97];for(let k=0;k<4;k++){const c=[1249+k*4.2,-1002
 }
 {// ---------- concrete side walls where a road dips under the railway
 const both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};for(const U of D.under)for(const[,R]of U)for(let i=0;i<R.length-1;i++){const[x,z,y,t,X,Z,g]=R[i],[a,b,c,d,A,B,h]=R[i+1],T=t+.35,V=d+.35;both([x,y-1.2,z],[a,c-1.2,b],[x,T,z],[a,V,b],4);const m=(p,q,P,Q)=>[p+(P-p)*.14,q+(Q-q)*.14],k=m(x,z,X,Z),l=m(a,b,A,B);both([x,T,z],[a,V,b],[k[0],T,k[1]],[l[0],V,l[1]],49);both([k[0],T-.1,k[1]],[l[0],V-.1,l[1]],[X,g+.04,Z],[A,h+.04,B],36);both([k[0],T,k[1]],[l[0],V,l[1]],[k[0],T-.4,k[1]],[l[0],V-.4,l[1]],8)}}
+{// ---------- the concrete barrier down the middle of the A189 over the railway
+const b=D.redg,both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};for(let i=0;i<b.length-3;i+=3){const p=b.slice(i,i+3),q=b.slice(i+3,i+6),L=Math.hypot(q[0]-p[0],q[2]-p[2]),n=[-(q[2]-p[2])/L,(q[0]-p[0])/L],P=(v,o,h)=>[v[0]+n[0]*o,v[1]+h,v[2]+n[1]*o];for(const s of[-1,1])both(P(p,.3*s,-.3),P(q,.3*s,-.3),P(p,.12*s,.85),P(q,.12*s,.85),8);both(P(p,-.12,.85),P(q,-.12,.85),P(p,.12,.85),P(q,.12,.85),49)}}
+for(const[a,b,c,d,lo,hi,ex,ez]of D.abut){const both=(a,b,c,e,s)=>{quad4(a,b,c,e,s);quad4(b,a,e,c,s)};both([a,lo,b],[c,lo,d],[a,hi,b],[c,hi,d],21);for(const[x,z]of[[a,b],[c,d]])both([x,lo,z],[x+ex,lo,z+ez],[x,hi,z],[x+ex,hi,z+ez],21)}// abutments with side walls running back into the bank
+{// ---------- the way in to Eldon Square car park: a lane off Percy Street into the foot of the round tower
+const c=[-601-17.3*.707,-892+17.3*.707],g=gy(c[0]-1.5,c[1]+1.5)+.2,F=front([c[0]-3.2,c[1]-3.2],[c[0]+3.2,c[1]+3.2]),L=F.L,B=(x0,x1,o0,o1,y0,y1,s)=>F.box(x0,x1,o0,o1,g+y0,g+y1,s);
+rib([[-622.5,-903],[-627,-892],[-625,-884],[-618,-879],[-608,-884]],5.6,11,.24);
+F.q(-1,L+1,-3.6,g-.5,g+3.6,67);for(const x of[0,L])B(x-.3,x+.3,-.5,.5,-1,3.3,33);B(-.3,L+.3,-.45,.45,3.3,4.7,61);
+B(L/2-.45,L/2+.45,-1.5,1.6,-.5,.35,8);B(L/2-.2,L/2+.2,.7,1.1,.35,1.7,32);// island and ticket machine
+for(const[x,X]of[[.4,L/2-.5],[L/2+.5,L-.4]]){B(x,X,.2,.34,2.75,3.0,32);for(let k=0;k<6;k++)B(x+(X-x)*k/6,x+(X-x)*(k+1)/6,.5,.6,.95,1.15,k%2?31:33)}
+near(()=>{const P=(x,y,h,s)=>{F.q(x,x+h*.18,.48,g+y,g+y+h,s);F.q(x,x+h*.6,.48,g+y+h*.82,g+y+h,s);F.q(x,x+h*.6,.48,g+y+h*.42,g+y+h*.6,s);F.q(x+h*.45,x+h*.62,.48,g+y+h*.42,g+y+h,s)};P(L/2-.3,3.45,1.1,33);for(let k=0;k<9;k++){F.q(.6+k*.36,.8+k*.36,.48,g+3.85,g+4.2,33);F.q(L-3.7+k*.36,L-3.5+k*.36,.48,g+3.85,g+4.2,33)}});
+const x=-632,z=-893,h=gy(x,z);box6(x,h-1,z,.25,5,.25,65);box6(x,h+3,z,1.7,1.9,.3,61);near(()=>{for(const s of[-1,1]){const G=s>0?front([x-.85,z+.17],[x+.85,z+.17]):front([x+.85,z-.17],[x-.85,z-.17]);G.q(.5,.72,.02,h+3.3,h+4.6,33);G.q(.5,1.2,.02,h+4.38,h+4.6,33);G.q(.5,1.2,.02,h+3.85,h+4.05,33);G.q(1,1.22,.02,h+3.85,h+4.6,33)}})}
 
 {// ---------- terraces, house by house: [front left, front right, back right, back left, ground, eaves, ridge, offshoot length and height]
 // w wall, d dressings, b basement height and slot, bay storeys (0 none), f floor height, wide = door in the middle, dm dormers, band = coloured course under the eaves
@@ -1536,7 +1547,7 @@ const yaw=y=>3.15*(1-(y-t1)/(tip-t1));{const y=t1+2.2,r=yaw(y)*.93,e=[c[0]+N[0]*
 fine(()=>{const y=t1+16,r=yaw(y)*.93,e=[c[0]+N[0]*(r+.06),c[1]+N[1]*(r+.06)];win(e,N,.55,y,y+1.3,0,24)})});
 lid([[K_(-1,-1),K_(1,-1),K_(1,1),K_(-1,1)]],t1,5);
 const K=new Kit,E=(k,y)=>{const r=3.45*(1-(y-t1)/(tip-t1)),a=Math.atan2(u[1],u[0])+Math.PI/8+k*Math.PI/4;return[c[0]+Math.cos(a)*r,y,c[1]+Math.sin(a)*r]};for(let k=0;k<8;k++){for(const[a,b]of[[t1,t1+12],[t1+12,t1+22],[t1+22,tip-.4]])quad4(E(k,a),E(k+1,a),E(k,b),E(k+1,b),ST);K.beam(V(...E(k,t1+.2)),V(...E(k,tip-.8)),.16,.16)}
-fine(()=>{for(const y of[t1+12,t1+21,t1+28]){const Q=new Kit;for(let k=0;k<8;k++)Q.beam(V(...E(k,y)),V(...E(k+1,y)),.22,.22);for(const g of Q.g)put(g,TR)}for(let k=0;k<8;k++)for(let y=t1+3;y<tip-3;y+=2.4){const p=E(k,y);box6(p[0],y,p[1],.34,.34,.34,TR)}});
+fine(()=>{for(const y of[t1+12,t1+21,t1+28]){const Q=new Kit;for(let k=0;k<8;k++)Q.beam(V(...E(k,y)),V(...E(k+1,y)),.22,.22);for(const g of Q.g)put(g,TR)}for(let k=0;k<8;k++)for(let y=t1+3;y<tip-3;y+=2.4){const p=E(k,y);box6(p[0],y,p[2],.34,.34,.34,TR)}});
 for(const g of K.g)put(g,TR);const X=new Kit;X.beam(V(c[0],tip-1,c[1]),V(c[0],tip+2.2,c[1]),.16,.16);X.beam(V(c[0]-.7,tip+1.3,c[1]),V(c[0]+.7,tip+1.3,c[1]),.14,.14);for(const g of X.g)put(g,24);
 win([c[0]+w[0]*(h+.05),c[1]+w[1]*(h+.05)],w,2.1,G-.2,G+3.2,0,31)}
 {// the porch: a small many-sided chapel in the corner by Clayton Street

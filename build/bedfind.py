@@ -30,7 +30,7 @@ if __name__=='__main__':
         for k in np.flatnonzero(near):
             if (rg[T.query_ball_point([x[k],z[k]],2.5)][:,3]==i).any(): want|=(abs(t-t[k])<11)&land;nr+=1
         for q in np.flatnonzero(gap): want|=(abs(t-t[q])<9)&~deck      # a road crossing a hollow with nothing under it
-        want&=(g>-7)&(g<2.4)&~(((x>-560)&(x<30)&(z<-1440))|((x>-130)&(x<60)&(z<-1330))|((x>-250)&(x<-80)&(z>-500)&(z<-240)));k=0      # the north interchange and Swan House are shaped by hand
+        want&=(g>-7)&(g<2.4)&~(((x>-560)&(x<30)&(z<-1440))|((x>-705)&(x<-590)&(z>852)&(z<1075))|((x>-130)&(x<60)&(z<-1330))|((x>-250)&(x<-80)&(z>-500)&(z<-240)));k=0      # the north interchange and Swan House are shaped by hand
         while k<len(t):
             if not want[k]: k+=1;continue
             j=k

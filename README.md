@@ -38,3 +38,5 @@ Where a road meets a bridge, `build/bed.py` makes the ground, the road and the d
 The seven petrol stations, and the KFC and Morrisons in Byker, are placed by `build/fuel.py` and drawn by `build/fuel.js`.
 
 Roads that pass under the railway on flat modern bridges (Elizabeth Street, Coulthards Lane) are opened up by `build/under.py`.
+
+The Gateshead end of the Redheugh Bridge (railway line, ground, joined carriageways and abutments) is put right by `build/redg.py`.
