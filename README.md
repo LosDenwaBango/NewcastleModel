@@ -34,3 +34,5 @@ The junction round Swan House and its subways are in `build/swan.py`; the bridge
 The Redheugh Bridge is drawn by `build/redh.js`, following the curve set in `build/byker.py`; the flyovers and slip roads at the north end of the motorway are joined into single decks by `build/deck.py`.
 
 Where a road meets a bridge, `build/bed.py` makes the ground, the road and the deck agree: it levels the approach, builds sloping banks and carries the tarmac under the end of the deck. `build/level.sh` finds the places, by driving every road over the finished model (`dump.py`, `roadcheck.py`, `rough.py`, `bedfind.py`), and should be run again whenever roads or bridges change. Places better left alone are in `bedskip.json`.
+
+The seven petrol stations, and the KFC and Morrisons in Byker, are placed by `build/fuel.py` and drawn by `build/fuel.js`.

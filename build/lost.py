@@ -28,7 +28,8 @@ for l,w,t in P:
             s=k[0].interpolate(k[0].project(q));c.insert(0,(s.x,s.y)) if e==0 else c.append((s.x,s.y))
     R.append((LineString(c),w))
 G=cv2.imread('site/ground.png');kx=G.shape[1]/(X1-X0);kz=G.shape[0]/(Z1-Z0);S=4;m=np.zeros(G.shape[:2],np.uint8)
-for l,w in R: cv2.fillPoly(m,[np.int32([[(x-X0)*kx*16,(z-Z0)*kz*16] for x,z in l.buffer(w/2).exterior.coords])],255,cv2.LINE_AA,4)
+for l,w in R:                                          # a street that loops back on itself keeps the hole in its middle
+    u=l.buffer(w/2);cv2.fillPoly(m,[np.int32([[(x-X0)*kx*16,(z-Z0)*kz*16] for x,z in r.coords]) for r in [u.exterior,*u.interiors]],255,cv2.LINE_AA,4)
 t=(m/255.)[...,None];cv2.imwrite('site/ground.png',(G*(1-t)+np.array([0,0,255.])*t).round().astype(np.uint8))
 # nothing left standing in them
 A=unary_union([l.buffer(w/2+.9) for l,w in R]);from shapely import points,contains;from shapely.prepared import prep
