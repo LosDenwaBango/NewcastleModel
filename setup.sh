@@ -4,7 +4,7 @@
 set -e
 R="$(cd "$(dirname "$0")" && pwd)"; W=/home/claude; mkdir -p $W/city2/site $W/city3
 [ -e $W/lowry ] || ln -s "$R/build" $W/lowry
-[ -e $W/lowry/site ] || ln -s "$R/docs" $W/lowry/site
+[ -e $W/lowry/site ] || ln -s "$R/docs/whole" $W/lowry/site
 cp "$R/data/meta2.json" $W/city2/meta.json; cp "$R/data/meta3.json" $W/city3/meta.json; cp "$R/data/base2.html" $W/city2/site/index.html
 python3 - "$R" <<'P'
 import sys,cv2,numpy as np

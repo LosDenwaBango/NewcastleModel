@@ -82,7 +82,7 @@ for k,l in buck.items():
         s=np.linalg.norm(tri[:,[1,2,0],:3]-tri[:,:,:3],axis=2).max(1);add((k[0],k[1],'R',k[3],k[4]),tri[(s>6)|(k[3]==1)])
 import sketch
 ld=np.fromfile(RAW+'land.f4','f4').reshape(sm['HH'],sm['HW']);at_=lambda x,z:float(ld[min(sm['HH']-1,max(0,round((z-Z0)/4))),min(sm['HW']-1,max(0,round((x-X0)/4)))])
-for (i,j),t in sketch.build([X0+10,Z0+10,X1-10,Z1-10],at_).items(): add((i,j,'S',3,0),t)
+for (i,j),t in sketch.build([X0+10,Z0+10,X1-10,Z1-10],at_,sm['net']).items(): add((i,j,'S',3,0),t)
 man=collections.defaultdict(dict);size=collections.Counter()
 for (i,j,w),l in files.items():
     n=pack(f't/{i}_{j}_{w}.bin',[q[0] for q in l],[b for q in l for b in q[1]]);man[f'{i}_{j}'][w]=n;size[w]+=n

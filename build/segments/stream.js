@@ -30,4 +30,4 @@ const p=cam.position;for(const s of segs){const d=Math.hypot(Math.max(0,Math.abs
 const show=(l,v)=>{if(l?.ok)for(const m of l.ms){m.visible=v;m.renderOrder=o}};show(N,n);show(F,!n);show(B,b);show(R,!b);show(S,true)}
 if(!LD.first&&LD.want!=null&&!LD.pend&&!LD.want&&!ready.length){LD.first=now-PAGE0;LD.b1=LD.bytes;LD.want=1;tw=-1e9;$('msg')?.remove();ren.domElement.style.opacity=1}
 for(const h of herds){const d=h.c?Math.hypot(p.x-h.c.x,p.y-h.c.y,p.z-h.c.z)-h.r:p.y-30,far=d>(h.far?(h.c?400:430):(h.c?450:480))*lodK;if(far!=h.far){h.far=far;h.o.geometry=far?h.b:h.a}if(h.c)h.o.visible=d<1700}};
-setInterval(()=>{if(!LD.first||document.hidden)return;const f=n=>(n/1e6).toFixed(1)+' MB';$('test').textContent=`Test copy. First view ${(LD.first/1000).toFixed(1)} s, ${f(LD.b1)}. Loaded so far ${f(LD.bytes)}${LD.pend?' · adding detail…':''}${LD.fps?` · ${LD.fps} frames/s while moving`:''}`},500);
+

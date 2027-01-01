@@ -4,7 +4,7 @@ from PIL import Image
 from scipy import ndimage as nd
 Image.MAX_IMAGE_PIXELS=None
 LD='/home/claude/lidar/';E0,N0=425312.9,563772.8
-PAPER,BLOCK,ROOF,WATER,LINE=25,8,26,15,31
+PAPER,BLOCK,ROOF,WATER,LINE,ROAD=25,8,26,15,31,9
 def quarter(kind,q):
     for p in(f'dsm_{q}/NZ26{q}_LZ_DSM_1m.tif',) if kind=='dsm' else(f'dtm_{q}/NZ26{q}_DTM_1m.tif',f'raw_{q}/NZ26{q}_DTM_1m.tif'):
         if os.path.exists(LD+p): a=np.array(Image.open(LD+p),np.float32);a[(a<-50)|(a>500)]=np.nan;return a
@@ -21,7 +21,7 @@ def earcut(P):                               # P counter-clockwise (n,2)
         else: break
     if len(idx)>=3: out+= [(idx[0],idx[k],idx[k+1]) for k in range(1,len(idx)-1)]
     return out
-def build(cut,land,margin=2000,st=24.,T=420.):
+def build(cut,land,net,margin=2000,st=24.,T=420.):
     """cut: the border x0,z0,x1,z1; land(x,z): heights of the careful model along it. Returns triangles (n,3,12) for each square."""
     DT,DS=whole('dtm'),whole('dsm');x0,z0,x1,z1=cut;sx0,sz0,sx1,sz1=x0-margin,z0-margin,x1+margin,z1+margin
     col=lambda x:np.clip((E0+np.asarray(x)-420000),0,9999);row=lambda z:np.clip(570000-(N0-np.asarray(z)),0,9999)
@@ -47,10 +47,55 @@ def build(cut,land,margin=2000,st=24.,T=420.):
     a,b,c,d=[(slice(i,i-1 or None),slice(j,j-1 or None)) for i,j in((0,0),(1,0),(0,1),(1,1))]
     q=lambda A:np.stack([np.stack([A[a][out],A[b][out],A[c][out]],1),np.stack([A[c][out],A[b][out],A[d][out]],1)],1).reshape(-1,3,3)
     add(q(V),PAPER,q(NN));lo=np.minimum.reduce([H[a],H[b],H[c],H[d]])<0;keep=out;out=out&lo;W=np.dstack([GX,np.zeros_like(H)-.02,GZ]);add(q(W),WATER);out=keep
+    # roads, traced from the map: laid just over the land, straight across water, and joined to the careful map's roads where those meet the border
+    import json
+    from shapely.geometry import LineString,Point,Polygon,box
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+    inner=box(x0,z0,x1,z1);frame=box(sx0+30,sz0+30,sx1-30,sz1-30).difference(inner);R_=[]
+    for w,p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sketch_roads.json'))):
+        g=LineString(np.array(p).reshape(-1,2)).intersection(frame)
+        for l in (g.geoms if hasattr(g,'geoms') else [g]):
+            if l.geom_type=='LineString' and l.length>2: R_.append([w,l])
+    tree=STRtree([l for _,l in R_]);joined=0;ring=inner.exterior;meet=[]
+    for e in net:
+        q=np.array(e[5]).reshape(-1,3)
+        if len(q)<2: continue
+        for a_,b_ in((q[0],q[min(2,len(q)-1)]),(q[-1],q[max(-3,-len(q))])):
+            d=ring.distance(Point(a_[0],a_[2]))
+            if d>14: continue
+            u=np.array([a_[0]-b_[0],a_[2]-b_[2]]);u/=max(1e-6,np.hypot(*u));P=Point(a_[0],a_[2]);near=[(R_[i][1].distance(P),i) for i in tree.query(P.buffer(60))];best=None
+            for dd,i in near:
+                l=R_[i][1]
+                for t in np.linspace(0,l.length,max(2,int(l.length/4))):
+                    c=np.array(l.interpolate(t).coords[0]);v=c-[a_[0],a_[2]];L=np.hypot(*v)
+                    if 1<L<60 and v@u/L>.55 and (best is None or L-20*(v@u/L)<best[0]): best=(L-20*(v@u/L),c,R_[i][0])
+            if best: meet.append([max(e[3],best[2]*.8),LineString([(a_[0],a_[2]),tuple(best[1])])]);joined+=1
+            elif u@(np.array([a_[0],a_[2]])-[(x0+x1)/2,(z0+z1)/2])>0: meet.append([e[3],LineString([(a_[0],a_[2]),(a_[0]+u[0]*45,a_[2]+u[1]*45)])])
+    meet=[[w,g] for w,l in meet for g in [l.difference(box(x0+1,z0+1,x1-1,z1-1))] if g.geom_type=='LineString' and g.length>1]
+    print('roads beyond the border',len(R_),'pieces',round(sum(l.length for _,l in R_)/1000),'km; joined at the border',joined,'of',len(meet));R_+=meet
+    def hh(x,z):                             # the height of the land as drawn
+        i=int(np.clip(np.searchsorted(gx,x)-1,0,len(gx)-2));j=int(np.clip(np.searchsorted(gz,z)-1,0,len(gz)-2));fx=(x-gx[i])/(gx[i+1]-gx[i]);fz=(z-gz[j])/(gz[j+1]-gz[j]);a,b,c,d=H[j,i],H[j+1,i],H[j,i+1],H[j+1,i+1]
+        return a+(b-a)*fz+(c-a)*fx if fx+fz<=1 else d+(c-d)*(1-fz)+(b-d)*(1-fx)
+    wet=lambda x,z:hh(x,z)<.5
+    UP=np.array([0,1.,0]);Q=[]
+    for w,l in R_:
+        n=max(1,int(np.ceil(l.length/9)));ts=np.unique(np.r_[np.linspace(0,l.length,n+1),[l.project(Point(c)) for c in l.coords]]);p=np.array([l.interpolate(t).coords[0] for t in ts])
+        if len(p)<2: continue
+        t=np.gradient(p,axis=0);t/=np.maximum(np.hypot(*t.T)[:,None],1e-6);nn=np.column_stack([-t[:,1],t[:,0]]);y=np.array([max(hh(*c),hh(*(c+o*w/2)),hh(*(c-o*w/2))) for c,o in zip(p,nn)])+.55
+        W_=np.array([wet(*c) for c in p])
+        if W_.all(): continue
+        if W_.any(): y[W_]=np.maximum(np.interp(ts[W_],ts[~W_],y[~W_]),6)
+        A_,B_=p+nn*w/2,p-nn*w/2
+        for i in range(len(p)-1):
+            a,b,c,d=[A_[i][0],y[i],A_[i][1]],[B_[i][0],y[i],B_[i][1]],[A_[i+1][0],y[i+1],A_[i+1][1]],[B_[i+1][0],y[i+1],B_[i+1][1]];Q+=[a,b,c,c,b,d]
+        for c,yy in((p[0],y[0]),(p[-1],y[-1])):
+            k_=[[c[0]+w/2*np.cos(v),yy-.02,c[1]+w/2*np.sin(v)] for v in np.linspace(0,2*np.pi,7)[:-1]];Q+=[v for i in range(1,5) for v in(k_[0],k_[i],k_[i+1])]
+    Q=np.array(Q).reshape(-1,3,3);f=np.cross(Q[:,1]-Q[:,0],Q[:,2]-Q[:,0])[:,1]<0;Q[f]=Q[f][:,::-1];add(Q,ROAD,UP)
     # blocks: whatever stands up with a smooth top; rough tops are trees and are left out
     h=S-D;rough=cv2.blur(abs(S-cv2.medianBlur(S,5)),(5,5));B=((h>2.6)&(rough<.42)).astype(np.uint8);B=cv2.morphologyEx(B,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));B=cv2.morphologyEx(B,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8));B=cv2.morphologyEx(B,cv2.MORPH_OPEN,np.ones((4,4),np.uint8));B[river]=0
     a0,b0,a1,b1=[int(round(v)) for v in(x0-X(0)-1,z0-Z(0)-1,x1-X(0)+1,z1-Z(0)+1)];B[b0:b1,a0:a1]=0
-    n,lab,stt,_=cv2.connectedComponentsWithStats(B,connectivity=4);nb=0
+    n,lab,stt,_=cv2.connectedComponentsWithStats(B,connectivity=4);nb=0;gone=0;MR=[l for w,l in R_ if w>=9]+[l for _,l in meet];MT=STRtree(MR)
     for i in range(1,n):
         x,y,w,k,A=stt[i]
         if A<38: continue
@@ -62,10 +107,12 @@ def build(cut,land,margin=2000,st=24.,T=420.):
         p=np.column_stack([X(p[:,0]+x-1),Z(p[:,1]+y-1)]);s=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1])
         if s<0: p=p[::-1]
         if abs(s)<60: continue
+        f=Polygon(p).buffer(0)
+        if any(MR[q].intersection(f).length>4 for q in MT.query(f)): gone+=1;continue       # a flyover or gantry, not a building
         lo=float(np.percentile(g,10))-1.2;hi=float(np.median(g)+np.percentile(t,70));L=len(p);T_=[]
         for e in range(L): (ax_,az),(bx,bz)=p[e],p[(e+1)%L];T_+=[[ax_,lo,az],[ax_,hi,az],[bx,lo,bz],[bx,lo,bz],[ax_,hi,az],[bx,hi,bz]]
         add(T_,BLOCK);add([[p[v][0],hi,p[v][1]] for t_ in earcut(p) for v in t_[::-1]],ROOF,np.array([0,1.,0]));nb+=1
-    print('blocks',nb)
+    print('blocks',nb,'taken off the roads',gone)
     # the border: a dark red dashed line on the ground, just outside the careful map
     def hgt(x,z): return max(land(x,z),0)+.7
     for (ax_,az),(bx,bz),(ox,oz) in(((x0,z0),(x1,z0),(0,-1)),((x1,z0),(x1,z1),(1,0)),((x1,z1),(x0,z1),(0,1)),((x0,z1),(x0,z0),(-1,0))):

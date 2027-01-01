@@ -2,13 +2,13 @@
 
 An interactive 3D model of Newcastle and Gateshead city centre, drawn in the manner of a mill-town painting.
 
-- `docs/` is the finished website. GitHub Pages serves this folder.
+- `docs/` is the finished website. GitHub Pages serves this folder. `docs/whole/` is the same model in one piece, which the website is cut from.
 - `build/` holds the scripts that make it, `data/` the height survey they read.
 
 ## Changing the model
 
     bash setup.sh        # once per machine: lays out the working folders under /home/claude
-    bash build/g.sh      # rebuilds docs/ (a minute or two)
+    bash build/g.sh      # rebuilds docs/whole/ (a minute or two)
     python3 build/check.py   # optional: checks views, traffic and trains (needs Playwright, and three@0.170.0 in /home/claude/node)
 
 Where things live: landmark buildings and streets are in `build/*.js`, road, rail and ground shapes in `build/*.py`, the menu of views in `build/make.py`.
@@ -45,6 +45,8 @@ The retaining wall and trees along Skinnerburn Road, the tunnel under Askew Road
 
 The Cooperage and its white neighbour on the Close are placed by `build/coop.py` and drawn by `build/coop.js`.
 
-## Test copy that loads in pieces
+The steps, terrace and retaining wall at the two street corners of St James' Park are made by `build/park.py` and `build/park.js`.
 
-`docs/test/` is a trial of the same model cut into 420 m squares, so that a visitor fetches only what is near, with a rough uncoloured sketch of the surrounding city beyond a dashed line. It does not affect the main map. It is made from the finished model by `build/segments/`: `dumpt.py` runs the model once and saves its shapes, `bake.py` packs them (with the surround from `sketch.py`, which needs the survey files), and `page.py` makes the page around `stream.js` and `work.js`.
+## The website loads in pieces
+
+The map visitors see (`docs/`) is the finished model cut into 420 m squares, so that a browser fetches only what is near, with a rough uncoloured sketch of the surrounding city beyond a dashed line. `build/g.sh` makes the model in one piece in `docs/whole/`; `build/segments/` then cuts it up: `dumpt.py` runs the model once and saves its shapes, `bake.py` packs them (with the surround from `sketch.py`, which needs the survey files), and `page.py` makes the page around `stream.js` and `work.js`. The roads in the surround are in `sketch_roads.json`, traced from OpenStreetMap by `trace_roads.py`. `docs/test/` only forwards old links to the main page.

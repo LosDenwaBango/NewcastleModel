@@ -19,6 +19,4 @@ r("$('msg').remove();","");r("thin();cam.updateMatrixWorld();","thin();if(!LD.fi
 r("$('v').append(ren.domElement);","$('v').append(ren.domElement);ren.domElement.style.cssText='opacity:0;transition:opacity .5s';")
 r("let show=true;$('names').onclick","{const c=[(CUT[0]+CUT[2])/2,(CUT[1]+CUT[3])/2];for(const[x,z]of[[c[0],CUT[1]],[CUT[2],c[1]],[c[0],CUT[3]],[CUT[0],c[1]]]){const e=document.createElement('span');e.textContent='Rough sketch beyond this line';e.className='rim';$('tags').append(e);tags.push({e,p:V(x,ground2(x,z)+12,z)})}}\nlet show=true;$('names').onclick")
 r('#bare{position:sticky','#tags .rim{background:#7b2f2b;color:#fff}#bare{position:sticky')
-r('</header>','<p id="test">Test copy, loading in pieces</p></header>')
-r('</style>','#test{opacity:.75;font-size:13px!important}</style>')
 open(H+'/out/index.html','w').write(s);print('page',len(s))
