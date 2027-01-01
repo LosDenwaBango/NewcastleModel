@@ -42,3 +42,5 @@ Roads that pass under the railway on flat modern bridges (Elizabeth Street, Coul
 The Gateshead end of the Redheugh Bridge (railway line, ground, joined carriageways and abutments) is put right by `build/redg.py`.
 
 The retaining wall and trees along Skinnerburn Road, the tunnel under Askew Road and the Metro tunnel mouth near Gateshead Stadium are made by `build/skin.py`.
+
+The Cooperage and its white neighbour on the Close are placed by `build/coop.py` and drawn by `build/coop.js`.
