@@ -1,4 +1,4 @@
-"""Petrol stations, and the KFC and Morrisons in Byker. Seven filling stations are on the map; each gets a pale forecourt instead of a patch of road, a canopy on slim posts, pumps, a shop and a price sign (drawn by fuel.js). Canopies and shops are placed from the surveyed roof heights. The BP on Shields Road had roads invented across its forecourt; those go."""
+"""Petrol stations, and the drive-throughs (KFC in Byker, McDonald's by Gateshead Stadium) and Morrisons. Seven filling stations are on the map; each gets a pale forecourt instead of a patch of road, a canopy on slim posts, pumps, a shop and a price sign (drawn by fuel.js). Canopies and shops are placed from the surveyed roof heights. The BP on Shields Road had roads invented across its forecourt; those go."""
 import json,cv2,numpy as np
 from shapely.geometry import LineString,Point,Polygon,box
 from shapely.ops import unary_union
@@ -14,10 +14,10 @@ S=[('BP',[16,76,16],(1201.5,-899,13.5,15,.997,-.05),(1221.5,-899.5,11,12,.997,-.
 ('Shell',[76,62,76],(-657.5,1092,24,9.5,-.24,.97),(-663,1110,12.5,10,.97,.24),None,(-676,1085),[(-672,1084),(-664,1077),(-650,1077),(-644,1090),(-647,1108),(-655,1118),(-672,1117),(-681,1106)]),
 ('Jet',[76,61,76],(1105.5,662.5,22,23,.77,.64),(1119,673.5,10,11,.77,.64),None,(1088.5,670),[(1084,661),(1103,641),(1130,664),(1118,684),(1108,684)]),
 ('Shell',[76,62,76],(-2221.5,598,22,8.5,.998,-.03),(-2219.5,607,16,7,.998,-.03),(-2189,602,13,6.5,.98,.2),(-2203,588.5),[(-2236,589),(-2200,588),(-2178,590),(-2178,609),(-2236,611)])]
-hide=[3443,2250,3695,3796,3185,3515,3557,4684,4913,5322,3141,3936,3418,1968,3359,3593,3154,3135,3846,3855,2798,555,556]
+hide=[3443,2250,3695,3796,3185,3515,3557,4684,4913,5322,3141,3936,3418,1968,3359,3593,3154,3135,3846,3855,2798,555,556,2234]
 FO=[Polygon(s[6]) for s in S]
 for i in hide:
-    b=C['b'][i];q=np.array(b[4]).reshape(-1,2).mean(0);assert min(f.distance(Point(q)) for f in FO)<12 or i in(2798,555,556),(i,q);b[3]=-1;b[2]=0;C['kd'].pop(str(i),None)
+    b=C['b'][i];q=np.array(b[4]).reshape(-1,2).mean(0);assert min(f.distance(Point(q)) for f in FO)<12 or i in(2798,555,556,2234),(i,q);b[3]=-1;b[2]=0;C['kd'].pop(str(i),None)
 hp=unary_union([Polygon(np.array(C['b'][i][4]).reshape(-1,2)).buffer(1.2) for i in hide]);n=len(C['eave']);C['eave']=[e for e in C['eave'] if not hp.contains(Point((e[0]+e[2])/2,(e[1]+e[3])/2))];print('old roofs gone',n-len(C['eave']))
 # ---------- the roads round the BP
 D=[i for i in range(len(N)) if (lambda q:FO[0].buffer(1).intersection(q).length>.55*q.length and q.length>3)(L_(N[i]))];D+=[i for i,e in enumerate(N) if i not in D and np.hypot(e[5][0]-1208.5,e[5][2]+891.6)<2]
@@ -40,13 +40,17 @@ def lay(G,g,c,soft=.8):
 roads=unary_union([L_(e).buffer(e[3]/2+.6) for e in N if L_(e).distance(unary_union(FO))<60 or L_(e).distance(gone)<30])
 G=lay(G,unary_union([gone,FO[0].buffer(9)]).difference(roads),(0,0,0));G=lay(G,wl.buffer(5),(0,0,255))
 KF=Polygon([(1239,-886),(1271.5,-890),(1271.5,-848),(1237,-846),(1234,-862)]).difference(roads);G=lay(G,KF,(0,0,0));G3=lay(G3,KF,(255,0,0));G2=lay(G2,KF,(0,0,0))
+# McDonald's on Shearlegs Road: car park, drive-through lane round the back, patio at the south-west end
+mc=[1157.7,676.3,25.5,12.7,-.69,.725];mr=unary_union([L_(e).buffer(e[3]/2+.6) for e in N if L_(e).distance(Point(1157,676))<60]);MB=Polygon(rect(*mc))
+MC=Polygon([(1140,665),(1151,655),(1161,654.5),(1174,667),(1175,674),(1153,698),(1137,684)]).difference(mr);G=lay(G,MC,(0,0,0));G3=lay(G3,MC,(255,0,0));G2=lay(G2,MC,(0,0,0))
+pa_=Polygon(rect(1157.7-.69*17,676.3+.725*17,8,14,-.69,.725)).difference(mr);G=lay(G,pa_,(255,0,0));G3=lay(G3,pa_,(0,0,0))
 for f,s in zip(FO,S): G=lay(G,f.difference(roads),(0,0,0));G3=lay(G3,f.difference(roads),(255,0,0));G2=lay(G2,f,(0,0,0));k=Polygon(rect(s[2][0],s[2][1],s[2][2]+2,s[2][3]+2,*s[2][4:]));G=lay(G,k,(255,0,0));G3=lay(G3,k,(0,0,0))      # worn tarmac, and pale concrete under the canopy
 LI=[((1229,-912),(1226,-921)),((1180,-905),(1179,-912)),((476,-1019),(480,-1022)),((478,-993),(484,-990)),((-1262,-835),(-1258,-842)),((-2199,592),(-2199,577)),((1099,680),(1094,688)),((1245,-884),(1236,-889))]      # ways in and out
 G=lay(G,unary_union([LineString(l).buffer(2.8,cap_style=2) for l in LI]),(0,0,255))
 G=lay(G,Polygon([(648,1112),(668,1108),(676,1124),(660,1138),(648,1128)]).difference(unary_union([L_(e).buffer(e[3]/2+1.5) for e in N if L_(e).distance(Point(660,1124))<40])),(0,255,0))      # a road-coloured patch in the park on Sunderland Road
 for f,g in(('ground',G),('ground2',G2),('ground3',G3)): cv2.imwrite(f'site/{f}.png',g.round().clip(0,255).astype(np.uint8))
 # ---------- clear the plots, and park some cars
-al=unary_union([*FO,KF,Polygon(np.array(C['b'][555][4]).reshape(-1,2)).buffer(1.5)]).buffer(.6);n={}
+al=unary_union([*FO,KF,MC,MB.buffer(1),pa_,Polygon(np.array(C['b'][555][4]).reshape(-1,2)).buffer(1.5)]).buffer(.6);n={}
 for k,m,ix,iz in(('trees',4,0,1),('trees0',4,0,1),('parked',4,0,2),('folk',3,0,2)):
     a=C[k];b=[a[i:i+m] for i in range(0,len(a),m)];c=[t for t in b if not al.contains(Point(t[ix],t[iz]))];n[k]=len(b)-len(c);C[k]=[v for t in c for v in t]
 print('cleared',n)
@@ -67,5 +71,10 @@ for k in range(8):
     p=np.array([1249.,-880.5])+u*k*2.7;bay.append([R(p[0]),R(gd(*p)),R(p[1])])
     if k in(0,1,3,4,6): park(*(p+u*1.35),*w)
 kf=[1261,-858.5,17,11.5,.995,.09]
-M=np.array(C['b'][555][4]).reshape(-1,2);C['fuel']={'st':F,'kfc':[*kf,R(np.median([gd(*p) for p in rect(*kf)]))],'bay':bay,'bd':[R(t) for t in (*u,*w)],'ks':[1240.5,R(gd(1240.5,-873)),-873],'mor':{'p':[[R(a),R(b)] for a,b in M],'y':R(np.median([gd(*p) for p in M]))}}
+mu_=np.array([-.69,.725]);mu_/=np.hypot(*mu_);mn=np.array([-mu_[1],mu_[0]]);mb=[]
+for k in range(-4,4):
+    p=np.array(mc[:2])+mn*9.3+mu_*k*2.7;mb.append([R(p[0]),R(gd(*p)),R(p[1])])
+    if k in(-4,-2,-1,2): park(*(p+mu_*1.35),*mn)
+M=np.array(C['b'][555][4]).reshape(-1,2);C['fuel']={'st':F,'dt':[{'k':[*kf,R(np.median([gd(*p) for p in rect(*kf)]))],'h':4.3,'to':[1258,-888.5],'c':[62,33],'w':52,'b':67,'t':[62,33],'bay':bay,'bd':[R(t) for t in (*u,*w)],'ks':[1240.5,R(gd(1240.5,-873)),-873]},
+ {'k':[*mc,R(np.median([gd(*p) for p in rect(*mc)]))],'h':5.2,'to':[1126,709],'c':[16,76],'w':65,'b':67,'hv':[.72,.69],'t':[16,76],'bay':mb,'bd':[R(t) for t in (*mu_,*mn)],'ks':[1141.5,R(gd(1141.5,705.5)),705.5]}],'mor':{'p':[[R(a),R(b)] for a,b in M],'y':R(np.median([gd(*p) for p in M]))}}
 json.dump(C,open('site/city.json','w'),separators=(',',':'),ensure_ascii=False)

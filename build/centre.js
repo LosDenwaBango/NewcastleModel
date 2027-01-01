@@ -1091,7 +1091,7 @@ const C=[[1228.6,-784.4],[1230.4,-786.9],[1232.6,-789.3],[1235,-791.7],[1237.7,-
 let sg=0;for(let i=0;i<C.length-1;i++){const z=unit(C[i],C[i+1],3.7,3.9,46,i?44.6:47.6,sg,{w:[NN[i],NN[i+1]],r:i%5==2?9:60,ib:1,iw:33,bc:61,long:1,e0:i==0,e1:i==C.length-2,ew:i?74:33,m:1,y0:31});if(i==0){// the white fin at the end, running up to a point
 const[a,,c]=z;both(v(c,30),v(a,30),v(c,51.5),v(a,46.2),33)}sg+=Math.hypot(C[i+1][0]-C[i][0],C[i+1][1]-C[i][1])}}
 
-{// ---------- petrol stations: canopy on slim posts, pumps, shop, price sign; and the KFC and Morrisons in Byker. Colours only, no badges
+{// ---------- petrol stations: canopy on slim posts, pumps, shop, price sign; drive-throughs, and Morrisons in Byker. Colours only, no badges
 const FU=D.fuel,rc=(cx,cz,l,w,ux,uz)=>{const n=Math.hypot(ux,uz),u=[ux/n,uz/n],v=[-u[1],u[0]];return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+u[0]*a*l/2+v[0]*b*w/2,cz+u[1]*a*l/2+v[1]*b*w/2])};
 const sides=q=>[0,1,2,3].map(i=>front(q[(i+1)%4],q[i])),slab=(q,y0,y1,s,t=s)=>{for(const F of sides(q))F.q(0,F.L,0,y0,y1,s);lid([q],y1,t);lid([q],y0,s);const a=q.map(p=>[p[0],y0,p[1]]);quad4(a[0],a[1],a[3],a[2],s);quad4(a[1],a[0],a[2],a[3],s)};
 const grow=(c,k)=>rc(c[0],c[1],c[2]+k,c[3]+k,c[4],c[5]);
@@ -1109,14 +1109,14 @@ shop(s.sh,s.sy,3.7,c,s.c);
 if(s.wa){const w=s.wa,Q=rc(...w.slice(0,6)),g=w[6],S=sides(Q);for(const i of[0,2]){S[i].q(0,S[i].L,0,g-1,g+3.6,56);S[i].q(0,S[i].L,.04,g+1.2,g+1.7,77)}for(const i of[1,3]){const F=S[i],m=F.L/2;F.q(0,F.L,0,g+2.8,g+3.6,56);F.q(0,m-1.7,0,g-1,g+2.8,56);F.q(m+1.7,F.L,0,g-1,g+2.8,56);F.q(m-1.7,m+1.7,-.5,g-.5,g+2.8,24);for(let k=0;k<5;k++)F.q(m-1.6+k*.66,m-1.6+k*.66+.45,-.4,g+.2,g+2.6,[77,62,77,33,77][k])}lid([Q],g+3.6,9)}
 // price sign by the road
 {const[x,g,z]=s.sg,Q=rc(x,z,.34,1.9,...d);slab(Q,g-1,g+.5,65);slab(Q,g+.5,g+4.1,67);slab(rc(x,z,.38,1.94,...d),g+4.1,g+6.1,A);slab(rc(x,z,.4,1.96,...d),g+4.1,g+4.35,B);const S=sides(rc(x,z,.36,1.92,...d));near(()=>{for(const i of[1,3])for(let k=0;k<4;k++){const y=g+.8+k*.8;S[i].q(.2,.75,.03,y,y+.5,[33,76,16,62][k]);for(let j=0;j<3;j++)S[i].q(.9+j*.3,1.1+j*.3,.03,y+.05,y+.45,33)}})}}
-{// KFC drive-through: low, dark and white panels, red feature wall higher than the rest
-const k=FU.kfc,y=k[6],R=[62,33],F=shop(k,y,4.3,[k[0]-3,k[1]-30],[62,33],{wall:52,base:67,glass:[1]}),S=sides(rc(...k.slice(0,6)));
-for(const G of S){near(()=>{for(let x=.4;x<G.L-.3;x+=.8)G.q(x,x+.05,.06,y+2.9,y+3.25,67)})}
-const n=F.L,T=F.P(n*.8,-1.2),a=rc(T[0],T[1],3.6,3.6,k[4],k[5]);slab(a,y-1,y+6.4,62);for(const G of sides(a)){for(let j=0;j<3;j++)G.q(.5+j*1.0,1.05+j*1.0,.05,y+4.7,y+6.1,33)}
-const w=S.find(G=>G!==F&&G.P(0,1)[0]-G.P(0,0)[0]<-.8)??S[3];w.box(w.L*.35,w.L*.65,0,1.1,y+2.7,y+3.0,62);w.q(w.L*.4,w.L*.6,.1,y+1,y+2.3,22);
-{const[x,g,z]=FU.ks;slab(rc(x,z,.4,.4,1,0),g-1,g+7,65);slab(rc(x,z,.5,2.6,.9,.4),g+5.2,g+8.2,62);near(()=>{for(const G of sides(rc(x,z,.52,2.62,.9,.4)))if(G.L>1)for(let j=0;j<3;j++)G.q(.45+j*.65,.8+j*.65,.03,g+5.6,g+7.8,33)})}
+// drive-throughs: low panelled box, a coloured feature wall higher than the rest, a hatch, marked bays and a tall sign
+for(const t of FU.dt){const k=t.k,y=k[6],h=t.h,dy=h-4.3,F=shop(k,y,h,t.to,t.c,{wall:t.w,base:t.b,glass:[1]}),S=sides(rc(...k.slice(0,6)));
+for(const G of S){near(()=>{for(let x=.4;x<G.L-.3;x+=.8)G.q(x,x+.05,.06,y+2.9+dy,y+3.25+dy,67)})}
+const n=F.L,T=F.P(n*.8,-1.2),a=rc(T[0],T[1],3.6,3.6,k[4],k[5]);slab(a,y-1,y+6.4+dy,t.t[0]);for(const G of sides(a)){for(let j=0;j<3;j++)G.q(.5+j*1.0,1.05+j*1.0,.05,y+4.7+dy,y+6.1+dy,t.t[1])}
+const w=t.hv?S.reduce((A,B)=>{const v=G=>{const m=G.P(0,1),k=G.P(0,0);return(m[0]-k[0])*t.hv[0]+(m[1]-k[1])*t.hv[1]};return v(B)>v(A)?B:A}):S.find(G=>G!==F&&G.P(0,1)[0]-G.P(0,0)[0]<-.8)??S[3];w.box(w.L*.35,w.L*.65,0,1.1,y+2.7,y+3.0,t.t[0]);w.q(w.L*.4,w.L*.6,.1,y+1,y+2.3,22);
+{const[x,g,z]=t.ks;slab(rc(x,z,.4,.4,1,0),g-1,g+7,65);slab(rc(x,z,.5,2.6,.9,.4),g+5.2,g+8.2,t.t[0]);near(()=>{for(const G of sides(rc(x,z,.52,2.62,.9,.4)))if(G.L>1)for(let j=0;j<3;j++)G.q(.45+j*.65,.8+j*.65,.03,g+5.6,g+7.8,t.t[1])})}
 // marked bays
-near(()=>{const[ux,uz,wx,wz]=FU.bd;for(const[x,,z]of FU.bay){const p=(a,b)=>{const X=x+ux*a+wx*b,Z=z+uz*a+wz*b;return[X,gy(X,Z)+.05,Z]};for(const s of[0,2.7])quad4(p(s-.06,-2.4),p(s+.06,-2.4),p(s-.06,2.4),p(s+.06,2.4),33),quad4(p(s+.06,-2.4),p(s-.06,-2.4),p(s+.06,2.4),p(s-.06,2.4),33)}})}
+near(()=>{const[ux,uz,wx,wz]=t.bd;for(const[x,,z]of t.bay){const p=(a,b)=>{const X=x+ux*a+wx*b,Z=z+uz*a+wz*b;return[X,gy(X,Z)+.05,Z]};for(const s of[0,2.7])quad4(p(s-.06,-2.4),p(s+.06,-2.4),p(s-.06,2.4),p(s+.06,2.4),33),quad4(p(s+.06,-2.4),p(s-.06,-2.4),p(s+.06,2.4),p(s-.06,2.4),33)}})}
 {// Morrisons: one big pale shed, dark glass and a yellow band towards the car park, running off the edge of the map
 const{p,y}=FU.mor,h=8.4,n=p.length;let A=0;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const q=A>0?p:[...p].reverse(),pr=q;
 for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n],F=front(b,a),L=F.L;if(L<.5)continue;const edge=a[0]>1271&&b[0]>1271;F.q(0,L,0,y-2,y+h,57);if(edge)continue;F.q(0,L,.05,y-2,y+1,65);F.box(0,L,0,.3,y+h-1.5,y+h+.4,16);F.q(0,L,.34,y+h-1.75,y+h-1.45,76);
