@@ -47,7 +47,7 @@ The Cooperage and its white neighbour on the Close are placed by `build/coop.py`
 
 The steps, terrace and retaining wall at the two street corners of St James' Park are made by `build/park.py` and `build/park.js`.
 
-The ruined lead mill on Skinnerburn Road and the houses of Cormorant Drive, Dunston Promenade and Collingwood Terrace are placed by `build/mill.py` and drawn by `build/mill.js`.
+The ruined lead mill on Skinnerburn Road and the houses of Cormorant Drive, Dunston Promenade and Collingwood Terrace are placed by `build/mill.py` and drawn by `build/mill.js`; Rose Street and the estate behind it are traced from the height survey by `build/teams.py`.
 
 ## The website loads in pieces
 

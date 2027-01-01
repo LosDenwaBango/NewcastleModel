@@ -4,10 +4,12 @@ from shapely.geometry import Polygon,Point,box
 from shapely.ops import unary_union
 C=json.load(open('site/city.json'));hide=[]
 Q=lambda b:np.array(b[4]).reshape(-1,2)
+TM=json.load(open('teams.json'));tf=unary_union([Polygon(np.array(f).reshape(-1,2)).buffer(0) for f in TM['foot']])
 est=unary_union([box(-2240,1060,-2037,1202),box(-2240,1202,-2180,1240),box(-2240,1268,-2166,1333)])
 for i,b in enumerate(C['b']):
     c=Q(b).mean(0)
     if np.hypot(*(c-[-1075,682]))<8 or est.contains(Point(c)): hide.append(i)
+    elif Polygon(Q(b)).buffer(0).intersects(tf) and Polygon(Q(b)).buffer(0).intersection(tf).area>6: hide.append(i)
     elif -2170<c[0]<-2040 and 1200<c[1]<1333 and C['kd'].get(str(i)) in(44,58): C['kd'][str(i)]=45
 assert any(np.hypot(*(Q(C['b'][i]).mean(0)-[-1075,682]))<8 for i in hide) and len(hide)>30
 hp=unary_union([Polygon(Q(C['b'][i])).buffer(1.2) for i in hide])
@@ -23,7 +25,7 @@ H=[[-2222.8,1157.6,-2211.6,1157.6,10,2,3.4,8.1,10.7,[],0],[-2210.2,1157.3,-2170.
 [-2186.8,1186,-2186.8,1177.2,8.6,2,3.4,8.3,10.9,[],0],[-2186.8,1202,-2186.8,1189,8.6,3,3.5,8.3,10.9,[],0],[-2186.8,1218,-2186.8,1204.8,8.6,3,3.6,8.4,11,[],0],[-2184.8,1237.4,-2184.8,1224.6,12.4,0,4.1,12.2,15.4,[],1],
 [-2221,1212.4,-2232,1212,9.4,2,3.6,8.4,11,[],0],[-2209.4,1214,-2219.2,1213.4,8.4,2,3.6,8.4,10.8,[],0],[-2232.6,1186.6,-2232.6,1176,5.2,2,3.6,8.4,10.8,[],0],[-2232.8,1200.4,-2232.8,1189.4,5,2,3.6,8.4,10.8,[],0],
 [-2237.4,1105,-2223.6,1105,13,0,3.3,10.6,13.4,[],1],[-2236,1153.4,-2223,1158.6,9.4,0,3.4,11.3,14,[],1]]
-C['semi']=H
+C['semi']=H+TM['rows']
 def terr(name,a,b,dep,n,g,e,r,ol,oh):
     a,b=np.array(a,float),np.array(b,float);d=(b-a)/np.hypot(*(b-a));k=np.array([d[1],-d[0]])*dep;u=[]
     for i in range(n):
