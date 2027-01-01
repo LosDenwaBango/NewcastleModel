@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Newcastle in 1770</title>
+<meta name="claude:search" content="An interactive 3D model of Newcastle upon Tyne and Gateshead in 1770, traced from Charles Hutton's plan and drawn like a mill-town painting in pencil and muted paint. Drag to look round the walled town, the medieval Tyne Bridge with houses on it, the quay, Pandon Dene and the glasshouses. Buttons bring on the flood of 1771, lay the old plan over the ground, and switch to evening.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#29292b;--panel:#f8f5ecf2;--line:#29292b33;--go:#8f4238;--bg:#e9e5da}
+:root.night{--ink:#efe9da;--panel:#2b3038f2;--line:#efe9da40;--go:#d9b368;--bg:#4a515c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Trebuchet MS",sans-serif}
+#v,#v canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;left:12px;top:12px;pointer-events:none;max-width:min(86vw,560px);background:var(--panel);padding:12px 16px 8px;border-radius:4px}
+h1{margin:0;font-size:clamp(20px,2.6vw,30px);line-height:1.05;font-weight:800}header p{margin:4px 0 0;font-size:15px}
+#tags span{position:absolute;left:0;top:0;padding:3px 8px 1px;border-radius:3px;background:var(--panel);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
+[hidden]{display:none!important}
+footer{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;pointer-events:none}footer>*{pointer-events:auto}
+.r{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+button{flex:none;min-height:44px;padding:4px 13px 0;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit;font:600 15px Overpass,"Trebuchet MS",sans-serif;cursor:pointer}
+button:hover{border-color:currentColor}button:focus-visible{outline:3px solid var(--go);outline-offset:-3px}
+button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}.night button[aria-pressed=true]{color:#22252b}
+details{font-size:14px;max-width:560px;padding:8px 12px 6px;border-radius:4px;background:var(--panel)}summary{cursor:pointer;min-height:24px}details p{margin:6px 0}a{color:inherit}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-weight:600;pointer-events:none}
+#bare{position:sticky;left:0;z-index:1}
+body.bare header,body.bare footer,body.bare #tags,body.bare #mtags,body.bare #btags{display:none!important}#back{position:absolute;right:12px;bottom:12px;z-index:5;opacity:.72}#back:hover,#back:focus-visible{opacity:1}
+@media(max-width:600px){header p{font-size:14px}button{font-size:14px;padding-inline:10px}}
+<style>header p+p{font-weight:600}#how{opacity:.8}@media(max-width:600px){header{padding:9px 12px 6px}header p{font-size:13.5px;line-height:1.35}#how{display:none}footer{gap:6px}details{max-height:45vh;overflow:auto}}</style>
+</head><body><div id="v"></div><div id="tags"></div>
+<header><h1>Newcastle in 1770</h1><p id="how">Drag to turn, scroll or pinch to zoom.</p><p id="note">After Charles Hutton&rsquo;s survey.</p></header>
+<button id="back" hidden>Show menus</button>
+<p id="msg" role="status">Drawing the town&hellip;</p>
+<footer><div class="r" id="views"><button id="bare">Hide menus</button></div>
+<div class="r"><button id="flood" aria-pressed="false">Flood of 1771</button><button id="plan" aria-pressed="false">Hutton&rsquo;s plan</button><button id="night" aria-pressed="false">Evening</button><button id="life" aria-pressed="true">People and ships</button><button id="names" aria-pressed="true">Names</button></div>
+<details><summary>About this model and its sources</summary>
+<p>Streets, buildings, gardens, hedges, town wall, river banks and the two denes are traced from <a href="https://maps.nls.uk/view/261429508">A Plan of Newcastle upon Tyne and Gateshead</a> by Charles Hutton, surveyed by 1770 and published in 1772. The plan image is from the National Library of Scotland, from a copy at the Signet Library, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; here it has been stitched, straightened and recoloured.</p>
+<p>There is no height survey from 1770. The land starts from the Environment Agency laser survey (Open Government Licence), with modern cuttings, embankments and fill taken out where they are known. Pandon Dene is cut back in between the edges Hutton drew. Its depth follows two records: <a href="https://www.northeastmuseums.org.uk/collections/stories/the-real-barras-bridge-and-newcastles-lost-dean">about 70 feet near the later New Bridge</a>, and <a href="https://nora.nerc.ac.uk/id/eprint/510037/1/WADM83030.pdf">up to 24 metres of fill</a> found by geologists; the levels between are estimated. The Lort Burn is given up to 8.5 metres, and the Skinner Burn&rsquo;s depth is a guess. Elsewhere heights are today&rsquo;s, and may be out by a few metres where streets have been built up or levelled. The shape was checked against pictures made before the dene was filled: John Lumsden’s view of 1821 and James Dewar’s of about 1833. Landmarks in the 1821 view line up with the model from a spot near the Shieldfield steps, where it is said to have been painted. Artists stretch heights, so the pictures support the shape and not an exact depth. Hutton does not name the watermills: three sites by the burn are labelled so because he draws channels, and in one case a long pond, leading to or from them.</p>
+<p>The Ouseburn follows both of Hutton’s banks as far as his drawing goes. Above that it takes the line of today’s burn and of the 1907 culvert, with the landfill under the City Stadium taken out; its width and the slope of its sides up there are estimates. The Glass House Bridge was of stone from 1669 and made level in 1729. It had one arch. The New Bridge, on the Shields road, was rebuilt in stone in about 1729, and its single arch here is a guess.</p>
+<p>The Tyne’s banks are Hutton’s, shown at high water. Before the river was dredged in the 1800s, strips of beach lay dry at low tide. Away from the quays its banks are shown as plain slopes.</p>
+<p>The far west and the eastern strip are less certain than the town. In the east, buildings and river banks are still Hutton’s as far as his sheet goes, with coarser ground heights (<a href="https://www.opentopodata.org/datasets/eudem/">EU-DEM</a>). West of Hutton’s edge the river, Elswick Lane and the field lines come from <a href="https://www.flickr.com/photos/newcastlelibraries/26167477601/">Thomas Oliver’s survey of 1849</a>, leaving out what was built in between, and the fields north of the turnpike from an undated <a href="https://www.flickr.com/photos/newcastlelibraries/26167961911/">plan of the Elswick estate</a> (both Newcastle Libraries). The last 400 m follows today’s river and the hedges there are guesses. So is the tip of King’s Meadows, the island off Elswick that was dredged away in the 1800s. The country south of Gateshead is left plain because I have no map of it from the time.</p>
+<p>Elswick Hall stands at its <a href="https://sitelines.newcastle.gov.uk/SMR/1864">recorded position</a>. The <a href="https://historicengland.org.uk/listing/heritage-gateway/results/record/0d636742-8028-4a8c-8b7c-e1f9aaf2d338/25129">national record</a> says a mansion was built round a medieval tower there from the mid 1600s, and it was replaced in the early 1800s. No picture of it turned up, so its looks are invented. So are its outbuildings. Elswick village is placed from <a href="https://twsitelines.info/SMR/1363">a note of a map of 1780</a> showing two rows of houses along the road; the number of houses is a guess.</p>
+<p>Summerhill is <a href="https://sitelines.newcastle.gov.uk/node/48504">Joseph Barber’s house</a>, built by 1723 and burnt down in 1773. Its spot is good to about 50 m, and its looks are invented.</p>
+<p>Each building outline was checked against the plan by eye, and the market gardens and fields he drew are left unbuilt. Hutton drew solid blocks, though. Dividing them into single houses, and every height, roof, window and chimney, is guesswork in the style of the time.</p>
+<p>His printed notes say the town was &ldquo;built chiefly of Brick&rdquo;, and the city&rsquo;s <a href="https://sitelines.newcastle.gov.uk/SMR/5148">historic record</a> puts the change from timber framing to brick in the late 1600s. So older timber houses, stone below and jettied above, are shown as about half of those by the river, a quarter in the old centre and few outside the walls. Those shares, and which houses they are, are estimates.</p>
+<p>The Castle, St Mary&rsquo;s, Surtees House, and the Keelmen&rsquo;s and Holy Jesus hospitals are the drawings from the modern model, moved to fit Hutton&rsquo;s plan, with the keep&rsquo;s later battlements and the hospital&rsquo;s later soup kitchen left off. The Cooperage, also from the modern model, stands on Hutton&rsquo;s corner at the foot of the Long Stairs. The other churches, the gates, Guildhall and bridge are simplified and partly conjectural. The glass cones stand on building blocks at two sites: the High Glass Houses, which Hutton names, and the Skinner Burn, where the <a href="https://sitelines.newcastle.gov.uk/SMR/5069">city record</a> puts the Close Gate glasshouses. He does not mark which buildings were cones, so the number and exact spots are estimates, as are the people, stalls, carts and ships.</p>
+<p>The plan gives the flood: the height of the water, and four arches lost. That these were the fifth, seventh, eighth and ninth comes from <a href="https://co-curate.ncl.ac.uk/resources/view/26859">an etching at Newcastle Libraries</a>. Where Hutton&rsquo;s title and text cover the sheet there is only open ground, and the plan&rsquo;s far east, beyond the glasshouses, is left off.</p>
+<p>Drawn in the manner of the <a href="https://losdenwabango.github.io/NewcastleModel/">modern Newcastle model</a>, on the same map grid.</p></details></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const $=i=>document.getElementById(i),V=(x,y,z)=>new T.Vector3(x,y,z),still=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
+
+// ---------- paint box: one colour per material, by day and in the evening ----------
+// 0 stone, brick, dark brick, render, concrete | 5 roofs: slate, pantile, dark slate, pale flat, grey flat | 10 ground, road, grass, paving, rail, water |
+// 16 bridge green, granite, bridge road, tree, trunk, viaduct | 22 window, shopfront | 24 ink, sky top, sky bottom, people, smoke | 29 lit window, 30 car black, 31 car maroon, 32 bus yellow, 33 cream, 34 pond, 35 glass
+const hex=s=>s.trim().split(/\s+/).map(h=>{const v=parseInt(h.slice(1),16);return V(v>>16&255,v>>8&255,v&255).divideScalar(255)});
+const DAY=hex('#c6ab78 #a4584a #7b5650 #dcd6c8 #aaaca5 #5f646a #85503f #42464b #c3bfb2 #8f918d #ece8dc #cbc7bb #97a283 #f3efe4 #a99d8c #bcc6c4 #3d6f5b #cfc4ab #c6c2b6 #7c8a6c #5a4a40 #b3a690 #3c4148 #66706f #29292b #dcddd8 #f3efe5 #232326 #d6d3c9 #3c4148 #26272a #6b332e #c79a3e #e2dccb #a9b8b8 #b9c4c4 #000000 #000000 #86ad9b #cbb68c #b9a47d #a08d70 #9a4f42 #a9aaa3 #e3dccb #8a7056 #857b6b #4b5058 #7f98a6 #b5b2a6 #dad6ca #46515e #ebe8df #574c3e #a3afb5 #8a5a48 #aeb4ad #d9d2bf #a0684f #c4ccd1 #6f94a1 #3f659b #b23c2c #86634f #8c5144 #868e94 #c4b291 #3d434e #a3604c #23262a #969b98 #3f5a4c #6b5a49 #b0705c #97502f #59332c #d3a42f #3c80b4 #6f9c96 #bfa27a #e6e0cf #b98a72 #80493c');
+const EVE=hex('#7d7260 #6e4540 #56444a #8a8880 #6c717a #3c434e #5b4040 #2e343e #7a7e84 #5a616b #747b85 #565d68 #56665f #8b9097 #5a5a5e #55626e #2f5b50 #857f74 #575e68 #4b5b54 #37333a #706c6c #2b313b #c98f4a #15171c #3b4452 #7d7f86 #15161a #8f949c #f0c874 #17181c #4c2a2e #a98238 #a7a49b #4f5f6b #6d7a84 #000000 #000000 #4e6e68 #837762 #756a58 #645b4f #6a413d #666c74 #8b8a86 #5d5048 #4d4b4c #2f3440 #3f4e5c #6d6f72 #85868a #262e3a #8f9094 #39322c #5a6670 #54403d #60666a #83807e #5c4440 #6a747e #b58f52 #2c4568 #7c3029 #56423f #5c3d3a #4a535e #7c7263 #20252f #6a4442 #14171b #5c6468 #26382f #3d352d #6e4a42 #643a2a #3a2422 #8f7230 #2b5678 #46685f #7a6a55 #8f8d88 #765a50 #553530');
+const pal={value:DAY},clock={value:0};
+const VS=`in float slot,seed;in vec2 cell,cnt;
+#ifdef USE_INSTANCING
+in float tone;
+#endif
+uniform float clock;flat out float vs,vh;out float vz;out vec2 vc;flat out vec2 vn;out vec3 w,nn;
+void main(){vs=slot;vh=seed;vc=cell;vn=cnt;vec3 q=position;nn=mat3(modelMatrix)*normal;
+#ifdef USE_INSTANCING
+if(slot>39.5)vs=tone;
+#ifdef PUFF
+float p=fract(clock*.055+tone);vs=28.;q*=.45+2.7*p;q+=vec3(p*9.+p*p*15.,p*13.,-p*6.);if(p>.93)q*=0.;
+#endif
+#ifdef WALK
+float a=clock*.35+tone*3.+instanceMatrix[3].x;q.z+=1.7*sin(a);q.y+=.07*abs(sin(a*9.));q.x+=.18*sin(a*9.)*step(q.y,1.)*sign(q.x);
+#endif
+nn=mat3(modelMatrix)*mat3(instanceMatrix)*normal;vec4 W=modelMatrix*instanceMatrix*vec4(q,1.);
+#else
+vec4 W=modelMatrix*vec4(q,1.);
+#endif
+w=W.xyz;W=viewMatrix*W;vz=-W.z;gl_Position=projectionMatrix*W;}`;
+const FS=`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+uniform vec3 pal[83];uniform vec4 st[3];uniform sampler2D ground,ground2,ground3;uniform float look;uniform vec4 box,cutb;flat in float vs,vh;in float vz;in vec2 vc;flat in vec2 vn;in vec3 w,nn;
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){int s=int(vs+.5);
+#ifdef EDGE
+if(w.x<cutb.x||w.z<cutb.y||w.x>cutb.z||w.z>cutb.w)discard;if(s==15&&vn.x<.5&&abs(nn.y)>.5&&(w.x<cutb.x+.3||w.z<cutb.y+.3||w.x>cutb.z-.3||w.z>cutb.w-.3))discard;
+#endif
+bool cut=s==36,bank=s==37;if(cut||bank)s=10;vec3 c=pal[s];float a=1.;vec2 sp0=vec2(w.x*.82+w.z*.57,w.z*.82-w.x*.57);
+vec3 n=normalize(nn);if(s!=10&&!gl_FrontFacing)n=-n;float up=abs(n.y);
+#if KIND<2
+if(s==10){
+#ifdef EDGE
+for(int i=0;i<3;i++){vec2 q=w.xz-st[i].xy;float t=dot(q,st[i].zw);if(t>-.1&&t<9.&&abs(dot(q,vec2(-st[i].w,st[i].z)))<2.)discard;}
+#endif
+vec2 uv=(w.xz-box.xy)/box.zw;vec3 t1=texture(ground,uv).rgb,t2=texture(ground2,uv).rgb;if(t1.b>.5)discard;
+ float near=1.-smoothstep(120.,480.,vz),mid=1.-smoothstep(160.,760.,vz),n1=vn_(w.xz*.021),n2=vn_(w.xz*.11+7.),n3=vn_(w.xz*.007+3.);vec2 gw=max(fwidth(t1.rg)*.8,vec2(.02)),g=smoothstep(.5-gw,.5+gw,t1.rg);
+ float town=1.-smoothstep(480.,860.,length((w.xz-vec2(-300.,-250.))*vec2(.8,1.15)));
+ // fields: a green wash that dries unevenly, with pencil tufts
+ c=mix(pal[12],pal[0],.08+.36*n1);c=mix(c,pal[19],.28*n3);c=mix(c,pal[10],.14+.14*n1);c*=.95+.1*n2;
+ float tuft=step(.74,h2(floor(w.xz/3.4)))*step(length(fract(w.xz/3.4)-.5-.2*(h2(floor(w.xz/3.4)+3.)-.5)),.14);c=mix(c,pal[19]*.8,tuft*mid*.7);
+ // trodden yards round the houses
+ c=mix(c,mix(pal[10],pal[0],.34+.3*n2),smoothstep(.015,.13,t2.b));
+ // gardens: the rows are Hutton's own pen strokes
+ vec3 bed=mix(mix(pal[12],pal[19],.34),pal[10],.3*n1);bed=mix(bed,pal[19]*.66,smoothstep(.12,.6,t2.g)*.85);c=mix(c,bed,g.g);
+ // streets: cobbles in the town, earth and ruts outside
+ vec2 sp=vec2(w.x*.82+w.z*.57,w.z*.82-w.x*.57)/vec2(1.5,1.1);sp.x+=.5*step(1.,mod(sp.y,2.));vec2 sf=abs(fract(sp)-.5);float jt=max(smoothstep(.4,.47,sf.x),smoothstep(.4,.47,sf.y));
+ vec3 rd=mix(mix(pal[11],pal[0],.36),mix(pal[11],pal[10],.35),town);rd*=.94+.1*n2;rd*=1.+near*town*.12*(h2(floor(sp))-.5);rd=mix(rd,pal[24],.17*jt*near*town);c=mix(c,rd,g.r);
+ float k=abs(t1.r-.5)/max(fwidth(t1.r),.004);c=mix(c,pal[24],.36*(1.-smoothstep(.4,1.2,k))*(1.-smoothstep(300.,1500.,vz)));
+ // burns and ponds
+ float hw=max(fwidth(t2.r)*.8,.03),st_=smoothstep(.4-hw,.4+hw,t2.r);c=mix(c,pal[34],st_);
+ {float sl=sqrt(max(0.,1.-up*up))/max(up,.2),hq=w.y/1.4+.35*vn_(w.xz*.05),hw=fwidth(hq);c*=1.-.24*smoothstep(.09,.55,sl);c=mix(c,pal[24],.34*smoothstep(.17,.42,sl)*(1.-g.r)*(1.-smoothstep(.12,.34,hw))*(1.-smoothstep(max(.05,hw*.7),max(.05,hw*.7)+hw,abs(fract(hq)-.5)))*step(.22,vn_(w.xz*.16+3.)));}
+ c*=1.-.3*t2.b*t2.b;if(look>0.){vec3 pn=texture(ground3,uv).rgb;c=mix(c,pn*mix(vec3(1.),pal[10],.85)*1.08,look);}
+ c*=mix(1.,.62+.5*max(0.,dot(n,normalize(vec3(-.62,.62,.48)))),smoothstep(.02,.3,1.-up));}
+#endif
+#if KIND==0
+bool fen=s>68&&s<73;if(fen){// fences: bars, pales, mesh or timber rails cut out of a single strip, thinning to fewer bars far away
+ float H=vn.y,h=vc.y,fx=max(fwidth(vc.x),1e-4),fy=max(fwidth(vc.y),1e-4),sp=s==69?.2:s==70?.3:s==71?.32:2.2,k=sp*exp2(ceil(max(0.,log2(fx*(s==70?2.6:4.5)/sp)))),d=abs(fract(vc.x/k)-.5)*k,ps=abs(fract(vc.x/2.6)-.5)*2.6;bool on=false;
+ if(s==69){float tip=max(0.,h-(H-.2)),r=length(vec2(fract(vc.x/.4)-.5,(h-(H-.46))/.4))*.4;on=d<max(.022,fx*.55)+(tip>0.?.045*(1.-tip/.2)*step(.03,tip):0.)||abs(h-(H-.22))<max(.025,fy*.6)||abs(h-(H-.7))<max(.02,fy*.5)||abs(h-.12)<max(.025,fy*.5)||(ps<max(.05,fx*.8)&&h<H-.05)||(fx<.05&&abs(r-.13)<max(.018,fx*.6));}
+ else if(s==70){float w=k*.33,t=abs(fract((d/w)*1.5)-.5)*2.;on=d<w&&h<H-.2*(fx<.06?1.-t:smoothstep(0.,w,d))||abs(h-.5)<max(.04,fy*.5)||abs(h-(H-.6))<max(.04,fy*.5);c*=d<w?1.-.16*step(d,.03)*step(fx,.05):.6;c*=.9+.2*h2(vec2(floor(vc.x/k),5.));c=mix(c,pal[31],.4*step(.93,h2(vec2(floor(vc.x/.3),2.)))*step(h,H*.6));}
+ else if(s==71)on=fx<.05&&min(abs(fract((vc.x+h)/.3)-.5),abs(fract((vc.x-h)/.3)-.5))>.44||ps<max(.045,fx*.7)||abs(h-(H-.05))<max(.04,fy*.6)||abs(h-H*.5)<max(.025,fy*.5);
+ else on=abs(fract(vc.x/2.2)-.5)*2.2<max(.08,fx*.7)||abs(h-(H-.12))<max(.07,fy*.6)||abs(h-H*.45)<max(.05,fy*.5);
+ if(!on)discard;}
+#else
+const bool fen=false;
+#endif
+#if KIND==0||KIND==3
+if(s==47){// a bank of seats, two thirds full, mostly in black and white
+ float ro=floor(vc.y/.95),se=floor(vc.x/.75),near2=1.-smoothstep(90.,420.,vz),ai=step(abs(fract(vc.x/11.)-.5),.045),h=h2(vec2(se,ro));vec2 q=vec2(fract(vc.x/.75)-.5,fract(vc.y/.95)-.45);
+ vec3 who=h<.24?pal[24]:h<.46?pal[33]:h<.58?pal[43]:h<.63?pal[31]:pal[47];float dot_=1.-smoothstep(.3,.42,length(q));vec3 avg=mix(pal[47],pal[43],.3);
+ vec3 d=mix(pal[47]*(1.-.22*step(fract(vc.y/.95),.16)),who,dot_*step(h,.66));c=mix(mix(avg,d,near2),pal[43],ai*.8);a=.5;}
+if(s==65||s==67||(s==33||s==61)&&vc.y>.001&&vn.x<.5){float e=abs(fract(vc.x*2.)-.5),k=fwidth(vc.x*2.);c*=mix(.9+.2*h2(floor(vec2(vc.x*2.,vc.y*.5))+7.),1.,smoothstep(.5,1.1,k));if(k<.4)c*=1.-.3*step(.45,e);}
+if((s==66||s==73)&&abs(nn.y)<.6){vec2 t=normalize(vec2(-nn.z,nn.x)+1e-5);float ro=floor(w.y/.95),bx=dot(w.xz,t)/1.9+.5*mod(ro,2.),k=max(fwidth(w.y/.95),fwidth(bx));c*=1.+(1.-smoothstep(.3,.9,k))*(.16*(h2(vec2(floor(bx),ro))-.5)-.16*max(step(fract(w.y/.95),.07),step(fract(bx),.035)));}
+if(s==59||s==60){vec2 f=fract(vc),w=fwidth(vc);float k=max(w.x,w.y),t=h2(floor(vc*vec2(1.,.5))+3.);c*=mix(.8+.34*t,.97,smoothstep(.5,1.1,k));if(k<.3)c*=1.-.3*step(min(min(f.x,1.-f.x),min(f.y,1.-f.y)),.045);}
+#endif
+#if KIND==0||KIND==2
+if(vn.x>.5&&s>47){// modern walls: glass, concrete bands, pale panels, dark fins, deep grids, lattices
+ vec2 f=fract(vc),i=floor(vc),fw=fwidth(vc);float k=max(fw.x,fw.y),fade=smoothstep(.3,.85,k),h=h2(i+vh*37.),m=0.;vec3 dk=pal[22],g=h<.36?pal[29]:dk,wl=c,gl=g,av=dk;
+ if(s==48){gl=mix(c,g,.25+.45*h);av=mix(c,dk,.4);wl=mix(c,pal[33],.35);m=step(.07,fract(f.x*2.))*step(.16,f.y);}
+ else if(s==49){m=step(.34,f.y)*step(f.y,.8)*step(.09,f.x);wl=c*(1.-.14*step(f.y,.05));}
+ else if(s==50){float o=.1+.42*h2(i*1.7+vh);m=step(o,f.x)*step(f.x,o+.34)*step(.08,f.y)*step(f.y,.86)*step(.1,h);wl=c*(.93+.1*h2(i+5.))*(1.-.12*step(f.y,.04));}
+ else if(s==51){float q=floor(vc.x*1.5);gl=mix(c,g,.2+.4*h);gl=mix(gl,pal[48],.5*step(.66,h2(vec2(q,vh*9.))));gl*=1.-.2*step(f.y,.12);av=c;wl=mix(pal[24],c,.2);m=step(.24,fract(vc.x*1.5));}
+ else if(s==52||s==55){m=step(.14,f.x)*step(f.x,.86)*step(.1,f.y)*step(f.y,.88);gl=mix(g,pal[24],.45*step(.66,f.y));}
+ else if(s==56){wl=c*(1.-.16*step(fract(vc.x*3.),.13)*(1.-fade));float dr=step(.62,h2(vec2(i.x,vh)));if(i.y<.5&&dr>.5){m=step(.14,f.x)*step(f.x,.86)*step(f.y,.92);gl=mix(pal[17],pal[24],.35+.25*step(.5,fract(f.y*7.)));}av=wl;}
+ else if(s==57){float ch=step(.27,f.x)*step(f.x,.73);m=ch*step(.2,f.y)*step(f.y,.94);wl=mix(c,c*.7,ch*step(.5,vc.y));av=mix(c,dk,.55);}
+ else if(s==63){float r=step(.48,f.y)*step(f.y,.86);m=r*step(.05,fract(f.x*2.));wl=c*(1.-.12*step(fract(vc.y*11.),.16)*(1.-smoothstep(.02,.07,k)));if(f.y>.41&&f.y<.48)wl=mix(pal[43],c,.25);gl=mix(g,pal[48],.35*step(.6,h));}
+ else if(s==64){float e=step(.2,f.x)*step(f.x,.8)*step(.1,f.y)*step(f.y,.94),q=step(.27,f.x)*step(f.x,.73)*step(.17,f.y)*step(f.y,.87),mu=step(.035,abs(f.x-.5))*step(.03,abs(f.y-.58));m=q*mu;wl=c*(1.-.1*step(fract(vc.y*11.),.16)*(1.-smoothstep(.02,.07,k)));if(e>.5||fract(vc.y)<.05)wl=pal[33];av=mix(c,pal[33],.35);}
+ else if(s==58){m=step(.18,f.x)*step(f.x,.68)*step(.12,f.y)*step(f.y,.86);wl=c*(1.-.09*step(fract(vc.y*11.),.16)*(1.-smoothstep(.02,.07,k)));if(h2(vec2(i.x,vh))>.55&&i.y>.5&&f.y<.36&&f.x>.08&&f.x<.78){m=0.;wl=pal[43];}}
+ else{float d=min(abs(fract((vc.x+vc.y)*.5)-.5),abs(fract((vc.x-vc.y)*.5)-.5));m=step(s==53?.055:.09,d);if(s==53){wl=pal[32];gl=mix(c,dk,.35+.3*h);av=c;}else{wl=c;gl=mix(pal[48],g,.35+.4*h);av=pal[48];}}
+ if(i.y<.5&&vn.y>2.5&&(s<53||s>56)){m=step(.07,f.x)*step(.06,f.y)*step(f.y,.84);gl=h<.5?pal[23]:dk;}
+ if(vc.y<0.||i.y>vn.y-.5)m=0.;c=mix(mix(wl,gl,m),mix(wl,av,.5),fade);if(m>.5&&fade<.4)a=.5;}
+if(vn.x>.5&&s<47){vec2 f=fract(vc),i=floor(vc),fw=fwidth(vc);float k=max(fw.x,fw.y),fade=smoothstep(.28,.7,k);
+bool stn=s==0||(s>38&&s<42),brk=s==1||s==2||s==42||s==45,dr=stn||s==42||s==44||s==45;
+bool shop=s!=39&&!(w.z<-1185.&&w.x<-440.&&w.x>-1000.)&&i.y<.5&&vn.y>1.5&&vh<5.&&h2(vec2(floor(i.x/3.),vh*91.))<(dr?.85:.5);
+float near1=1.-smoothstep(60.,210.,vz),far=(1.-fade)*(1.-smoothstep(260.,700.,vz)),fine=1.-smoothstep(.02,.055,k);
+// the wall itself: coursed brick or squared stone, soot under the ledges, and each house along a terrace a little different
+if(dr||brk){float pl=floor(i.x/3.);if(vn.x>5.)c*=.9+.2*h2(vec2(pl,floor(vh*77.)));
+ if(brk){float row=floor(vc.y*15.),bx=vc.x*9.+.5*mod(row,2.);c*=1.+near1*(.16*(h2(vec2(floor(bx),row))-.5)-.13*max(step(fract(vc.y*15.),.2),step(fract(bx),.1)));}
+ else if(stn){float row=floor(vc.y*7.),bx=vc.x*3.3+.5*mod(row,2.);c*=1.+(1.-smoothstep(110.,330.,vz))*(.15*(h2(vec2(floor(bx),row)+3.)-.5)-.2*max(step(fract(vc.y*7.),.11),step(fract(bx),.045)));}
+ if(dr){c*=1.-.26*far*smoothstep(.45,.85,vn_(vec2(vc.x*1.7,vc.y*.4+vh*9.)))*smoothstep(0.,1.,vn_(vec2(vc.x*7.,vc.y*.6)));}}
+float m=0.;vec3 g=h2(i+vh*37.)<.42?pal[29]:pal[22];bool off=vc.y<0.||i.y>vn.y-.5;
+if(shop&&dr&&!off){// a shopfront: stall riser, glazing between pilasters, a door, and a painted fascia
+ float un=floor(i.x/3.),h=h2(vec2(un,vh*53.));vec2 p=vec2((mod(i.x,3.)+f.x)/3.,f.y);int ci=h<.2?16:h<.38?31:h<.55?22:h<.7?24:h<.85?32:33;vec3 sc=pal[ci];
+ float pane=step(.06,p.x)*step(p.x,.94)*step(.19,p.y)*step(p.y,.64)*step(.06,abs(fract(p.x*6.+.5)-.5)),door=step(.42,p.x)*step(p.x,.58)*step(p.y,.64);
+ vec3 q=mix(sc,pal[24],.12);q=mix(q,mix(sc,pal[24],.35),door);m=max(pane,door*step(.2,p.y)*step(abs(p.x-.5),.055));
+ q=mix(q,sc,step(.67,p.y)*step(p.y,.9));float tx=step(.22,p.x)*step(p.x,.78)*step(.745,p.y)*step(p.y,.83)*step(fract(p.x*17.+h*9.),.62)*step(.2,h2(vec2(floor(p.x*17.+h*9.),un)));q=mix(q,ci==33?pal[24]:pal[33],tx*fine);
+ q=mix(q,pal[33],step(.9,p.y)*step(p.y,.95));c=mix(c,q,step(p.y,.95)*(1.-.4*fade));g=pal[23];}
+else if(!off){if(s==39){vec2 q=vec2((f.x-.5)*2.7,(f.y-.62)*3.4);m=f.y<.62?step(abs(q.x),.72)*step(.14,f.y):step(length(q),.72);c=mix(c,mix(c,vec3(1.),.24),far*(1.-m)*(f.y<.62?step(abs(q.x),.95):step(length(q),.95)));}
+ else if(dr){m=step(.29,f.x)*step(f.x,.71)*step(.2,f.y)*step(f.y,.8);vec3 lt=mix(stn?c:pal[39],vec3(1.),.2);if(s==44)lt=mix(c,pal[24],.28);float fr=max(step(.22,f.x)*step(f.x,.78)*max(step(.14,f.y)*step(f.y,.2),step(.8,f.y)*step(f.y,.89)),stn?step(.24,f.x)*step(f.x,.76)*step(.18,f.y)*step(f.y,.86):0.);c=mix(c,lt,fr*far*(1.-m));}
+ else if(shop){m=step(.1,f.x)*step(f.x,.9)*step(f.y,.68);g=pal[23];}else m=step(.27,f.x)*step(f.x,.73)*step(.24,f.y)*step(f.y,.78);}
+if(dr){vec3 lt=mix(stn?c:pal[39],vec3(1.),.2);if(i.y<.5&&stn&&!shop)c=mix(c,pal[24],.2*far*step(fract(vc.y*5.),.16));if(s!=44&&i.y>.5&&i.y<1.5)c=mix(c,lt,far*step(f.y,.07));c=mix(c,lt,step(vn.y-.2,vc.y));c=mix(c,pal[24],.36*far*step(vn.y-.27,vc.y)*step(vc.y,vn.y-.2));}
+vec3 gl=mix(g,mix(pal[22],pal[29],.42),fade);
+if(dr&&!shop&&s!=39){// sash bars
+ vec2 q=vec2((f.x-.29)/.42,(f.y-.2)/.6);float bar=max(max(step(q.x,.08),step(.92,q.x)),max(max(step(q.y,.05),step(.95,q.y)),max(step(abs(q.y-.5),.03),step(abs(q.x-.5),.03))));gl=mix(gl,pal[33],bar*fine*.9);}
+c=mix(c,gl,m*(1.-fade)+fade*.2);if(m>.5&&fade<.5)a=.5;}
+#endif
+#if KIND!=1
+if((s==21||s==46)&&up<.6){float row=floor(w.y/.62);vec2 t=normalize(vec2(-n.z,n.x)+1e-5);float bx=dot(w.xz,t)/1.25+.5*mod(row,2.)+.2*h2(vec2(row,3.)),nr=1.-smoothstep(110.,380.,vz);c*=1.+nr*(.24*(h2(vec2(floor(bx),row))-.5)-.24*max(step(fract(w.y/.62),.1),step(fract(bx),.05)))-.12*smoothstep(.4,.8,vn_(vec2(dot(w.xz,t)*.3,w.y*.12)));}
+if(s>78&&up<.6){float row=floor(w.y/.3),nr=1.-smoothstep(50.,190.,vz);vec2 t=normalize(vec2(-n.z,n.x)+1e-5);float bx=dot(w.xz,t)/.8+.5*mod(row,2.);c*=.95+.1*vn_(vec2(dot(w.xz,t)*.25,w.y*.2));if(nr>0.)c*=1.+nr*(.13*(h2(vec2(floor(bx),row))-.5)-(s==80?.07:.13)*max(step(fract(w.y/.3),.16),step(fract(bx),.07)));}
+if(s!=10){float li=dot(n,normalize(vec3(-.62,.62,.48)));c*=.86+.2*li;if(vn.x>.5)c*=.88+.12*smoothstep(-.2,1.6,vc.y);}
+#endif
+#if KIND==0
+if(s==74){// the sliced edge of the ground: turf or tarmac, then earth, clay and a pencilled bottom line
+ if(vc.y<0.){o0=vec4(0.);o1=vec4(0.,0.,0.,9000.);return;}
+ float t=vc.x,d=vc.y,e=vn_(vec2(t*.05,d*.22)),q=d+1.1*(vn_(vec2(t*.03,3.))-.5);c=mix(pal[17],pal[45],.3+.3*e);c=mix(c,mix(pal[17],pal[10],.55),smoothstep(3.6,3.9,q+.8*e));c=mix(c,mix(pal[43],pal[10],.45),smoothstep(8.,8.3,q-.9*e));
+ c*=1.-.1*step(.86,fract(q*.55+.3*e));c=mix(c,pal[24],.5*(1.-smoothstep(.45,.6,d)));vec2 cl=floor(vec2(t/1.7,d/1.1));vec2 f=fract(vec2(t/1.7,d/1.1))-.5;c=mix(c,pal[24],.25*step(.86,h2(cl))*step(length(f+.3*(h2(cl+3.)-.5)),.2)*(1.-smoothstep(150.,600.,vz)));a=1.;}
+if(s==75){float k=(vc.x+vc.y)/1.5,fk=fwidth(k);c=mix(pal[47],pal[9],.35);c=mix(c,pal[24],.4*mix(step(.8,fract(k)),.2,smoothstep(.25,.7,fk)));a=1.;}
+#endif
+o0=vec4(c,a);o1=vec4(n.x,n.z,w.y,vz);if(fen){o0.a=.75;o1.xy=vec2(0.);}}`;
+const U={pal,clock,ground:{value:null},ground2:{value:null},ground3:{value:null},look:{value:0},st:{value:[0,1,2].map(()=>new T.Vector4(1e6,1e6,1,0))},box:{value:new T.Vector4},cutb:{value:new T.Vector4}};
+const make=d=>new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:U,vertexShader:VS,fragmentShader:FS,defines:d});
+// one large shader compiled as four small ones: odds and ends, ground, windowed walls, plain surfaces
+const SKIN=[0,1,2,3].map(k=>make({KIND:k})),paint=SKIN[0],walk=make({KIND:3,WALK:1}),puff=make({KIND:3,PUFF:1});
+const dress=(g,slot)=>{const n=g.attributes.position.count,f=(k,s,v)=>g.setAttribute(k,new T.BufferAttribute(new Float32Array(n*s).fill(v),s));f('slot',1,slot);f('cell',2,0);f('cnt',2,0);f('seed',1,0);return g};
+// ---------- the town, traced from Hutton's plan ----------
+let ren;try{ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch{$('msg').textContent='This model needs WebGL, which this browser has switched off.';throw 0}
+$('v').append(ren.domElement);ren.outputColorSpace=T.LinearSRGBColorSpace;
+ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','3D model of Newcastle and Gateshead in 1770, drawn in pencil and muted paint, with people, carts and ships');
+const pic=n=>new T.TextureLoader().loadAsync(n).then(t=>{t.flipY=false;t.anisotropy=8;t.colorSpace=T.NoColorSpace;return t});
+const[D,...pics]=await Promise.all([fetch('town.json').then(r=>{if(!r.ok)throw 0;return r.json()}),...['ground.webp','ground2.webp','plan.webp'].map(pic)]).catch(()=>{$('msg').textContent='The town did not load. Try reloading the page.';throw 0});
+U.ground.value=pics[0];U.ground2.value=pics[1];U.ground3.value=pics[2];
+const[X0,Z0,X1,Z1]=D.box,HG=D.g,HW=D.nx,HH=D.nz;U.box.value.set(X0,Z0,X1-X0,Z1-Z0);
+const land=new Float32Array(D.h.map(v=>v/10)),roofs=new Float32Array(HW*HH).fill(-99);
+const ground2=(x,z)=>{const a=Math.min(HW-1.001,Math.max(0,(x-X0)/HG)),b=Math.min(HH-1.001,Math.max(0,(z-Z0)/HG)),i=a|0,j=b|0,u=a-i,v=b-j,q=j*HW+i;return(land[q]*(1-u)+land[q+1]*u)*(1-v)+(land[q+HW]*(1-u)+land[q+HW+1]*u)*v};
+const roof=(x,z)=>{const i=Math.round((x-X0)/HG),j=Math.round((z-Z0)/HG);return i<0||j<0||i>=HW||j>=HH?-99:roofs[j*HW+i]};
+const sc=new T.Scene,rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(4217);
+const V2_=0,pairs=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
+
+// every surface goes into a tile, sorted by which shader paints it
+const tiles=new Map;let sink=null;
+let band='',SH=null;const bag=(k,x,z)=>{if(sink)return sink[k]??={p:[],s:[],e:[],c:[],n:[]};const key=k+'|'+Math.floor((x-X0)/400)+'|'+Math.floor((z-Z0)/400)+'|'+band;let b=tiles.get(key);if(!b)tiles.set(key,b={p:[],s:[],e:[],c:[],n:[]});return b};
+// a polygon as triangles: c gives window columns and floors at each corner, n how many of each
+const tri=(pts,slot,c,n,seed=0)=>{const b=bag(n?2:3,pts[0][0],pts[0][2]);for(let i=0;i<pts.length;i++){b.p.push(...pts[i]);b.s.push(slot);b.e.push(seed);c?b.c.push(...c[i]):b.c.push(0,0);n?b.n.push(...n):b.n.push(0,0)}};
+const quad4=(a_,b_,c_,d_,slot,cc,n,seed)=>{const[a,b,c,d]=SH?[a_,b_,c_,d_].map(p=>sh_(...p)):[a_,b_,c_,d_];tri([a,b,c,b,d,c],slot,cc&&[cc[0],cc[1],cc[2],cc[1],cc[3],cc[2]],n,seed);}
+const geo=b=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('slot',new T.Float32BufferAttribute(b.s,1));g.setAttribute('seed',new T.Float32BufferAttribute(b.e,1));g.setAttribute('cell',new T.Float32BufferAttribute(b.c,2));g.setAttribute('cnt',new T.Float32BufferAttribute(b.n,2));g.computeVertexNormals();return g};
+// gather a few things into their own group so they can move
+const group=f=>{const old=sink;sink={};f();const g=new T.Group;for(const k in sink)g.add(new T.Mesh(geo(sink[k]),SKIN[k]));sink=old;sc.add(g);return g};
+
+// ---------- landmarks shared with the modern model: the same drawing, moved to where Hutton puts them ----------
+const sh_=(x,y,z)=>{if(!SH)return[x,y,z];const{o,t,r,dy}=SH,u=x-o[0],v=z-o[1],c=Math.cos(r),s=Math.sin(r);return[t[0]+u*c-v*s,y+dy,t[1]+u*s+v*c]};
+const gy=(x,z)=>{const p=sh_(x,0,z);return ground2(p[0],p[2])-p[1]};
+const raw=(p,slot,cell,cnt,seed=0)=>{for(let i=0;i+8<p.length;i+=9){const q=[0,3,6].map(k=>sh_(p[i+k],p[i+k+1],p[i+k+2])),k=i/3;tri(q,slot,cell?[0,1,2].map(j=>[cell[(k+j)*2],cell[(k+j)*2+1]]):null,cnt||null,seed)}};
+const put=(g,slot)=>{const n=g.index?g.toNonIndexed():g;raw(n.attributes.position.array,slot)},box6=(x,y,z,w,h,d,slot)=>put(new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),slot);
+const near=f=>{const b=band;band='N';f();band=b},lay=(K,s)=>{for(const g of K.g)put(g,s)};
+const moved=(o,t,r,dy,f)=>{SH={o,t,r,dy};f();SH=null};
+class Kit{
+  constructor(){this.g=[]}
+  add(g,m){if(m)g.applyMatrix4(m);g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');this.g.push(g);return this}
+  box(x,y,z,w,h,d){return this.add(new T.BoxGeometry(w,h,d),new T.Matrix4().makeTranslation(x,y+h/2,z))} // y is the underside
+  beam(a,b,w=.6,h=w){
+    const X=b.clone().sub(a),L=X.length();X.normalize();
+    const Z=Math.abs(X.y)>.999?V(0,0,1):X.clone().cross(V(0,1,0)).normalize(),Y=Z.clone().cross(X);
+    return this.add(new T.BoxGeometry(L,h,w),new T.Matrix4().makeBasis(X,Y,Z).setPosition(a.clone().lerp(b,.5)));
+  }
+  taper(x,y,z,w,d,h,k){const g=new T.CylinderGeometry(k*Math.SQRT1_2,Math.SQRT1_2,1,4,1);g.rotateY(Math.PI/4);g.scale(w,h,d);g.translate(x,y+h/2,z);const n=g.toNonIndexed();n.computeVertexNormals();return this.add(n)}
+  mesh(slot){const m=new T.Mesh(dress(mergeGeometries(this.g),slot),paint);return m}
+}
+const lid=(rs,y,s)=>{const vs=rs.map(g=>g.map(p=>new T.Vector2(p[0],p[1]))),all=vs.flat(),p=[];for(const[a,b,c]of T.ShapeUtils.triangulateShape(vs[0],vs.slice(1))){const k=(all[b].x-all[a].x)*(all[c].y-all[a].y)-(all[c].x-all[a].x)*(all[b].y-all[a].y);for(const i of k>0?[a,c,b]:[a,b,c])p.push(all[i].x,y,all[i].y)}raw(p,s)};
+const sheer=(a,b,y0,y1,s)=>quad4([a[0],y0,a[1]],[b[0],y0,b[1]],[a[0],y1,a[1]],[b[0],y1,b[1]],s);
+const front=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],P=(x,o=0)=>[a[0]+d[0]*x+n[0]*o,a[1]+d[1]*x+n[1]*o];return{L,P,g:Math.min(gy(...P(0,1)),gy(...P(L,1))),at:o=>x=>P(x,o),q:(x0,x1,o,y0,y1,s)=>sheer(P(x0,o),P(x1,o),y0,y1,s),
+box:(x0,x1,o0,o1,y0,y1,s,top=s)=>{const R=[P(x0,o0),P(x1,o0),P(x1,o1),P(x0,o1)];sheer(R[3],R[2],y0,y1,s);sheer(R[0],R[3],y0,y1,s);sheer(R[1],R[2],y0,y1,s);lid([R],y1,top);lid([R],y0,s)}}};
+const arch=(F,x,y,w,h,o,s)=>{F.q(x-w/2,x+w/2,o,y,y+h,s);const n=6,p=t=>[x+Math.cos(t)*w/2,y+h+Math.sin(t)*w/2];for(let i=0;i<n;i++){const u=p(Math.PI*i/n),v=p(Math.PI*(i+1)/n);raw([...v3(F.P(u[0],o),u[1]),...v3(F.P(v[0],o),v[1]),...v3(F.P(x,o),y+h)],s)}};
+const sq=(x,z,hw,hd,t)=>{const c=Math.cos(t),s=Math.sin(t);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*hw*c-j*hd*s,z+i*hw*s+j*hd*c])};
+const stack=(F,x,o,y,h=2.6)=>{const p=F.P(x,o);box6(p[0],y,p[1],1.2,h,1.2,21);box6(p[0],y+h,p[1],1.5,.25,1.5,40)};
+const v3=(p,y)=>[p[0],y,p[1]];
+const taper=(x,z,r0,r1,y0,y1,s,n=8)=>{for(let i=0;i<n;i++){const a=(i+.5)/n*6.2832,b=(i+1.5)/n*6.2832,p=(t,r,y)=>[x+Math.cos(t)*r,y,z+Math.sin(t)*r];quad4(p(a,r0,y0),p(b,r0,y0),p(a,r1,y1),p(b,r1,y1),s);raw([x,y1,z,...p(b,r1,y1),...p(a,r1,y1)],s)}};
+// a small set of builder's blocks, laid out along a building's own axes
+const frame_=(cx,cz,a)=>{const C=Math.cos(a),S=Math.sin(a),P=(x,y,z)=>[cx+x*C-z*S,y,cz+x*S+z*C];const o={P,
+box(x,y,z,w,h,d,s,k=1){const p=(i,j,l)=>P(x+i*w/2*(l?k:1),y+(l?h:0),z+j*d/2*(l?k:1));for(const[i,j,m,n]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])quad4(p(i,j,0),p(m,n,0),p(i,j,1),p(m,n,1),s);quad4(p(-1,-1,1),p(1,-1,1),p(-1,1,1),p(1,1,1),s);return o},
+// walls with windows: nx, nz bays and f floors
+win(x,y,z,w,h,d,s,nx,nz,f,seed=7.3){const p=(i,j,l)=>P(x+i*w/2,y+(l?h:0),z+j*d/2);for(const[i,j,m,n,c]of[[-1,-1,1,-1,nx],[1,-1,1,1,nz],[1,1,-1,1,nx],[-1,1,-1,-1,nz]])quad4(p(i,j,0),p(m,n,0),p(i,j,1),p(m,n,1),s,c?[[0,0],[c,0],[0,f],[c,f]]:null,c?[c,f]:null,seed);quad4(p(-1,-1,1),p(1,-1,1),p(-1,1,1),p(1,1,1),s);return o},
+gable(x,z,L,W,y,r,rf,w,hip=0){const h=L/2,a=P(x-h,y,z-W/2),b=P(x+h,y,z-W/2),c=P(x-h,y,z+W/2),d=P(x+h,y,z+W/2),e=P(x-h+hip,y+r,z),f=P(x+h-hip,y+r,z);quad4(a,b,e,f,rf);quad4(c,d,e,f,rf);tri([a,c,e],hip?rf:w);tri([b,d,f],hip?rf:w);return o},
+spire(x,y,z,w,h,s,n=4,top=0){for(let i=0;i<n;i++){const q=j=>{const t=(j+.5)*2*Math.PI/n,r=w/2/Math.cos(Math.PI/n);return[x+r*Math.cos(t),z+r*Math.sin(t)]},[A,B]=q(i),[E,F]=q(i+1);top?quad4(P(A,y,B),P(E,y,F),P(x+(A-x)*top,y+h,z+(B-z)*top),P(x+(E-x)*top,y+h,z+(F-z)*top),s):tri([P(A,y,B),P(E,y,F),P(x,y+h,z)],s)}return o},
+drum(x,y,z,r,h,s,k=1,n=10){o.spire(x,y,z,2*r*Math.cos(Math.PI/n),h,s,n,k);for(let i=1;i<n-1;i++){const q=j=>{const t=(j+.5)*2*Math.PI/n;return P(x+r*k*Math.cos(t),y+h,z+r*k*Math.sin(t))};tri([q(0),q(i),q(i+1)],s)}return o},
+merlons(x,y,z,w,d,s,g=2.2){for(const[L,f]of[[w,t=>[[x+t,z-d/2],[x+t,z+d/2]]],[d,t=>[[x-w/2,z+t],[x+w/2,z+t]]]]){const n=Math.max(2,Math.round(L/g));for(let i=0;i<=n;i++)for(const[a,b]of f(-L/2+L*i/n))o.box(a,y,b,1.05,1.15,1.05,s)}return o}};return o};
+
+// plots the hand-built landmarks need to themselves
+const LM=D.lm,keepout=[[...LM.keep,15],[-318,-153,12],[...LM.bridgeN,7],[...LM.bridgeS,7]].map(a=>[a[0],a[1],a.at(-1)]);
+const cones=[];for(const[x,z,r,h,a]of[[1171,-290,7.5,23,0],[1208,-256,7.5,24,0],[-655,330,6.5,19,Math.PI],[-634,311,6.5,20,Math.PI],[1282.9,-230.8,7.5,23,.6],[1535.6,44.4,7.5,24,.6],[1557.8,97.1,7,22,.6]]){cones.push([x,z,r,h,a]);keepout.push([x,z,r+4])}
+const gate=(n,a,w,h)=>{const[x,z]=D.gates[n];keepout.push([x,z,9]);return[x,z,a,w,h]};
+const G_=[gate('New_Gate',0,15,14),gate('Pilgrim_Gate',-.2,12,10),gate('West_Gate',.28,13,12),gate('Close_Gate',-.62,9,8),gate('Pandon_Gate',.05,11,9),gate('Sand_Gate',-.5,10,9)];
+for(const[x,z]of Object.values(D.towers))keepout.push([x,z,5]);
+
+// ---------- houses ----------
+const chim=[],V2=(x,z)=>new T.Vector2(x,z);let shown=0;
+const clip=(P,f)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],A=f(a),B=f(b);if(A>=0)o.push(a);if(A>0&&B<0||A<0&&B>0){const t=A/(A-B);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o};
+// a timber-framed house: stone below, then floors stepped out over the street, posts, rails and braces with limewash or brick between
+const timber=(P,y0,e,fl,fill,top,d,seed)=>{const F=2.75,n_=P.length,cx=P.reduce((a,p)=>a+p[0],0)/n_,cz=P.reduce((a,p)=>a+p[1],0)/n_,yG=e-(fl-1)*F,G=P.map(p=>{const l=Math.hypot(p[0]-cx,p[1]-cz)||1,k=Math.max(.8,1-.45/l);return[cx+(p[0]-cx)*k,cz+(p[1]-cz)*k]});
+for(let i=0;i<n_;i++){const j=(i+1)%n_,a=P[i],b=P[j],A=G[i],B=G[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.25)continue;const n=L<1.9?0:Math.max(1,Math.round(L/2.3)),at=(t,o=0)=>[a[0]+(b[0]-a[0])*t+nx*o,a[1]+(b[1]-a[1])*t+nz*o];let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(nx*((a[0]+b[0])/2-cx)+nz*((a[1]+b[1])/2-cz)<0){nx=-nx;nz=-nz}
+const wallq=(p,q,u,v,s,f,base)=>quad4([p[0],u,p[1]],[q[0],u,q[1]],[p[0],v,p[1]],[q[0],v,q[1]],s,n?[[0,(u-base)/F],[n,(u-base)/F],[0,(v-base)/F],[n,(v-base)/F]]:null,n?[n,f]:null,seed);
+wallq(A,B,y0,yG,0,1,yG-F);wallq(a,b,yG,e,fill,fl-1,yG);quad4([A[0],yG,A[1]],[B[0],yG,B[1]],[a[0],yG,a[1]],[b[0],yG,b[1]],20);
+const W=[[0,top(a)]],dA=d(a),dB=d(b);if(dA*dB<0){const t=dA/(dA-dB);W.push([t,top(at(t))])}W.push([1,top(b)]);for(let k=0;k+1<W.length;k++){const[s,u]=W[k],[t,v]=W[k+1],p=at(s),q=at(t);if(Math.max(u,v)>e+.05)quad4([p[0],e,p[1]],[q[0],e,q[1]],[p[0],u,p[1]],[q[0],v,q[1]],fill)}
+if(L<1.2)continue;const bar=(t0,y0,t1,y1,w)=>{const p=at(t0,.06),q=at(t1,.06),dx=(t1-t0)*L,dy=y1-y0,l=Math.hypot(dx,dy)||1,ux=-dy/l*w/2,uy=dx/l*w/2,X=(t,x,y)=>{const o=at(t+x/L,.06);return[o[0],y,o[1]]};quad4(X(t0,ux,y0+uy),X(t1,ux,y1+uy),X(t0,-ux,y0-uy),X(t1,-ux,y1-uy),20)};
+const e_=.11/L;for(let k=0;k<fl;k++)bar(0,yG+k*F,1,yG+k*F,.26);bar(e_,yG,e_,e,.24);bar(1-e_,yG,1-e_,e,.24);if(n)near(()=>{for(let k=1;k<n;k++)bar(k/n,yG,k/n,e,.2);for(let r=0;r<fl-1;r++){const y=yG+r*F;bar(0,y+.5,1,y+.5,.13);const w=.55/Math.max(1,n)*.8;bar(.02,y+F*.62,.02+w,y+.1,.16);bar(.98,y+F*.62,.98-w,y+.1,.16)}for(let k=1;k+1<W.length;k++){bar(W[k][0],e,W[k][0],W[k][1],.2);const h=(W[k][1]-e)*.45,s=W[k][0];bar(s*.45,e+h,1-(1-s)*.45,e+h,.16)}})}};
+for(const[q,lo,ev,dir,sl,rf,fl]of D.b){const P=pairs(q.map(v=>v/10));let cx=0,cz=0;for(const[x,z]of P){cx+=x/P.length;cz+=z/P.length}
+if(keepout.some(k=>Math.hypot(k[0]-cx,k[1]-cz)<k[2]))continue;shown++;
+const y0=lo/10,e=ev/10,u=[Math.cos(dir/100),Math.sin(dir/100)],v=[-u[1],u[0]],D_=P.map(p=>p[0]*v[0]+p[1]*v[1]),m=(Math.min(...D_)+Math.max(...D_))/2,hw=(Math.max(...D_)-Math.min(...D_))/2,k=hw>6.5?.55:.84;
+const d=p=>p[0]*v[0]+p[1]*v[1]-m,top=p=>e+k*(hw-Math.abs(d(p))),seed=5.2+rnd()*9,F=2.75;
+const frame=sl<0;if(frame)timber(P,y0,e,fl,-sl,top,d,seed);else for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.25)continue;const n=L<1.9?0:Math.max(1,Math.round(L/2.5)),A=d(a),B=d(b),W=[[a,0]];if(A*B<0){const t=A/(A-B);W.push([[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],t])}W.push([b,1]);
+for(let j=0;j+1<W.length;j++){const[p,s]=W[j],[r,t]=W[j+1],c=(y,s)=>[s*n,(y-e)/F+fl];quad4([p[0],y0,p[1]],[r[0],y0,r[1]],[p[0],e,p[1]],[r[0],e,r[1]],sl,n?[c(y0,s),c(y0,t),c(e,s),c(e,t)]:null,n?[n,fl]:null,seed);if(top(p)>e+.05||top(r)>e+.05)quad4([p[0],e,p[1]],[r[0],e,r[1]],[p[0],top(p),p[1]],[r[0],top(r),r[1]],sl)}}
+for(const s of[1,-1]){const H=clip(P,p=>s*d(p));if(H.length<3)continue;const f=T.ShapeUtils.triangulateShape(H.map(p=>V2(...p)),[]);for(const t of f)tri(t.map(i=>[H[i][0],top(H[i])+.02,H[i][1]]),rf)}
+// stacks on the gable ends
+if(hw>1.9&&rnd()<.62){const X=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],A=d(a),B=d(b);if(A*B<0){const t=A/(A-B);X.push((a[0]+(b[0]-a[0])*t)*u[0]+(a[1]+(b[1]-a[1])*t)*u[1])}}if(X.length>1){const a=Math.min(...X)+.55,b=Math.max(...X)-.55,at=rnd()<.5?a:b,x=u[0]*at+v[0]*m,z=u[1]*at+v[1]*m,y=e+k*hw;frame_(x,z,dir/100).box(0,y-.7,0,.85,2.3,1.35,rnd()<.6?1:2);chim.push([x,y+1.8,z])}}
+// where the roofs stand, so the camera can keep clear of them
+const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);for(let j=Math.ceil((Math.min(...zs)-Z0)/HG);j<=(Math.max(...zs)-Z0)/HG;j++)for(let i=Math.ceil((Math.min(...xs)-X0)/HG);i<=(Math.max(...xs)-X0)/HG;i++)if(i>=0&&j>=0&&i<HW&&j<HH)roofs[j*HW+i]=Math.max(roofs[j*HW+i],e+k*hw)}
+const lift=(x,z,r,y)=>{for(let j=Math.ceil((z-r-Z0)/HG);j<=(z+r-Z0)/HG;j++)for(let i=Math.ceil((x-r-X0)/HG);i<=(x+r-X0)/HG;i++)if(i>=0&&j>=0&&i<HW&&j<HH&&Math.hypot(X0+i*HG-x,Z0+j*HG-z)<r)roofs[j*HW+i]=Math.max(roofs[j*HW+i],y)};
+
+// ---------- churches ----------
+// a window with a pointed head, its stone surround and bars
+const point=(F,x,y,w,h,o,s)=>{F.q(x-w/2,x+w/2,o,y,y+h,s);const n=5,c=.5,p=t=>{const k=(1-Math.cos(t*1.0472))/c;return[w/2*(1-k),h+w*.866*Math.sin(t*1.0472)/.866]};for(const m of[-1,1])for(let i=0;i<n;i++){const u=p(i/n),v=p((i+1)/n);raw([...v3(F.P(x+m*u[0],o),y+u[1]),...v3(F.P(x+m*v[0],o),y+v[1]),...v3(F.P(x,o),y+h)],s)}};
+const pane=(F,x,y,w,h,S,Tr,lo=0)=>{point(F,x,y-.12,w+.5,h+.1,.06,Tr);point(F,x,y,w,h,.1,lo?24:22);near(()=>{if(lo){for(let k=0;k<h/.5;k++)F.q(x-w/2,x+w/2,.14,y+.2+k*.5,y+.32+k*.5,46);return}const m=Math.max(1,Math.round(w/.95));for(let i=1;i<m;i++){const u=x-w/2+w*i/m;F.q(u-.06,u+.06,.14,y,y+h+w*.55*(1-Math.abs(2*i/m-1)*.6),Tr)}F.q(x-w/2,x+w/2,.14,y+h-.06,y+h+.06,Tr);for(let k=1;k<h/1.1;k++)F.q(x-w/2,x+w/2,.13,y+k*1.1-.02,y+k*1.1+.02,24)})};
+// one arm of a church: coursed stone, a moulded foot, buttresses between the windows, and a lead or slate roof
+const limb=(cx,cz,L,W,t,g,e,k,{S=79,Tr=40,bay=5,ww=2,wh=.42,ends=3,pin=0,butt=1,ew=.36,y0=2}={})=>{const u=[Math.cos(t),Math.sin(t)],n=[-u[1],u[0]],P=(a,b)=>[cx+u[0]*a+n[0]*b,cz+u[1]*a+n[1]*b],r=[P(-L/2,W/2),P(L/2,W/2),P(L/2,-W/2),P(-L/2,-W/2)],H=e-g;
+r.forEach((a,i)=>{const F=front(a,r[(i+1)%4]),l=F.L;F.q(0,l,0,g-4,e,S);if(y0<5){F.box(-.1,l+.1,0,.28,g-4,g+.9,S);F.box(-.1,l+.1,0,.2,g+.9,g+1.1,Tr)}F.box(-.1,l+.1,-.05,.25,e-.35,e,Tr);
+if(i%2==0){const c=Math.max(1,Math.round(l/bay));for(let j=0;j<c;j++)pane(F,l*(j+.5)/c,g+y0,Math.min(ww,l/c*.55),H*wh,S,Tr);if(butt)for(let j=0;j<=c;j++){const x=Math.min(l-.45,Math.max(.45,l*j/c));F.box(x-.42,x+.42,0,1.15,g-4,g+H*.5,S);F.box(x-.36,x+.36,0,.7,g+H*.5,e-.5,S);if(pin){const p=F.P(x,.35);box6(p[0],e-.6,p[1],.8,1.7,.8,Tr);taper(p[0],p[1],.42,.05,e+1.1,e+3.1,Tr,4)}}}
+else{raw([...v3(F.P(0,0),e),...v3(F.P(l,0),e),...v3(F.P(l/2,0),k)],S);if(ends&(i==1?1:2)){const w=Math.min(l*ew*1.25,5.4);pane(F,l/2,g+y0+.4,w,H*.45,S,Tr)}for(const x of[.5,l-.5])if(butt)F.box(x-.45,x+.45,0,1.1,g-4,g+H*.62,S);near(()=>{const q=F.P(l/2,0);box6(q[0],k,q[1],.16,1.3,.16,Tr)})}});
+for(const s of[-1,1])quad4(v3(P(-L/2-.2,s*(W/2+.35)),e-.1),v3(P(L/2+.2,s*(W/2+.35)),e-.1),v3(P(-L/2-.2,0),k+.1),v3(P(L/2+.2,0),k+.1),5)};
+// a square tower in stages, with stepped corner buttresses, louvred bell openings and battlements
+const steeple=(cx,cz,h_,t,g,H,{S=79,Tr=40,st=[.3,.58],pin=2.4,clock=0,merl=1,bw=2.2,bh=3.4}={})=>{const q=sq(cx,cz,h_,h_,t);q.forEach((a,i)=>{const b=q[(i+1)%4],m=[(a[0]+b[0])/2-cx,(a[1]+b[1])/2-cz];let F=front(a,b);const o=F.P(F.L/2,1);if((o[0]-cx)*m[0]+(o[1]-cz)*m[1]<m[0]**2+m[1]**2)F=front(b,a);const l=F.L;F.q(0,l,0,g-4,g+H,S);F.box(-.15,l+.15,0,.35,g-4,g+1.2,S);for(const y of[...st,.985])F.box(-.15,l+.15,0,.3,g+H*y,g+H*y+.35,Tr);
+for(const x of[.7,l-.7]){F.box(x-.7,x+.7,0,1.5,g-4,g+H*st[0],S);F.box(x-.6,x+.6,0,1.05,g+H*st[0],g+H*st[1],S);F.box(x-.5,x+.5,0,.6,g+H*st[1],g+H*.97,S)}
+pane(F,l/2,g+H*(st[1]+.06),bw,bh,S,Tr,1);pane(F,l/2,g+H*(st[0]+.05),bw*.62,H*.1,S,Tr);if(i==2||i==3){point(F,l/2,g,2.5,2.4,.38,Tr);point(F,l/2,g,1.8,2.2,.42,24)}
+if(merl){F.q(0,l,0,g+H,g+H+.9,S);for(let x=.2;x<l-.9;x+=1.9)F.box(x,x+1.05,-.45,.05,g+H+.9,g+H+1.9,S)}});lid([q],g+H,5);if(pin)for(const p of q){box6(p[0],g+H-.3,p[1],1.15,2.5,1.15,Tr);taper(p[0],p[1],.62,.06,g+H+2.2,g+H+2.2+pin,Tr,4)}};
+const low=(x,z,r)=>Math.min(...[0,1,2,3,4,5,6,7].map(i=>ground2(x+r*Math.cos(i*.785),z+r*Math.sin(i*.785)))),site=([x,z,a],r)=>{const F=frame_(x,z,a),g=Math.max(low(x,z,r),ground2(x,z)-1.2);return{F,g,a,at:(u,v)=>{const p=F.P(u,0,v);return[p[0],p[2]]}}};
+{// St Nicholas: long nave between low aisles, transepts, and the tower of the 1400s with its crown of flying ribs
+const{F,g,a,at}=site(LM.nich,24),O={bay:5.4,pin:1,ww:2.5},tx=-33,t=g+37;
+limb(...at(6.5,0),64,10.5,a,g,g+15.5,g+17.6,{bay:5.4,y0:11,wh:.14,butt:0,ends:1,ew:.5,ww:2.1});for(const s of[-1,1])limb(...at(4,s*9),58,7.6,a,g,g+8.2,g+10,O);limb(...at(7,0),39,10,a+Math.PI/2,g,g+12,g+15,{bay:9,ww:2.6,ew:.5,pin:1});limb(...at(-20,13.8),6,5.4,a+Math.PI/2,g,g+5,g+7.2,{bay:6,ww:1,ends:0});
+steeple(...at(tx,0),6.3,a,g,37,{pin:4.6,st:[.28,.62],bw:2.6,bh:5.2});const p=(x,y,z)=>F.P(tx+x,y,z);
+const rib=(i,j)=>{let o;for(let k=0;k<=7;k++){const s=k/7,r=6*(1-s*.74),y=t+1.4+9*Math.sin(s*Math.PI/2);if(o){const e=.42,ex=j?e:0,ez=i?e:0,A=p(i*o[0]+ex,o[1],j*o[0]-ez),B=p(i*r+ex,y,j*r-ez),C=p(i*o[0]-ex,o[1],j*o[0]+ez),E=p(i*r-ex,y,j*r+ez),q=v=>[v[0],v[1]-1.25,v[2]];quad4(A,B,C,E,40);quad4(q(A),q(B),q(C),q(E),79);quad4(A,B,q(A),q(B),79);quad4(C,E,q(C),q(E),79)}o=[r,y]}};
+for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]])rib(i,j);for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){F.box(tx+i*5.9,t,j*5.9,1,3,1,40).spire(tx+i*5.9,t+3,j*5.9,1.1,2.8,40);rib(i,j)}
+const L_=sq(...at(tx,0),1.75,1.75,a);L_.forEach((A,i)=>{const B=L_[(i+1)%4],G=front(B,A);G.q(0,G.L,0,t+9.8,t+15.6,79);pane(G,G.L/2,t+10.9,1.3,2.5,79,40);G.box(-.1,G.L+.1,0,.2,t+15.3,t+15.7,40)});for(const q of L_)taper(q[0],q[1],.38,.04,t+15.4,t+18.2,40,4);{const q=at(tx,0);taper(q[0],q[1],1.55,.07,t+15.6,t+24.4,79,8);taper(q[0],q[1],.07,.05,t+24.3,t+26.6,24,4);box6(q[0]+.45,t+25.5,q[1],.9,.45,.1,76)}lift(LM.nich[0],LM.nich[1],30,g+17);{const q=at(tx,0);lift(q[0],q[1],8,t+10)}}
+{const{g,a,at}=site(LM.andrew,18);limb(...at(5,0),44,9.5,a,g,g+10.4,g+14,{bay:6,y0:6.6,wh:.16,butt:0,ends:1,ew:.45,ww:1.5});for(const s of[-1,1])limb(...at(0,s*7.4),33,5.8,a,g,g+5.4,g+7.8,{bay:5,ww:1.7});limb(...at(8,0),31,8,a+Math.PI/2,g,g+8.6,g+12,{bay:8,ww:2,ew:.45});steeple(...at(-22.5,0),5.3,a,g,17.5,{pin:0,bw:1.7,bh:2.6});lift(LM.andrew[0],LM.andrew[1],22,g+13)}
+{const{g,a,at}=site(LM.john,16);limb(...at(5,0),34,8.6,a,g,g+10,g+13,{bay:5.6,y0:6.6,wh:.15,butt:0,ends:1,ew:.45,ww:1.4});for(const s of[-1,1])limb(...at(3,s*6.8),28,5.4,a,g,g+5.4,g+7.6,{bay:5,ww:1.8});limb(...at(7,0),29,7.6,a+Math.PI/2,g,g+8.4,g+11.4,{bay:8,ww:2,ew:.5});steeple(...at(-16.5,0),4.2,a,g,20,{pin:2.2,bw:1.5,bh:2.8});lift(LM.john[0],LM.john[1],18,g+12)}
+{// the old All Saints: low and broad, its square tower plain and heavy, with one small spire
+const{g,a,at}=site(LM.allsaints,18);limb(...at(6,0),52,9.6,a,g,g+10.6,g+13.4,{bay:5.6,y0:7,wh:.15,butt:0,ends:1,ew:.5,ww:1.5});for(const s of[-1,1])limb(...at(5,s*8),49,7,a,g,g+6,g+8.4,{bay:5.2,ww:2.1});steeple(...at(-25,0),5.6,a,g,18,{pin:0,bw:1.7,bh:2.6});const q=at(-25,0);taper(q[0],q[1],1.7,.06,g+18,g+26,5,8);lift(LM.allsaints[0],LM.allsaints[1],22,g+13)}
+{// St Ann's, new in 1768: a plain chapel, round-headed windows, a small stone spire
+const{F,g,a,at}=site(LM.ann,10);F.box(0,g-4,0,26,13.4,13,79).gable(0,0,26.6,13.8,g+9.4,3.6,5,79);const r=sq(...at(0,0),13,6.5,a);for(const i of[0,2]){const G=front(r[(i+1)%4],r[i]),m=G.P(1,1),c=[LM.ann[0],LM.ann[1]],E=Math.hypot(m[0]-c[0],m[1]-c[1])>Math.hypot(...G.P(1,0).map((v,k)=>v-c[k]))?G:front(r[i],r[(i+1)%4]);for(let k=0;k<5;k++){const x=E.L*(k+.5)/5;arch(E,x,g+2.2,2.1,3.3,.06,40);arch(E,x,g+2.3,1.6,3.2,.1,22);near(()=>{E.q(x-.05,x+.05,.14,g+2.3,g+5.9,33);for(const y of[1.1,2.2])E.q(x-.8,x+.8,.14,g+2.3+y-.04,g+2.3+y+.04,33)})}E.box(0,E.L,0,.25,g+9,g+9.4,40)}steeple(...at(-14.5,0),2.7,a,g,15,{pin:0,merl:0,bw:1.2,bh:2});const q=at(-14.5,0);taper(q[0],q[1],2.1,.06,g+15,g+28,79,8);lift(LM.ann[0],LM.ann[1],12,g+13)}
+// the same castle as in the modern model, without the battlements added after 1800
+{const D={keep:[LM.keep[0],LM.keep[1],low(LM.keep[0],LM.keep[1],10)+.3],gate:[-318,-153,low(-318,-153,8)+.2]};
+{const[x,z,g]=D.keep,K=new Kit,O=new Kit,at=(a,y,b,w,h,d)=>K.box(x+a,g+y,z+b,w,h,d);
+// a square Norman tower: battered foot, clasping corner turrets, mid buttresses, battlements, forebuilding on the east
+at(0,-2,0,20.4,4.4,18.6);at(0,2,0,18.6,19.4,16.8);
+for(const i of[-1,1])for(const j of[-1,1]){at(i*7.6,2,j*6.7,5,22.6,5);}
+for(const s of[-1,1]){at(0,2,s*8.7,2.6,19.4,.9);at(s*9.6,2,0,.9,19.4,2.6);}
+at(12.2,-2,-.5,5.4,11.5,16.5);at(12.2,9.5,-6.4,5.4,4,4.6);for(let i=0;i<9;i++)at(16,-1,8-i*1.4,2.3,1+i*.75,1.4);
+lay(K,21);const sl=(a,y,b,w,h,d)=>O.box(x+a,g+y,z+b,w,h,d);for(const s of[-1,1])for(const a of[-3,3]){for(const y of[5.5,11,16.5])sl(a,y,s*8.45,y>12?1.3:.7,y>12?2.4:1.8,.2);for(const y of[6,11.5,16.5])if(s<0||y>12)sl(s*9.35,y,a,.2,2,y>12?1.2:.7)}sl(0,3,8.95+.2,.1,.1,.1);sl(15,1,-7,.2,3,1.6);lay(O,22);
+}
+{const[x,z,g]=D.gate,a=.42,R=new T.Matrix4().makeRotationY(a).setPosition(x,g,z),mk=(slot,f)=>{const K=new Kit;f(K);for(const q of K.g){q.applyMatrix4(R);put(q,slot)}};
+mk(21,K=>{for(const s of[-1,1])K.add(new T.CylinderGeometry(4.6,4.9,12,16),new T.Matrix4().makeTranslation(-3.5,4,s*4.9));K.box(2.5,-2,-5,10,12,6.4).box(2.5,-2,5,10,12,6.4).box(1,5,0,11,5,5)});
+mk(24,K=>K.box(-3.6,-1,0,8,6,3.4));mk(2,K=>K.box(.4,10,0,14.4,5,16.6));mk(6,K=>K.add(new T.CylinderGeometry(.35,.7071,1,4,1).rotateY(Math.PI/4).scale(15.6,5.4,18),new T.Matrix4().makeTranslation(.4,17.6,0)));
+mk(22,K=>{for(const s of[-1,1])for(const b of[-5,-1.7,1.7,5]){K.box(.4+s*7.25,11.6,b,.15,2,1.5)}for(const s of[-1,1])for(const b of[-4,0,4])K.box(.4+b,11.6,s*8.35,1.5,2,.15);for(const s of[-1,1])K.box(-8.2,4,s*4.9,.3,2.2,.6)})}
+lift(LM.keep[0],LM.keep[1],14,D.keep[2]+24);lift(-318,-153,9,D.gate[2]+18)}
+// St Mary's in Gateshead, with its tower of 1740
+moved([120,98],[LM.mary[0],LM.mary[1]],-.08,0,()=>{
+{// St Mary's, the old parish church on the bank: low nave and transepts, and the square tower of 1740 with its clock
+const g=Math.min(gy(105,99),gy(125,98)),S_=41,T_=40,hall=(cx,cz,L,W,t,e,k,ends=1)=>{const u=[Math.cos(t),Math.sin(t)],n=[-u[1],u[0]],P=(a,b)=>[cx+u[0]*a+n[0]*b,cz+u[1]*a+n[1]*b],r=[P(-L/2,W/2),P(L/2,W/2),P(L/2,-W/2),P(-L/2,-W/2)];r.forEach((a,i)=>{const F=front(a,r[(i+1)%4]),l=F.L;F.q(0,l,0,g-3,e,S_);F.q(0,l,.08,g-3,F.g+.7,21);
+if(i%2==0){const c=Math.max(1,Math.round(l/4.6));for(let j=0;j<c;j++){const x=l*(j+.5)/c;arch(F,x,F.g+2,1.9,(e-F.g)*.4,.05,T_);arch(F,x,F.g+2.1,1.4,(e-F.g)*.4-.1,.09,22);near(()=>F.q(x-.05,x+.05,.13,F.g+2.1,F.g+2.6+(e-F.g)*.4,T_))}for(let j=0;j<=c;j++){const x=Math.min(l-.4,Math.max(.4,l*j/c));F.box(x-.35,x+.35,0,.9,g-2,e-1.4,S_)}}
+else{raw([...v3(F.P(0,0),e),...v3(F.P(l,0),e),...v3(F.P(l/2,0),k)],S_);if(ends){arch(F,l/2,F.g+2.4,2.8,(e-F.g)*.52,.05,T_);arch(F,l/2,F.g+2.5,2.2,(e-F.g)*.52-.1,.09,22);near(()=>{for(const d of[-.36,.36])F.q(l/2+d-.05,l/2+d+.05,.13,F.g+2.5,F.g+3.4+(e-F.g)*.52,T_)})}}});
+for(const s of[-1,1])quad4(v3(P(-L/2-.3,s*(W/2+.4)),e-.2),v3(P(L/2+.3,s*(W/2+.4)),e-.2),v3(P(-L/2-.3,0),k+.12),v3(P(L/2+.3,0),k+.12),5)};
+hall(119.5,98.4,25,11,-.09,g+8.6,g+13.4,0);hall(138.5,95.9,14.6,7.6,-.09,g+7.8,g+12);hall(127.5,96.6,20.5,7.8,1.48,g+8,g+12.2);hall(115.2,104.6,8.5,4.6,1.48,g+4.6,g+7);
+const tx=105,tz=99.6,q=sq(tx,tz,3.3,3.3,-.09);q.forEach((a,i)=>{const F=front(q[(i+1)%4],a),G=F.P(F.L/2,1),f=((G[0]-tx)**2+(G[1]-tz)**2)>12?F:front(a,q[(i+1)%4]),l=f.L;f.box(0,l,-1,0,g-3,g+19.6,S_);for(const y of[6.2,12.2,18.6])f.box(-.15,l+.15,-.2,.3,g+y,g+y+.35,T_);for(const x of[.35,l-.35])f.box(x-.35,x+.35,0,.2,g-2,g+18.6,T_);arch(f,l/2,g+13,2.1,2.6,.05,T_);arch(f,l/2,g+13.1,1.6,2.5,.09,24);near(()=>{for(let k=0;k<5;k++)f.q(l/2-.75,l/2+.75,.13,g+13.5+k*.6,g+13.65+k*.6,46)});
+const c=[l/2,g+9.7],N=12;for(let k=0;k<N;k++){const p=(t,r)=>v3(f.P(c[0]+Math.cos(t)*r,.12),c[1]+Math.sin(t)*r),A=k/N*6.2832,B=(k+1)/N*6.2832;raw([...p(A,1.25),...p(B,1.25),...v3(f.P(c[0],.12),c[1])],24);raw([...p(A,1.02).map((v,j)=>v),...p(B,1.02),...v3(f.P(c[0],.2),c[1])],32)}if(i==0||i==3)arch(f,l/2,f.g,1.7,2.2,.08,24);
+f.box(-.1,l+.1,-.4,.1,g+19.6,g+20.6,S_)});lid([q],g+19.7,5);for(const p of q){box6(p[0],g+19.4,p[1],.9,1.6,.9,T_);taper(p[0],p[1],.5,.08,g+21,g+23.2,T_,4)}taper(tx,tz,.07,.05,g+19.7,g+25,24,5)}
+});lift(LM.mary[0],LM.mary[1],15,gy(LM.mary[0],LM.mary[1])+12);
+// the Keelmen's Hospital of 1701
+moved([239.5,-387.6],[LM.keelmen[0],LM.keelmen[1]],0,ground2(LM.keelmen[0]+14,LM.keelmen[1]+17)-22.6,()=>{
+{// ---------- the Keelmen's Hospital, 1701: dark brick round a garden, pantiles, scrolled dormers and the white clock tower
+const f0=[237,-356.7],f1=[270.5,-381],b1=[242,-418.5],b0=[208.5,-394.2],B=22.9,E=29,K=32.6,W=8,br=2,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],tri=(a,b,c,s)=>raw([...a,...b,...c],s);
+const win=(F,x,y,o=0)=>{F.q(x-.75,x+.75,o+.04,y-.12,y+1.62,33);F.q(x-.62,x+.62,o+.08,y,y+1.5,22);near(()=>{for(const d of[-.31,0,.31])F.q(x+d-.035,x+d+.035,o+.11,y,y+1.5,33);for(const d of[.5,1])F.q(x-.62,x+.62,o+.11,y+d-.035,y+d+.035,33);F.q(x-.85,x+.85,o+.06,y+1.62,y+1.85,1)})};
+// one side of the square: outer wall, courtyard wall, and a tiled roof between; gabled where it runs through to the corner
+const range=(a,b,gab,xs)=>{const F=front(a,b),L=F.L,I=front(F.P(L,-W),F.P(0,-W)),lo=Math.min(gy(...a),gy(...b),B)-1.6;for(const[G,m]of[[F,1],[I,0]]){G.q(0,L,0,m?lo:B-2,E,br);G.box(0,L,0,.1,B+3,B+3.18,45);G.box(-.1,L+.1,-.1,.28,E-.12,E+.1,24);const n=xs&&m?xs:Array.from({length:Math.round(L/4.4)},(_,i,_n)=>(i+.5)/Math.round(L/4.4));for(const t of n)for(const y of[B+.95,B+4])win(G,L*t,y)}
+const s=gab?0:-W*.5+.2,p=(x,o,y)=>v3(F.P(x,o),y),e0=gab?-.12:0,e1=gab?L+.12:L;quad4(p(e0,.32,E-.02),p(e1,.32,E-.02),p(e0,-W/2,K),p(e1,-W/2,K),6);quad4(p(e1,-W-.32,E-.02),p(e0,-W-.32,E-.02),p(e1,-W/2,K),p(e0,-W/2,K),6);
+if(gab)for(const[x,o]of[[0,-1],[L,1]]){const A=o<0?F.P(0,-W):F.P(L,0),Z_=o<0?F.P(0,0):F.P(L,-W),G=front(A,Z_);G.q(0,W,0,lo,E,br);tri(v3(G.P(0,0),E),v3(G.P(W,0),E),v3(G.P(W/2,0),K+.35),br);for(const d of[0,W]){const q=[G.P(d,0),G.P(W/2,0),G.P(d,-.45),G.P(W/2,-.45)];quad4(v3(q[0],E+.35),v3(q[1],K+.7),v3(q[2],E+.35),v3(q[3],K+.7),40);quad4(v3(q[0],E-.05),v3(q[1],K+.3),v3(q[0],E+.35),v3(q[1],K+.7),40)}G.box(0,W,0,.1,B+3,B+3.18,45);for(const y of[B+.95,B+4])for(const t of[.28,.72])win(G,W*t,y);G.q(W/2-.5,W/2+.5,.06,E+.7,E+2,24)}
+return F};
+const F=range(f0,f1,true,[.05,.155,.265,.385,.615,.72,.83,.945]),Q=range(b1,b0,true);const L=F.L,LB=Q.L;
+const side=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return[mix(a,b,W/d),mix(a,b,1-W/d)]};const[s0,s1]=side(f1,b1),[s2,s3]=side(b0,f0),R=range(s0,s1,false),S=range(s2,s3,false);
+// dormers with curly gables, two to the street and one on each other side
+const dorm=(F,x)=>{const y0=E-.2,h=2.5,w=1.75,G=front(F.P(x-w,.12),F.P(x+w,.12)),l=w*2,top=y0+h;G.q(0,l,0,y0,top,br);G.box(-.1,l+.1,0,.14,y0+.05,y0+.25,45);
+const o=[[0,0],[0,.35],[.32,.62],[.7,.75],[.72,1.15],[1.05,1.5],[w,1.72]],P_=(u,v)=>v3(G.P(u,.02),top+v);for(let i=0;i<o.length-1;i++)for(const m of[0,1]){const f=u=>m?l-u:u,a=o[i],b=o[i+1];if(a[0]!=b[0])quad4(P_(f(a[0]),0),P_(f(b[0]),0),P_(f(a[0]),a[1]),P_(f(b[0]),b[1]),br);const q=(u,v,d)=>v3(G.P(f(u),d),top+v);quad4(q(...a,.1),q(...b,.1),q(a[0],a[1]+.16,.1),q(b[0],b[1]+.16,.1),45);quad4(q(a[0],a[1]+.16,.1),q(b[0],b[1]+.16,.1),q(a[0],a[1]+.16,-.35),q(b[0],b[1]+.16,-.35),45)}
+G.q(w-.45,w+.45,.06,y0+.75,y0+1.75,24);near(()=>{for(const[u,v]of[[w,.75],[w-.6,.3],[w+.6,.3]]){for(let i=0;i<8;i++){const a=i/8*6.2832,b=(i+1)/8*6.2832,c=(t,r)=>P_(u+Math.cos(t)*r,v+Math.sin(t)*r).map((q,k)=>q);const n=front(F.P(0,0),F.P(1,0)),z=p=>[p[0]+(F.P(0,1)[0]-F.P(0,0)[0])*.08,p[1],p[2]+(F.P(0,1)[1]-F.P(0,0)[1])*.08];quad4(z(c(a,.18)),z(c(b,.18)),z(c(a,.3)),z(c(b,.3)),45)}}});
+const c=(u,d,y)=>v3(G.P(u,-d),y);for(const u of[0,l])raw([...c(u,0,y0),...c(u,0,top),...c(u,3.1,top)],br);quad4(c(-.12,0,top-.1),c(-.12,3.1,top-.1),c(w,.1,top+.95),c(w,4,top+.95),6);quad4(c(l+.12,0,top-.1),c(l+.12,3.1,top-.1),c(w,.1,top+.95),c(w,4,top+.95),6)};
+dorm(F,L*.21);dorm(F,L*.79);dorm(Q,LB/2);dorm(R,R.L/2);dorm(S,S.L/2);
+for(const[G,x]of[[F,L*.09],[F,L*.4],[F,L*.66],[Q,LB*.25],[Q,LB*.75],[R,R.L*.25],[S,S.L*.7]]){const p=G.P(x,-W/2+.3);box6(p[0],K-1,p[1],1.5,2.9,1,br);box6(p[0],K+1.8,p[1],1.7,.2,1.2,45)}
+// the tower: door and pediment, plaque, sundial, little window, clock, lead dome and a boat for a vane
+{const c=L*.5,w=2.15,y1=37.1;F.box(c-w,c+w,-3.6,.55,B-2.4,y1-2.9,33);const cx=F.P(c,-1.5),oct=k=>Array.from({length:8},(_,i)=>{const p=[[-1,-.55],[-.55,-1],[.55,-1],[1,-.55],[1,.55],[.55,1],[-.55,1],[-1,.55]][i];return F.P(c+p[0]*w*k,-1.52+p[1]*2.07*k)});const O=oct(1);for(let i=0;i<8;i++)sheer(O[i],O[(i+1)%8],y1-2.95,y1,33);lid([O],y1,33);for(let i=0;i<8;i++)sheer(oct(1.04)[i],oct(1.04)[(i+1)%8],y1-.1,y1+.18,40);
+const N=14,M=5,s=(i,j)=>{const a=i/N*6.2832,b=j/M*Math.PI/2,r=Math.cos(b)*1.95;return[cx[0]+Math.cos(a)*r,y1+.15+Math.sin(b)*1.75,cx[1]+Math.sin(a)*r]};for(let i=0;i<N;i++)for(let j=0;j<M;j++)quad4(s(i,j),s(i+1,j),s(i,j+1),s(i+1,j+1),47);box6(cx[0],y1+1.8,cx[1],.12,2,.12,24);const v=front(cx,F.P(c+1,-1.5));quad4(v3(v.P(-.6),y1+3),v3(v.P(.6),y1+3),v3(v.P(-.85),y1+3.35),v3(v.P(.85),y1+3.35),24);
+const D_=(r,o,sl,n=18)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=t=>v3(F.P(c+Math.cos(t)*r,o),y1-1.45+Math.sin(t)*r);raw([...p(a),...p(b),...v3(F.P(c,o),y1-1.45)],sl)}};D_(1.32,.6,24);D_(1.2,.64,4);D_(1.12,.67,24);near(()=>{for(let i=0;i<12;i++){const a=i/12*6.2832,p=(t,r)=>v3(F.P(c+Math.cos(t)*r,.7),y1-1.45+Math.sin(t)*r);quad4(p(a-.06,.85),p(a+.06,.85),p(a-.05,1.08),p(a+.05,1.08),33)}F.q(c-.05,c+.05,.71,y1-1.5,y1-.6,33);F.q(c-.1,c+.7,.71,y1-1.5,y1-1.38,33)});
+for(const u of[-1.9,1.9])F.box(c+u-.22,c+u+.22,.55,.72,B-.5,y1-3.1,33);F.box(c-w-.1,c+w+.1,.5,.8,B+3.6,B+3.85,40);F.box(c-w-.1,c+w+.1,.5,.8,E+.9,E+1.15,40);
+F.q(c-.95,c+.95,.6,B-.3,B+2.5,40);F.q(c-.8,c+.8,.64,B-.3,B+2.3,16);tri(v3(F.P(c-1.3,.8),B+2.65),v3(F.P(c+1.3,.8),B+2.65),v3(F.P(c,.8),B+3.4),40);F.q(c-.35,c+.35,.6,y1-4.1,y1-3.1,22);
+F.q(c-1,c+1,.6,E+1.35,E+2.95,3);near(()=>{F.q(c-1,c+1,.63,E+1.35,E+1.43,43);F.q(c-1,c+1,.63,E+2.87,E+2.95,43);const p=(u,h)=>v3(F.P(c+u,.66),E+h);raw([...p(-.5,1.6),...p(-.38,1.6),...p(.5,2.7)],24);F.q(c-1.1,c+1.1,.6,B+4.1,B+5.7,3);for(let i=0;i<5;i++)F.q(c-.8+.1*(i%2),c+.8-.12*(i%3),.63,B+4.35+i*.26,B+4.43+i*.26,24)})}
+F.q(L*.6675-.65,L*.6675+.65,.06,B+3.6,B+5.5,3);
+}
+});
+// the Holy Jesus Hospital of 1681, and the Manors tower at its back
+moved([-65.34,-406.79],LM.hospE,LM.hospR,ground2(LM.hospE[0]-20,LM.hospE[1]+6)-22.9,()=>{
+{// ---------- the Holy Jesus Hospital, 1681: thirty arches to a sunken yard, a long pantiled roof with its stacks, a curly gable to the roundabout, the soup kitchen of 1880 beside it and the friary tower behind
+const F=front([-117.3,-387.3],[-65.34,-406.79]),L=55.5,W=6.9,B=22.95,E=30.3,K=33.9,br=82,tri=(a,b,c,s)=>raw([...a,...b,...c],s),bx=(F,a,b,o,O,y,Y,s)=>{F.box(a,b,o,O,y,Y,s);F.q(b,a,o,y,Y,s)},p=(x,o,y)=>v3(F.P(x,o),y);
+const win=(G,x,y,w=1.2,h=1.3,n=3,fr=33,o=0)=>{G.q(x-w/2-.1,x+w/2+.1,o+.04,y-.1,y+h+.1,fr);G.q(x-w/2,x+w/2,o+.08,y,y+h,22);near(()=>{for(let i=1;i<n;i++){const u=x-w/2+w*i/n;G.q(u-.04,u+.04,o+.11,y,y+h,fr)}for(const d of[.33,.67])G.q(x-w/2,x+w/2,o+.11,y+h*d-.03,y+h*d+.03,33)})};
+// the arcade: square piers, round heads, and the shaded walk behind
+{const n=30,s=L/n,r=.6,ys=B+1.65,yt=B+2.75;F.q(0,L,-2.3,B-.6,yt,45);F.box(-.1,L+.1,-2.3,.15,B-5,B+.03,21);lid([[F.P(0,0),F.P(L,0),F.P(L,-2.3),F.P(0,-2.3)]],B+.06,13);
+for(let i=0;i<n;i++){const c=(i+.5)*s,a=c-r,b=c+r;F.q(i*s,a,0,B-.6,yt,br);F.q(b,(i+1)*s,0,B-.6,yt,br);const M=6,A=k=>{const t=Math.PI*(1-k/M);return[c+Math.cos(t)*r,ys+Math.sin(t)*r]};for(let k=0;k<M;k++){const u=A(k),v=A(k+1);quad4(p(u[0],0,u[1]),p(v[0],0,v[1]),p(u[0],0,yt),p(v[0],0,yt),br)}
+near(()=>{for(let k=0;k<M;k++){const u=A(k),v=A(k+1),g=(q,m)=>[c+(q[0]-c)*m,ys+(q[1]-ys)*m];const x=g(u,1.22),y=g(v,1.22);quad4(p(u[0],.03,u[1]),p(v[0],.03,v[1]),p(x[0],.03,x[1]),p(y[0],.03,y[1]),42);quad4(p(u[0],0,u[1]),p(v[0],0,v[1]),p(u[0],-.5,u[1]),p(v[0],-.5,v[1]),br)}
+for(const e of[a,b])quad4(p(e,0,B),p(e,-.5,B),p(e,0,ys),p(e,-.5,ys),br);F.box(a-.62,a+.02,-.02,.06,ys-.12,ys,42);if(i%2)F.q(c-.45,c+.45,-2.26,B,B+2,24)})}}
+F.q(0,L,0,B+2.75,E,br);F.box(-.05,L+.05,0,.12,B+2.8,B+3,42);F.box(-.05,L+.05,0,.12,B+5,B+5.2,42);F.box(-.1,L+.1,-.05,.24,E-.3,E,45);near(()=>{for(let x=.2;x<L;x+=.5)F.box(x,x+.24,.1,.2,E-.48,E-.3,42)});
+for(let i=0;i<15;i++){const x=L*(i+.5)/15;if(i!=7)win(F,x,B+3.35);win(F,x,B+(i==7?6:5.65),1.2,i==7?1:1.3)}
+// the founders' stone over the middle: a half-round pediment on its brackets
+{const c=L/2,y=B+3.95,n=14,arc=(r,o,s)=>{for(let i=0;i<n;i++){const a=Math.PI*i/n,b=Math.PI*(i+1)/n;tri(p(c-Math.cos(a)*r,o,y+Math.sin(a)*r),p(c-Math.cos(b)*r,o,y+Math.sin(b)*r),p(c,o,y),s)}};arc(1.95,.2,45);arc(1.6,.24,44);F.box(c-2.2,c+2.2,.1,.4,y-.2,y,45);for(const u of[-2.1,2.1])F.box(c+u-.2,c+u+.2,.02,.3,B+2.95,B+5,42);F.q(c-1.2,c+1.2,.1,B+3.05,B+3.7,44);near(()=>{for(let i=0;i<3;i++)F.q(c-1+.1*i,c+1-.15*i,.13,B+3.16+i*.18,B+3.21+i*.18,24);for(const u of[-.7,0,.7])F.box(c+u-.12,c+u+.12,.24,.32,y+.2,y+(u?.75:1.1),45)})}
+// back wall, roof, skylights and eight broad stacks
+{const Q=front(F.P(L,-W),F.P(0,-W));Q.q(0,L,0,B-1.4,E,br);Q.box(0,L,0,.1,B+5,B+5.18,42);for(let i=0;i<11;i++){const x=9.5+i*3.3;for(const y of[B+3.35,B+5.7])if((i*7+(y>B+5))%4)win(Q,x,y,1,1.05,2)}
+quad4(p(0,.34,E-.02),p(L+.05,.34,E-.02),p(0,-W/2,K),p(L+.05,-W/2,K),6);quad4(p(L+.05,-W-.3,E-.02),p(0,-W-.3,E-.02),p(L+.05,-W/2,K),p(0,-W/2,K),6);F.box(0,L,-W/2-.14,-W/2+.14,K-.08,K+.1,42);
+for(let i=0;i<8;i++){const x=3.6+i*6.85;bx(F,x-.5,x+.5,-W/2-1.05,-W/2+1.05,K-1.3,K+1.05,br);bx(F,x-.62,x+.62,-W/2-1.17,-W/2+1.17,K+1.05,K+1.3,45);if(i<7){const u=x+3.4,f=o=>E+(K-E)*(-o)/(W/2)+.12;quad4(p(u-.4,-1.1,f(-1.1)),p(u+.4,-1.1,f(-1.1)),p(u-.4,-1.75,f(-1.75)+.18),p(u+.4,-1.75,f(-1.75)+.18),24)}}}
+// a shaped gable: G runs across it, w wide, springing at y, h high
+const curl=(G,w,y,h,s)=>{const o=[[0,.06],[.14,.06],[.16,.2],[.24,.33],[.38,.42],[.44,.45],[.56,.53],[.68,.63],[.75,.75],[.77,.82],[.83,.91],[.91,.98],[1,1]].map(q=>[q[0]*w/2,q[1]*h]);for(let i=0;i<o.length-1;i++)for(const m of[0,1]){const a=o[i],b=o[i+1],P=(u,d,v)=>v3(G.P(m?w-u:u,d),y+v);quad4(P(a[0],0,0),P(b[0],0,0),P(a[0],0,a[1]),P(b[0],0,b[1]),s);quad4(P(a[0],-.45,0),P(b[0],-.45,0),P(a[0],-.45,a[1]),P(b[0],-.45,b[1]),s);
+for(const d of[.1,-.5])quad4(P(a[0],d,a[1]-.04),P(b[0],d,b[1]-.04),P(a[0],d,a[1]+.2),P(b[0],d,b[1]+.2),45);quad4(P(a[0],.1,a[1]+.2),P(b[0],.1,b[1]+.2),P(a[0],-.5,a[1]+.2),P(b[0],-.5,b[1]+.2),45)}};
+{const G=front(F.P(0,-W),F.P(0,0));G.q(0,W,0,B-1,E,br);curl(G,W,E-.02,4.75,br);for(const[x,y,w,h,n]of[[1.35,28.25,.8,1.6,2],[4.15,28.25,2,1.6,4],[W/2+.1,E+.75,.95,1.3,2]]){win(G,x,y,w,h,n,45);G.box(x-w/2-.3,x+w/2+.3,0,.18,y+h+.1,y+h+.28,45)}}
+// the plain gable at the railway end, on its old stone foot
+{const G=front(F.P(L,0),F.P(L,-W));G.q(0,W,0,B-1,B+3,21);G.q(0,W,0,B+3,E+.5,br);G.box(0,W,0,.12,B+5,B+5.18,42);tri(v3(G.P(.5),E+.5),v3(G.P(W-.5),E+.5),v3(G.P(W/2),K+.75),br);for(const m of[0,1]){const q=d=>m?W-d:d;quad4(v3(G.P(q(0),.06),E+.5),v3(G.P(q(W/2),.06),K+.8),v3(G.P(q(0),-.4),E+.5),v3(G.P(q(W/2),-.4),K+.8),45)}
+win(G,W*.48,B+5.7,1.7,1.3,3);win(G,W*.82,B+5.7,.9,1.1,2);win(G,W*.82,B+3.4,.9,1.1,2);win(G,W/2,E+1,1.1,1.2,2)}
+// the tower of the Austin Friars
+{const a=50.7,b=57.5,c=-6.6,d=-13.1,y1=34.75,S=[[a,c],[b,c],[b,d],[a,d]].map(q=>F.P(...q));for(let i=0;i<4;i++)sheer(S[i],S[(i+1)%4],B-1.6,y1,21);F.box(a+.35,b-.35,d+.35,c-.35,y1-.7,y1-.45,9);for(const[x0,x1,o0,o1]of[[a,b,c-.35,c+.02],[a,b,d-.02,d+.35],[a-.02,a+.35,d,c],[b-.35,b+.02,d,c]])bx(F,x0,x1,o0,o1,y1-.1,y1+.14,40);
+const G=front(F.P(b,c),F.P(b,d)),m=G.L/2+.2;G.box(0,G.L,0,.12,B+2.4,B+2.6,45);win(G,m,B+2.95,.95,2,2);win(G,m,B+5.9,.9,1.6,2);{const q=(u,v)=>v3(G.P(m+u,.06),B+7.5+v);raw([...q(-.52,0),...q(.52,0),...q(.32,.6),...q(-.52,0),...q(.32,.6),...q(-.32,.6),...q(-.32,.6),...q(.32,.6),...q(0,.95)],33)}win(G,m,B+9.35,.85,1.4,2);G.q(m-.3,m+.3,.05,B+1,B+1.9,24);
+const N=front(F.P(b,d),F.P(a,d));for(const[x,y]of[[4.9,B+9.6],[4.7,B+6],[4.4,B+3.9]])N.q(x-.16,x+.16,.05,y,y+.6,24)}
+}
+});
+{const crowd=0;} // Surtees House on Sandhill, built in the 1600s
+{const SA=LM.surtA,SB=LM.surtB;
+{const F=front(SA,SB),L=F.L,g=F.g;F.box(0,L,-9,.2,g-1,g+4,20);F.q(0,L,.25,g-1,g+4,21);for(let i=0;i<4;i++){const x=L*(i+.5)/4;if(i==1)F.q(x-.7,x+.7,.3,g,g+2.7,20);else{F.q(x-.85,x+.85,.3,g+1,g+3.1,33);F.q(x-.75,x+.75,.33,g+1.1,g+3,22)}}let y=g+4.7;[[.5,3.1],[.8,3],[1.05,2.9],[1.3,2.3]].forEach(([o,fh],r)=>{F.box(0,L,-9,o,y-.5,y+fh,33);near(()=>{F.box(-.08,L+.08,o-.1,o+.18,y-.55,y-.2,20)});F.box(0,L,o-.2,o+.12,y-.5,y-.25,20);const c=4;for(let i=0;i<c;i++){const x0=L*i/c+.18,x1=L*(i+1)/c-.18,wide=r<3;F.q(x0,x1,o+.05,y+(wide?.35:.6),y+fh-.55,wide?24:22);near(()=>{const m=wide?5:3;for(let k=0;k<=m;k++){const x=x0+(x1-x0)*k/m;F.q(x-.045,x+.045,o+.09,y+(wide?.35:.6),y+fh-.55,33)}for(let v=1;v<3;v++){const z=y+.35+(fh-.9)*v/3;F.q(x0,x1,o+.09,z-.035,z+.035,33)}for(const k of[.08,.92]){const x=x0+(x1-x0)*k;F.q(x-.07,x+.07,o+.07,y-.2,y+.35,20)}F.q(x0-.16,x0-.04,o+.1,y-.2,y+fh,20)})}F.q(L-.14,L-.02,o+.1,y-.2,y+fh,20);y+=fh+.15});
+F.box(-.2,L+.2,1,1.7,y-.15,y+.1,20);for(let i=0;i<2;i++){const m=L*(i+.5)/2,w=L/4;raw([...v3(F.P(m-w,1.35),y+.1),...v3(F.P(m+w,1.35),y+.1),...v3(F.P(m,1.35),y+2.9)],33);for(const e of[-1,1]){quad4(v3(F.P(m+e*(w+.15),1.6),y),v3(F.P(m+e*(w+.15),-9),y),v3(F.P(m,1.6),y+3.1),v3(F.P(m,-9),y+3.1),6);near(()=>{const K=new Kit,u=F.P(m+e*w,1.42),v=F.P(m,1.42);K.beam(V(u[0],y+.15,u[1]),V(v[0],y+2.9,v[1]),.16,.16);for(const q of K.g)put(q,20)})}F.q(m-.6,m+.6,1.4,y+.35,y+1.4,22)}stack(F,L/2,-5,y,4)}
+}
+// the Cooperage: the drawing from the modern model, on Hutton's corner at the foot of the Long Stairs
+{// ---------- the Cooperage: stone below, two jettied timber floors, a tall black and white gable and a pantiled roof
+const F=front(LM.coopA,LM.coopB),L=F.L,g=F.g,O=[0,.35,.7],Y=[3.3,6.1,8.9],E=g+Y[2],H=4.5,W=33,K=20,D_=11,p3=(x,o,y)=>v3(F.P(x,o),y);
+F.box(0,L,-D_,0,g-1.5,g+Y[0],21);F.box(0,L,-D_,O[1],g+Y[0],g+Y[1],W);F.box(0,L,-D_,O[2],g+Y[1],E,W);
+// a timber lying in the wall, from one point to another
+const bar=(o,x0,y0,x1,y1,w=.3)=>{const l=Math.hypot(x1-x0,y1-y0)||1,a=(y1-y0)/l*w/2,b=(x1-x0)/l*w/2;quad4(p3(x0+a,o,y0-b),p3(x1+a,o,y1-b),p3(x0-a,o,y0+b),p3(x1-a,o,y1+b),K)};
+// ground floor: a wide door and shuttered openings in the stone
+for(const[x,w,y0,y1,s]of[[1.7,1.9,.9,2.6,22],[4.3,1.5,.1,2.6,24],[6.5,1.5,.9,2.6,22],[8.6,1.5,.9,2.6,22]]){F.q(x-w/2-.16,x+w/2+.16,.03,g+y0-.16,g+y1+.18,K);F.q(x-w/2,x+w/2,.06,g+y0,g+y1,s)}
+for(const[k,o]of[[0,O[1]],[1,O[2]]]){const y=g+Y[k],t=g+Y[k+1]-.3;F.box(-.08,L+.08,o-.5,o+.1,y-.18,y+.26,K);near(()=>{for(let x=.3;x<L;x+=.72)F.box(x-.11,x+.11,o-.4,o+.02,y-.42,y-.16,K)});
+// close studs, with a long band of small windows between them
+const n=14,w=L/n;for(let i=0;i<n;i++)if(i>0&&i<n-1&&i%5!=(k?2:3))F.q(i*w+.1,(i+1)*w-.1,o+.04,y+.95,t-.3,22);
+F.q(0,L,o+.06,t-.26,t,K);near(()=>{F.q(0,L,o+.06,y+.72,y+.92,K)});for(let i=0;i<=n;i++)if(i%2==0)F.q(Math.max(0,i*w-.12),Math.min(L,i*w+.12),o+.07,y+.2,t,K);near(()=>{for(let i=1;i<n;i+=2)F.q(i*w-.1,i*w+.1,o+.07,y+.2,t,K)})}
+// the gable
+{const o=O[2],m=L/2,e=.45,top=E+H,yy=x=>E+H*(1-Math.abs(x-m)/(m+e));raw([...p3(-e,o,E),...p3(L+e,o,E),...p3(m,o,top)],W);F.box(-.1,L+.1,o-.4,o+.12,E-.3,E+.1,K);
+const c=E+2.35,hw=(m+e)*(1-2.35/H)-.25;bar(o+.06,m-hw,c,m+hw,c,.28);for(const x of[-1.15,1.15])F.q(m+x-.15,m+x+.15,o+.07,E,c,K);
+F.q(m-1,m+1,o+.05,E+1,c-.15,22);near(()=>{F.q(m-.05,m+.05,o+.08,E+1,c-.15,K);F.q(m-1,m+1,o+.07,E+.86,E+1.02,K)});
+for(const s of[-1,1]){F.q(...[m+s*2.3,m+s*2.85].sort((a,b)=>a-b),o+.05,E+.95,E+1.75,22);for(const x of[2.16,3])F.q(m+s*x-.12,m+s*x+.12,o+.07,E,Math.min(c,yy(m+s*x)-.3),K);near(()=>{bar(o+.065,m+s*2.16,E+.85,m+s*3,E+.85,.18);bar(o+.065,m+s*2.16,E+1.85,m+s*3,E+1.85,.18);for(const x of[.42,1.25])F.q(m+s*x-.1,m+s*x+.1,o+.07,c,yy(m+s*x)-.3,K)});
+let a=[m+s*(m-.1),E];for(let i=1;i<=5;i++){const t=i/5,b=[m+s*(m-.1-t*t*2.1-t*.2),E+t*1.95];bar(o+.08,...a,...b,.27);a=b}}
+// roof, with heavy bargeboards
+const r=(x,y,d)=>p3(x,d,y);for(const s of[-1,1]){const X=m+s*(m+e);quad4(r(X,E-.05,o+.35),r(X,E-.05,-D_-.2),r(m,top+.22,o+.35),r(m,top+.22,-D_-.2),6);bar(o+.34,X,E-.12,m,top+.02,.32);near(()=>{for(let i=1;i<7;i++){const t=i/7;const q=(d,k)=>r(X+(m-X)*t,E+(top+.27-E)*t+k,d);quad4(q(o+.3,-.02),q(-D_,-.02),q(o+.3,.06),q(-D_,.06),2)}})}
+raw([...p3(L,-D_,E),...p3(0,-D_,E),...p3(m,-D_,top)],1);F.box(m-.12,m+.12,-D_-.2,o+.35,top+.12,top+.34,6)}
+// the side up the Long Stairs: stone, then brick between the timbers
+{const a=F.P(L,O[1]),b=F.P(L,-D_),S=front(a,b),l=S.L;S.q(0,l,.05,g-1.5,g+4.6,21);S.q(0,l,.05,g+4.6,E-.1,1);for(const y of[4.6,6.1,8.7])S.q(0,l,.09,g+y-.14,g+y+.14,K);for(let x=.15;x<l;x+=1.5)S.q(x-.13,x+.13,.09,g+4.6,E-.1,K);for(const x of[2.6,7.9])S.q(x-.5,x+.5,.08,g+6.7,g+8,22)}
+{const p=F.P(1.3,-6);const B_=frame_(p[0],p[1],0);B_.box(0,E,0,1.1,4.8,1.1,1)}
+}
+// ---------- town wall, towers and gates ----------
+const WS=21;for(const w of D.walls){const P=pairs(w);for(let i=0;i+1<P.length;i++){const[a,b]=[P[i],P[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/7)),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,F=frame_(x,z,ang),g=Math.min(ground2(...[F.P(-L/n/2,0,0)].map(p=>[p[0],p[2]])[0]),ground2(x,z),ground2(...[F.P(L/n/2,0,0)].map(p=>[p[0],p[2]])[0]));if([...Object.values(D.gates)].some(q=>Math.hypot(q[0]-x,q[1]-z)<7))continue;
+const h=Math.max(6.2,ground2(x,z)-g+5.6);F.box(0,g-1.5,0,L/n+.6,h+1.5,2.4,WS);const s=i>-1?1:0;for(let m=-L/n/2+1;m<L/n/2;m+=2.35)F.box(m,g+h,s*.85,1.25,1.1,.6,WS)}}}
+for(const n in D.towers){const[x,z]=D.towers[n],g=low(x,z,5)-1,big=n=='White_Friar'?1.25:1,h=(n=='Carpenter'||n=='Plummer'?12:10.5)*big,F=frame_(x,z,.3);F.drum(0,g,0,5.2*big,h,WS,.96,12);for(let i=0;i<10;i++){const t=i*Math.PI/5;F.box(4.5*big*Math.cos(t),g+h,4.5*big*Math.sin(t),1.2,1.2,1.2,WS)}
+if(n=='Carpenter'||n=='Plummer'||n=='Mordoin'||n=='Gunner')F.spire(0,g+h,0,8,4,5,8);lift(x,z,7,g+h+3)} // some towers were company meeting halls by now, with roofs
+for(const[x,z,a,w,h]of G_){const g=low(x,z,5)-1,F=frame_(x,z,a),d=w>12?13:9,p=(w-4.4)/2;for(const s of[-1,1])F.box(s*(2.2+p/2),g,0,p,6.5,d,WS);F.box(0,g+6.3,0,w,.4,d,WS).win(0,g+6.5,0,w,h-5.5,d,WS,2,1,1,6).merlons(0,g+h+1,0,w,d,WS);
+F.box(0,g+5.2,0,4.6,1.2,d-.6,WS).box(0,g+1,0,4.2,4.6,.2,24);if(w>10)for(const i of[-1,1])for(const j of[-1,1])F.box(i*w/2,g,j*d/2,2.6,h+4,2.6,WS).merlons(i*w/2,g+h+4,j*d/2,2.4,2.4,WS,1.3);lift(x,z,8,g+h+3)}
+
+// ---------- the Exchange and Guildhall on Sandhill, Trollope's building of the 1650s ----------
+{const[x,z,a]=LM.guild,g=low(x,z,10)-1,F=frame_(x,z,a);F.win(-6,g,0,38,11.5,13,0,9,3,2).gable(-6,0,39,14,g+11.5,4.6,5,0,4);for(const s of[-1,1])F.drum(-6+s*19,g,6,2.3,14,0).spire(-6+s*19,g+14,6,4.4,4,5,10);
+F.win(21,g,0,15,12.5,13,41,4,3,2).merlons(21,g+12.5,0,15,13,41);F.win(-6,g,-8,6.5,18,5.5,0,1,1,4).win(-6,g+18,-8,4.6,4.2,4.6,0,1,1,1).spire(-6,g+22.2,-8,5,11,5,8).box(-6,g+15,-10.9,2.4,2.4,.25,33).box(-6,g+16.1,-11.1,.18,1.1,.1,24);lift(x,z,16,g+15)}
+// the theatre and music room on the Nuns' field
+{const[x,z,a]=LM.theatre,g=low(x,z,10)-1,F=frame_(x,z,a);F.win(0,g,0,46,8,15,42,9,3,2).gable(0,0,47,16,g+8,4,5,42,5);lift(x,z,14,g+12)}
+{const[x,z]=LM.tollbooth,g=low(x,z,4)-.5,F=frame_(x,z,.95);F.win(0,g,0,11,6.5,7,0,3,2,2).gable(0,0,11.5,7.6,g+6.5,2.6,5,0,2).win(0,g+8,0,2.2,3,2.2,0,1,1,1).spire(0,g+11,0,2.6,3,5)}
+
+// ---------- glass cones ----------
+const puffs=[];for(const[x,z,r,h,a]of cones){const g=low(x,z,r)-1,F=frame_(x,z,a);let R=r,y=g;for(let i=0;i<6;i++){const t=(i+1)/6,q=r*(1-.74*t**1.15);F.spire(0,y,0,2*R*Math.cos(Math.PI/14),h/6,1,14,q/R);R=q;y+=h/6}F.drum(0,y-.2,0,R*.8,.3,24,1,14);F.box(r+2,g,0,9,5,11,42).gable(r+2,0,9,11.6,g+5,3,6,42);puffs.push([x,y+1,z,2.1]);lift(x,z,r,g+h)}
+
+// ---------- windmills ----------
+const mills=pairs(D.mills).map(([x,z],i)=>{const g=ground2(x,z),F=frame_(x,z,.5);F.drum(0,g-1,0,3.6,10.5,i%2?44:45,.66,10).spire(0,g+9.5,0,5,2.8,5,10);const a=-.6+i*.3,o=group(()=>{const Q=frame_(0,0,0);for(let k=0;k<4;k++){const c=Math.cos(k*Math.PI/2),s=Math.sin(k*Math.PI/2),p=(r,w)=>[r*c-w*s,r*s+w*c,0];quad4(p(.3,-.12),p(8.6,-.12),p(.3,.14),p(8.6,.14),20);quad4(p(1.6,.14),p(8.5,.14),p(1.6,1.9),p(8.5,1.9),33)}Q.box(0,-.3,-.8,.5,.5,1.6,20)});
+o.position.set(x+3.3*Math.sin(a),g+9.4,z+3.3*Math.cos(a));o.rotation.y=a;return o});
+
+// ---------- old Tyne Bridge: nine arches over the water, towers, and houses hung off the piers ----------
+const BN=LM.bridgeN,BS=LM.bridgeS,BL=Math.hypot(BS[0]-BN[0],BS[1]-BN[1]),BA=Math.atan2(BS[1]-BN[1],BS[0]-BN[0]),pitch=BL/9,brX=(BN[0]+BS[0])/2,brZ=(BN[1]+BS[1])/2;
+const deckY=u=>7+2.3*(1-(2*u/BL)**2),parts={};
+const span=i=>group(()=>{const F=frame_(brX,brZ,BA),a=-BL/2+(i-1)*pitch,b=a+pitch,p=2.7,c=(a+b)/2,r=pitch/2-p,W=2.9,N=12;let o;
+for(let k=0;k<=N;k++){const t=-1+2*k/N,u=c+t*r,y=.6+(deckY(c)-2.1)*Math.sqrt(1-Math.abs(t)**2.3);if(o)for(const s of[-W,W])quad4(F.P(o[0],o[1],s),F.P(u,y,s),F.P(o[0],deckY(o[0])+1.1,s),F.P(u,deckY(u)+1.1,s),21);if(o){quad4(F.P(o[0],o[1],-W),F.P(u,y,-W),F.P(o[0],o[1],W),F.P(u,y,W),46);quad4(F.P(o[0],deckY(o[0]),-W),F.P(u,deckY(u),-W),F.P(o[0],deckY(o[0]),W),F.P(u,deckY(u),W),11)}o=[u,y]}});
+const pier=(j,house)=>group(()=>{const F=frame_(brX,brZ,BA),u=-BL/2+j*pitch,y=deckY(u),p=2.72;F.box(u,-4,0,2*p,y+4,5.8,21);for(const s of[-1,1]){const A=[u-p,s*2.9],B=[u+p,s*2.9],C=[u,s*6.6],q=(P,h)=>F.P(P[0],h,P[1]);quad4(q(A,-4),q(C,-4),q(A,4.6),q(C,4.6),21);quad4(q(B,-4),q(C,-4),q(B,4.6),q(C,4.6),21);tri([q(A,4.6),q(C,4.6),F.P(u,6.4,s*2.9)],21);tri([q(B,4.6),q(C,4.6),F.P(u,6.4,s*2.9)],21);F.box(u,y,s*2.9,2*p,1.1,.5,21)}
+if(house)house(F,u,y)});
+const shop=(sl,rf,h=8.5,w=7.6)=>(F,u,y)=>{for(const s of[-1,1]){if(sl==42||s>0){const z=s*5.1,P=[[u-w/2,z-2.2],[u+w/2,z-2.2],[u+w/2,z+2.2],[u-w/2,z+2.2]].map(p=>{const q=F.P(p[0],0,p[1]);return[q[0],q[2]]}),m=F.P(u,0,z),n=F.P(u,0,z+1),vx=n[0]-m[0],vz=n[2]-m[2],d=p=>(p[0]-m[0])*vx+(p[1]-m[2])*vz;timber(P,y-.6,y-.6+h,3,44,p=>y-.6+h+1.1*(2.2-Math.abs(d(p))),d,6+s);frame_(m[0],m[2],BA).gable(0,0,w+.3,4.9,y-.6+h,2.5,rf,33);for(const k of[-1,0,1])F.box(u+k*w*.38,y-3,s*3.8,.35,2.6,.35,20);continue}const fl=Math.round(h/2.7),z=s*5.1;F.win(u,y-.6,z,w,h,4.4,s>0?sl:sl==44?42:44,3,2,fl,6+s);const R=frame_(...[F.P(u,0,z)].map(p=>[p[0],p[2]])[0],BA);R.gable(0,0,w+.3,4.9,y-.6+h,2.6,rf,sl);R.box(w/2-.9,y+h,0,.9,3.6,1.3,2);chim.push([...R.P(w/2-.9,y+h+3.8,0)]);for(const k of[-1,0,1])F.box(u+k*w*.38,y-3,s*3.8,.35,2.6,.35,20)}};
+const tower=(h,w)=>(F,u,y)=>{for(const s of[-1,1])F.box(u,-2,s*3.9,w,y+7.2,3.2,46);F.win(u,y+5,0,w,h-5,11,46,2,2,3,6).merlons(u,y+h,0,w,11,46);F.box(u,y+.2,0,w*.98,4.4,4.6,24);F.box(u+w/2-1,y+h,4,2,3.4,2,46);};
+// the arches that fell on 17 November 1771, and everything standing on them
+const falls=[5,7,8,9],pierBits=[null,tower(13,7),shop(44,6),tower(15,8),shop(42,6,9.5),shop(44,6,9),shop(1,6,9),shop(44,6,8.5),shop(42,7,9.5),tower(12,7)];
+for(let i=1;i<=9;i++)parts['s'+i]=span(i);for(let j=0;j<=9;j++)parts['p'+j]=pier(j,pierBits[j]);
+const wreck=group(()=>{const F=frame_(brX,brZ,BA);for(const j of[7,8]){const u=-BL/2+j*pitch;F.box(u,-4,0,5,5.4,6,21,.8).box(u+1,1,1,2.4,1.3,2,46,.7).box(u-1.2,.8,-1.4,2,1,1.8,46,.8)}});wreck.visible=false;
+const doomed=[['s5',0],['s7',1.1],['p7',1.5],['s8',2.2],['p8',2.5],['s9',3.2]].map(([k,t])=>({o:parts[k],t}));
+for(const s of[-1,1]){const u=s*(BL/2+5),F=frame_(brX,brZ,BA),g=ground2(...[F.P(s*(BL/2+11),0,0)].map(p=>[p[0],p[2]])[0]);const y=deckY(BL/2);for(const k of[-2.9,2.9])quad4(F.P(s*BL/2,-3,k),F.P(s*(BL/2+12),-3,k),F.P(s*BL/2,y+1,k),F.P(s*(BL/2+12),g+.2,k),21);quad4(F.P(s*BL/2,y,-2.9),F.P(s*(BL/2+12),g+.1,-2.9),F.P(s*BL/2,y,2.9),F.P(s*(BL/2+12),g+.1,2.9),11)}
+
+// ---------- river banks, and the sliced edge of the land ----------
+const ribbon=(L,s)=>{for(let i=0;i+1<L.length;i++){const[a,b]=[L[i],L[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/4));for(let k=0;k<n;k++){const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],q=p(k/n),r=p((k+1)/n);if([q,r].some(v=>v[0]<X0||v[0]>X1||v[1]<Z0||v[1]>Z1))continue;quad4([q[0],-3,q[1]],[r[0],-3,r[1]],[q[0],ground2(...q)+.12,q[1]],[r[0],ground2(...r)+.12,r[1]],typeof s=='function'?s(q):s)}}};
+const quayS=p=>p[0]>-470&&p[0]<620?21:45;{const cutL=(L,f)=>{let c=[];for(const p of[...L,null]){if(p&&f(p))c.push(p);else{if(c.length>1)ribbon(c,c.s||(q=>21));c=[]}}};cutL(pairs(D.north),p=>p[0]>-830);cutL(pairs(D.east),p=>p[0]<1680);cutL(pairs(D.south),p=>p[0]>-490&&p[0]<450);cutL(pairs(D.south),p=>p[0]>1290&&p[0]<1665)}
+for(const O of[pairs(D.ousW),pairs(D.ousE)])ribbon(O.filter(p=>p[1]>LM.burnbr[1]-22),45);
+// stone bridges over the Ouseburn: one arch each, the road carried down to the ground at both ends
+const decks=[],deckAt=(x,z)=>{for(const d of decks){const y=d(x,z);if(y!=null)return y}return ground2(x,z)};
+const stoneBridge=(cx,cz,a,len,wd,span,hump,base=0)=>{const C=Math.cos(a),S=Math.sin(a),P=(u,y,v)=>[cx+u*C-v*S,y,cz+u*S+v*C],G=u=>ground2(cx+u*C,cz+u*S),gA=G(-len/2),gB=G(len/2),n=36,
+ top=u=>{const t=u/len+.5;return gA+(gB-gA)*t+.12+hump*Math.pow(Math.sin(Math.PI*t),1.5)},crown=top(0)-.75,rise=crown-.1-base,
+ bot=u=>Math.abs(u)<span/2?base+.1+rise*Math.sqrt(1-Math.pow(2*u/span,2)):base-3;
+ decks.push((x,z)=>{const u=(x-cx)*C+(z-cz)*S,v=(z-cz)*C-(x-cx)*S;return Math.abs(u)<len/2&&Math.abs(v)<wd/2+1?Math.max(top(u),ground2(x,z)):null});
+ const us=[];for(let i=0;i<=n;i++)us.push(-len/2+len*i/n);for(const e of[-span/2,span/2])us.push(e-.01,e+.01);for(let i=1;i<8;i++)for(const s of[-1,1])us.push(s*span/2*Math.sin(Math.PI/2*i/8));us.sort((p,q)=>p-q);
+ for(let i=0;i+1<us.length;i++){const u=us[i],v=us[i+1],wt=x=>wd/2+1.1*Math.pow(Math.abs(2*x/len),4);
+  quad4(P(u,top(u),-wt(u)),P(v,top(v),-wt(v)),P(u,top(u),wt(u)),P(v,top(v),wt(v)),11);
+  for(const s of[-1,1]){const k=x=>s*wt(x),o=x=>s*(wt(x)+.45);quad4(P(u,bot(u),o(u)),P(v,bot(v),o(v)),P(u,top(u)+.95,o(u)),P(v,top(v)+.95,o(v)),21);quad4(P(u,top(u),k(u)),P(v,top(v),k(v)),P(u,top(u)+.95,k(u)),P(v,top(v)+.95,k(v)),21);quad4(P(u,top(u)+.95,k(u)),P(v,top(v)+.95,k(v)),P(u,top(u)+.95,o(u)),P(v,top(v)+.95,o(v)),46)}
+  if(Math.abs((u+v)/2)<span/2)quad4(P(u,bot(u),-wd/2-.45),P(v,bot(v),-wd/2-.45),P(u,bot(u),wd/2+.45),P(v,bot(v),wd/2+.45),21)}};
+stoneBridge(...LM.newbr,-.633,46,5.6,13,1.1);stoneBridge(...LM.burnbr,-.47,34,5.4,12.5,.35);
+// Elswick Hall: a mansion of the 1600s grown up round a medieval tower. No picture of it is known to me, so only the spot and that much are on record
+{const[x,z]=LM.elswick,a=.06,F=frame_(x,z,a),C=[[-15,-9],[15,-9],[-15,9],[15,9],[0,0]].map(p=>{const q=F.P(p[0],0,p[1]);return ground2(q[0],q[2])}),g=Math.max(...C)-.4,lo=Math.min(...C)-1;
+F.box(0,lo,0,27,g-lo+.5,8.4,21).win(0,g+.5,0,26.6,7.2,8,21,8,2,2).gable(0,0,27.2,8.8,g+7.7,4,7,21);
+for(const s of[-1,1]){const u=s*11.4;F.box(u,lo,1.2,7.2,g-lo+.5,13.4,21).win(u,g+.5,1.2,7,7.2,13.2,21,2,3,2);const W=frame_(...[F.P(u,0,1.2)].map(p=>[p[0],p[2]])[0],a+Math.PI/2);W.gable(0,0,14,7.6,g+7.7,4.2,7,21);F.box(u,g+10.2,6.4,1,4.2,1.3,2)}
+F.win(-3.4,lo,-4.6,8.4,g-lo+15,8.4,21,1,1,4).merlons(-3.4,g+15,-4.6,8.4,8.4,21);F.box(5,g+9,0,1.2,5.4,1.6,2);F.box(0,g+.5,4.25,1.7,2.7,.3,20)}
+// Summer Hill House: no picture of it is known to me, so a plain house of its date
+{const[x,z]=LM.summer,g=ground2(x,z),F=frame_(x,z,.3),lo=Math.min(...[[-8,-5],[8,-5],[-8,5],[8,5]].map(p=>{const q=F.P(p[0],0,p[1]);return ground2(q[0],q[2])}));F.box(0,lo-1,0,15.6,g-lo+1.6,9,21);F.win(0,g+.6,0,15,8.4,8.4,1,5,3,3);F.gable(0,0,15.8,9.2,g+9,3.4,7,7,3);for(const s of[-6.6,6.6])F.box(s,g+9,0,1.1,5.2,1.6,2);F.box(0,g+.6,4.5,1.6,3,.4,46)}
+// Barras Bridge: a small old arch where the street meets the North Road
+stoneBridge(...LM.barras,-.86,24,5,4.2,.5,LM.barB[0]);
+const isleP=pairs(D.isle),inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if(b>z!=e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};const river=pairs([...D.north,...D.east,...[...D.south].reduce((o,v,i,a)=>i%2?o:[a[i],a[i+1],...o],[])]),wet=(x,z)=>{let c=false;for(let i=0,j=river.length-1;i<river.length;j=i++){const[a,b]=river[i],[d,e]=river[j];if(b>z!=e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c&&!inP(isleP,x,z)};
+const rim={p:[],s:[],e:[],c:[],n:[]},skirt=[];{const edge=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/4);for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,p=[x0+(x1-x0)*a,z0+(z1-z0)*a],q=[x0+(x1-x0)*b,z0+(z1-z0)*b],w=wet((p[0]+q[0])/2+(x0==x1?(x0<0?3:-3):0),(p[1]+q[1])/2+(z0==z1?(z0<0?3:-3):0)),y=w?0:ground2(...p),Y=w?0:ground2(...q),B=-16;
+for(const[v,d,t]of[[[p[0],y,p[1]],0,a],[[q[0],Y,q[1]],0,b],[[p[0],B,p[1]],y-B,a],[[q[0],Y,q[1]],0,b],[[q[0],B,q[1]],Y-B,b],[[p[0],B,p[1]],y-B,a]]){rim.p.push(...v);rim.s.push(w?15:74);rim.e.push(0);rim.c.push(t*L,d);rim.n.push(0,0)}}};edge(X0,Z0,X1,Z0);edge(X0,Z1,X1,Z1);edge(X0,Z0,X0,Z1);edge(X1,Z0,X1,Z1);sc.add(new T.Mesh(geo(rim),paint))}
+{const g=new T.BufferGeometry,p=new Float32Array(HW*HH*3),ix=new Uint32Array((HW-1)*(HH-1)*6);for(let j=0,k=0;j<HH;j++)for(let i=0;i<HW;i++){const q=j*HW+i;p[q*3]=X0+i*HG;p[q*3+1]=land[q];p[q*3+2]=Z0+j*HG;if(i<HW-1&&j<HH-1){ix.set([q,q+HW,q+1,q+1,q+HW,q+HW+1],k);k+=6}}g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(ix,1));g.computeVertexNormals();dress(g,10);sc.add(new T.Mesh(g,SKIN[1]))}
+const water=new T.Mesh(dress(new T.PlaneGeometry(X1-X0,Z1-Z0,1,1).rotateX(-Math.PI/2).translate((X0+X1)/2,0,(Z0+Z1)/2).deleteAttribute('uv'),15),SKIN[3]);sc.add(water);
+
+// high and low cranes on the quay, and stalls in the markets
+for(const[x,z,a]of[[-148,-32,1],[40,-103,1.1]]){const g=ground2(x,z),F=frame_(x,z,a);F.box(0,g-1,0,3.4,5,3.4,20).spire(0,g+4,0,4.2,2.2,6);for(let i=0;i<8;i++)F.box(1+i*.85,g+4.4+i*.62,0,1,.9,.45,20);F.box(7.3,g+4,0,.12,5.2,.12,24)}
+{const row=[[-630,-406,-502,-351],[-502,-351,-452,-326],[-425,-311,-380,-280],[-128,-82,-98,-92]];for(const[a,b,c,d]of row){const L=Math.hypot(c-a,d-b),n=L/8|0,t=Math.atan2(d-b,c-a);for(let i=0;i<n;i++)for(const s of[-3,3]){if(rnd()<.25)continue;const x=a+(c-a)*(i+.5)/n-Math.sin(t)*s,z=b+(d-b)*(i+.5)/n+Math.cos(t)*s;if(roof(x,z)>-90)continue;const g=ground2(x,z),F=frame_(x,z,t);F.box(0,g,0,2.6,.95,1.3,20);for(const k of[-1.2,1.2])F.box(k,g,.6,.1,2.2,.1,20).box(k,g,-.6,.1,2.2,.1,20);F.gable(0,0,3,2,g+2.1,.7,[33,31,0,44,21][rnd()*5|0],33)}}}
+// glazing bars, braces and other small work is only drawn close to
+const fine=[];
+for(const[key,b]of tiles){const k=+key[0],m=new T.Mesh(geo(b),SKIN[k]);m.geometry.computeBoundingSphere();sc.add(m);if(key.endsWith('N'))fine.push(m)}tiles.clear();
+
+// ---------- people, trees, carts and ships ----------
+const model=L=>mergeGeometries(L.map(([x,y,z,w,h,d,slot,tp])=>{const g=new T.BoxGeometry(w,h,d).toNonIndexed();if(tp){const p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0){p.setX(i,p.getX(i)*tp[0]);p.setZ(i,p.getZ(i)*tp[1])}g.computeVertexNormals()}g.deleteAttribute('uv');g.translate(x,y+h/2,z);return dress(g,slot)}));
+const herd=(g,m,n,tone)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;g.setAttribute('tone',new T.InstancedBufferAttribute(new Float32Array(Array.from({length:n},(_,i)=>tone(i))),1));sc.add(o);return o};
+const M=new T.Matrix4,Q=new T.Quaternion,up=V(0,1,0),one=V(1,1,1);
+const ico=(r,x,y,z,s,sl=1)=>dress(new T.IcosahedronGeometry(r,1).scale(1,sl,1).translate(x,y,z).deleteAttribute('uv'),s);
+const plant=(g,L,f)=>{const n=L.length,o=herd(g,SKIN[3],n,()=>0);L.forEach((t,i)=>f(t,i,o));return o};
+{const t=mergeGeometries([ico(2.5,0,5.2,0,19,1.1),ico(1.9,1.2,3.9,.9,19),ico(1.8,-1.2,4.1,-.7,19),model([[0,-.6,0,.55,4,.55,20]])]),L=[];for(let i=0;i<D.tree.length;i+=3)L.push(D.tree.slice(i,i+3).map(v=>v/10));
+plant(t,L.filter(p=>!wet(p[0],p[1])&&roof(p[0],p[1])<0),([x,z,s],i,o)=>{s=Math.max(.35,s*1);o.setMatrixAt(i,M.compose(V(x,ground2(x,z),z),Q.setFromAxisAngle(up,i*2.4),V(s,s*(.9+.25*rnd()),s)))});
+const h=mergeGeometries([ico(1.55,0,.75,0,19,.85),ico(1.2,1.5,.6,.2,19,.8),ico(1.2,-1.5,.65,-.2,19,.8)]);plant(h,pairs(D.hedge).map(p=>[p[0]/10,p[1]/10]).filter(p=>!wet(...p)&&roof(...p)<0),([x,z],i,o)=>{const k=.8+rnd()*.5;o.setMatrixAt(i,M.compose(V(x,ground2(x,z),z),Q.setFromAxisAngle(up,i*1.7),V(k,k,k)))})}
+// matchstick folk: coats and breeches, or a wide skirt and a shawl
+const crowd=[];{const F=pairs(D.folk).map(p=>[p[0]/10,p[1]/10]).filter(p=>!wet(...p)&&roof(...p)<0);for(let i=0;i<90;i++){const t=rnd(),F_=frame_(brX,brZ,BA),p=F_.P(-BL/2+BL*t,0,(rnd()-.5)*3.4);crowd.push([p[0],deckY(-BL/2+BL*t),p[2]])}
+const man=[[-.17,0,.06,.19,1,.2,33],[.17,0,-.06,.19,1,.2,33],[0,.85,0,.78,1.35,.44,40,[.62,.8]],[0,2.2,.03,.34,.4,.34,26],[0,2.55,.03,.74,.1,.74,27],[0,2.62,.03,.4,.18,.4,27]],wife=[[0,0,0,1,1.45,.95,40,[.42,.45]],[0,1.4,0,.56,.8,.4,33,[.7,.8]],[0,2.15,.03,.34,.38,.34,26],[0,2.42,.0,.46,.22,.46,33]];
+const put=(g,L,tone)=>{const o=herd(g,walk,L.length,tone);L.forEach(([x,y,z],i)=>{const k=.86+rnd()*.3;o.setMatrixAt(i,M.compose(V(x,y,z),Q.setFromAxisAngle(up,rnd()*6.283),V(k,k,k)))});crowd_.push(o)},crowd_=[],A=F.map(([x,z])=>[x,deckAt(x,z)+.03,z]);
+put(model(man),[...A.filter((_,i)=>i%2),...crowd.slice(0,50)],()=>[27,27,1,2,20,31,61,22][rnd()*8|0]);put(model(wife),[...A.filter((_,i)=>!(i%2)),...crowd.slice(50)],()=>[27,1,2,31,45,42,24,61][rnd()*8|0]);crowd.length=0;crowd.push(...crowd_)}
+{const s=chim.filter(()=>rnd()<.028).slice(0,110).map(c=>[...c,1]).concat(puffs),n=s.length*6,o=herd(dress(new T.IcosahedronGeometry(1,1).deleteAttribute('uv'),28),puff,n,i=>(i%6)/6+(i/6|0)*.137);for(let i=0;i<n;i++){const c=s[i/6|0];o.setMatrixAt(i,M.makeTranslation(c[0],c[1],c[2]))}o.layers.set(1)}
+// horses and carts go to and fro along the main streets
+const poly=(p,m=1)=>{const P=pairs(p),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,L,len:L.at(-1),at(s){s=Math.max(0,Math.min(this.len-.01,s));let i=0;while(i<P.length-2&&L[i+1]<s)i++;const t=(s-L[i])/(L[i+1]-L[i]||1),a=P[i],b=P[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])]}}};
+const horse=z=>[[0,1.05,z,.62,.8,1.9,40],[0,1.55,z+1.05,.4,1.05,.5,40,[.8,.9]],[0,2.3,z+1.45,.36,.42,.85,40],...[-.2,.2].flatMap(x=>[[x,0,z+.7,.17,1.1,.2,40],[x,0,z-.7,.17,1.1,.2,40]])],cart=[...horse(2),[0,1,-1,1.55,.95,2.5,20,[1.25,1.1]],[0,1.85,-1,1.5,.35,2.3,24,[.6,.6]],[-.95,0,-1,.16,1.6,1.6,45],[.95,0,-1,.16,1.6,1.6,45],[-.6,1.05,1.1,.1,.12,2.6,20],[.6,1.05,1.1,.1,.12,2.6,20]];
+const roads=D.routes.map(r=>poly(r)),carts={o:herd(model(cart),SKIN[3],46,()=>[20,2,27,45,21][rnd()*5|0]),c:Array.from({length:46},(_,i)=>{const r=roads[i%roads.length];return{r,s:rnd()*r.len,d:rnd()<.5?1:-1,v:1.3+rnd()*.8}})};
+const eu=new T.Euler(0,0,0,'YXZ'),cartGo=dt=>{carts.c.forEach((c,i)=>{c.s+=c.d*c.v*dt;if(c.s<3||c.s>c.r.len-3){c.d=-c.d;c.s=Math.max(3,Math.min(c.r.len-3,c.s))}const[x,z,a]=c.r.at(c.s),x1=x-Math.cos(a)*2*c.d,z1=z+Math.sin(a)*2*c.d;const k=flooded&&ground2(x1,z1)<5.4?0:1;const b=a+(c.d<0?Math.PI:0),h=deckAt(x1+Math.sin(b)*2,z1+Math.cos(b)*2)-deckAt(x1-Math.sin(b)*2,z1-Math.cos(b)*2);carts.o.setMatrixAt(i,M.compose(V(x1,deckAt(x1,z1)+.1,z1),Q.setFromEuler(eu.set(-Math.atan2(h,4),b,0)),k?one:V(0,0,0)))});carts.o.instanceMatrix.needsUpdate=true};
+let flooded=false;
+// hulls drawn as a ring of ribs; +z is forward
+const hull=(L,W,H,s,dk)=>{const v=[],S=[[-.5,.72],[-.42,.9],[-.2,1],[.15,1],[.34,.74],[.45,.36],[.5,.03]],R=S.map(([z,w])=>[[-w*W/2,H+(Math.abs(z)>.3?H*.16:0),z*L],[-w*W*.36,0,z*L*.93],[w*W*.36,0,z*L*.93],[w*W/2,H+(Math.abs(z)>.3?H*.16:0),z*L]]),q=(a,b,c,d,o)=>o.push(...a,...b,...c,...b,...d,...c),A=[],B=[];for(let i=0;i<R.length-1;i++){for(let k=0;k<3;k++)q(R[i][k],R[i][k+1],R[i+1][k],R[i+1][k+1],A);const d=p=>[p[0]*.94,p[1]-H*.14,p[2]];q(d(R[i][0]),d(R[i][3]),d(R[i+1][0]),d(R[i+1][3]),B)}q(R[0][0],R[0][3],R[0][1],R[0][2],A);return[[A,s],[B,dk]].map(([p,t])=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();return dress(g,t)})};
+const sail=(w,h,y,z,s=33)=>{const g=new T.PlaneGeometry(w,h,1,3).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.16*w*Math.cos(p.getY(i)/h*2.6));g.computeVertexNormals();g.deleteAttribute('uv');g.translate(0,y+h/2,z);return dress(g,s)};
+const keel=mergeGeometries([...hull(13,5.2,1.7,24,20),model([[0,1.1,0,3.4,1.1,6,24,[.5,.7]],[0,1,2.4,.28,9,.28,20],[0,9,2.4,5.6,.2,.2,20],[0,1.4,-5,.5,1.9,.4,27],[.9,1.4,-4.2,.5,1.9,.4,1]]),sail(5.4,5.6,3.3,2.5,0)]);
+const rig_=(z,h,w)=>[[0,1,z,.42,h,.42,20],[0,h*.42,z,w,.28,.28,20],[0,h*.68,z,w*.8,.24,.24,20],[0,h*.88,z,w*.55,.2,.2,20]];
+const ship=up_=>mergeGeometries([...hull(27,7.6,4,24,20),...hull(27.2,7.75,.7,0,20).map(g=>g.translate(0,2.5,0)),model([...rig_(6.5,22,11),...rig_(-3.5,24,12),[0,4,-10.5,4.6,1.5,4,20],[0,3.6,2,2.6,.9,2.6,20],[0,4.6,16,.3,.3,7,20],[.1,24,-3.5,.08,1.1,1.9,31]]),...(up_?[sail(10.4,5.4,9.6,6.8),sail(8.2,4,15.2,6.7),sail(11.4,5.8,10.3,-3.2),sail(9,4.3,16.5,-3.3)]:[[6.5,22,11],[-3.5,24,12]].flatMap(([z,h,w])=>[.42,.68].map((k,i)=>model([[0,h*k-.65,z+.25,w*(.92-.18*i),.6,.55,33]]))))]);
+const wherry=mergeGeometries([...hull(6.4,1.9,.8,45,20),model([[0,.5,-.6,.5,1.5,.4,27],[0,.5,1.2,.5,1.5,.4,1],[1.5,.8,-.3,2.6,.08,.12,20],[-1.5,.8,-.3,2.6,.08,.12,20]])]);
+const mid=poly(D.mid),upto=D.midbridge;const boats=[],fleet=(g,L)=>{const o=herd(g,SKIN[3],L.length,()=>0);o.layers.set(1);boats.push({o,L});return o};
+// colliers could not pass the bridge: they lie at the quay and sail only below it. Keels brought the coal down from above
+{const N=poly(D.north),L=[];for(let s=0;s<N.len;s+=46){const[x,z,a]=N.at(s);if(x<-45||x>560)continue;const X=x-Math.cos(a)*6.2,Z=z+Math.sin(a)*6.2,g=wet(X,Z)?1:-1;L.push({fix:[x-Math.cos(a)*6.4*g,z+Math.sin(a)*6.4*g,a]})}fleet(ship(false),L)}
+fleet(ship(true),[[.2,1],[.48,-1],[.78,1]].map(([t,d])=>({t,d,v:2.1,side:13,lo:upto+70})));
+fleet(keel,Array.from({length:26},(_,i)=>({t:(i+.5)/26,d:i%3?1:-1,v:1.3+rnd()*.5,side:(rnd()-.3)*46,lo:i%2?0:upto+40,hi:i%2?upto-30:1e9})));
+fleet(wherry,Array.from({length:18},(_,i)=>({t:rnd(),d:rnd()<.5?1:-1,v:1+rnd(),side:(rnd()-.5)*70,lo:i%2?0:upto+25,hi:i%2?upto-25:1e9})));
+for(const{L}of boats)for(const b of L)if(!b.fix){b.hi=Math.min(b.hi??1e9,mid.len-25);b.lo=Math.max(25,b.lo);b.s=b.lo+(b.hi-b.lo)*b.t}
+const sailOn=(dt,t)=>{for(const{o,L}of boats){o.visible=life&&(!flooded||!!L[0].fix);L.forEach((b,i)=>{let x,z,a;if(b.fix)[x,z,a]=b.fix;else{b.s+=b.d*b.v*dt;if(b.s>b.hi){b.s=b.hi;b.d=-1}if(b.s<b.lo){b.s=b.lo;b.d=1}let p=mid.at(b.s),q=mid.at(b.s+b.d*14);a=Math.atan2(q[0]-p[0],q[1]-p[1]);x=p[0]-Math.cos(p[2])*b.side*b.d;z=p[1]+Math.sin(p[2])*b.side*b.d;if(b.a==null)b.a=a;let w=a-b.a;w=Math.atan2(Math.sin(w),Math.cos(w));b.a+=w*Math.min(1,dt*.5+(dt?0:1));a=b.a}
+o.setMatrixAt(i,M.compose(V(x,level-.5+.12*Math.sin(t*.9+i*2),z),Q.setFromEuler(eu.set(.012*Math.sin(t*.8+i),a,.02*Math.sin(t*.7+i*1.3))),one))});o.instanceMatrix.needsUpdate=true}};
+let level=0;
+carts.o.layers.set(1);for(const o of crowd)o.layers.set(1);for(const m of mills)m.traverse(o=>o.layers.set(1));
+
+// ---------- pencil, paint and paper ----------
+const R=new T.WebGLRenderTarget(4,4,{count:2,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});R.textures[0].type=T.UnsignedByteType;
+const post=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:{A:{value:R.textures[0]},G:{value:R.textures[1]},N:{value:null},res:{value:new T.Vector2},u:{value:1},wob:{value:1},far:{value:300},lvl:{value:0},pal,clock},vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`precision highp float;uniform sampler2D A,G,N;uniform vec2 res;uniform float u,clock,far,wob,lvl;uniform vec3 pal[83];in vec2 q;out vec4 o;
+float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
+vec4 g(vec2 p){vec4 v=texture(G,p);return v.a<.01?vec4(0.,0.,0.,9000.):v;}
+float edge(vec2 p,float w){vec2 d=w/res;vec4 c=g(p),l=g(p-vec2(d.x,0.)),r=g(p+vec2(d.x,0.)),b=g(p-vec2(0.,d.y)),a=g(p+vec2(0.,d.y));
+float n=length(l.xy-r.xy)+length(a.xy-b.xy),z=(abs(l.a+r.a-2.*c.a)+abs(a.a+b.a-2.*c.a))/min(c.a,min(min(l.a,r.a),min(a.a,b.a)));
+float win=abs(texture(A,p-vec2(d.x,0.)).a-texture(A,p+vec2(d.x,0.)).a)+abs(texture(A,p-vec2(0.,d.y)).a-texture(A,p+vec2(0.,d.y)).a);
+return max(max(smoothstep(.5,.9,n),smoothstep(.02,.05,z)),smoothstep(.3,.5,win)*.8);}
+void main(){vec2 px=q*res,p;vec4 gr=texture(N,q);p=q+(gr.xy-.5)*3.*wob*u/res;vec4 a=texture(A,p),s=g(p);bool sky=s.a>8500.;vec3 c;
+float n=gr.z,f=gr.w;
+if(sky)c=mix(pal[26],pal[25],q.y*.9)+(n-.5)*.07;
+else{c=a.rgb+(f-.5)*.09+(n-.5)*.07;if(abs(s.z-lvl)<.05&&dot(s.xy,s.xy)<.01)c+=.05*sin(px.y/(5.*u)+6.*vn(px/(70.*u)+clock*.12));
+c=mix(c,pal[26],smoothstep(far*.95,far*4.2,s.a)*.6);}
+float e=edge(p,max(.9*u,.95));c=mix(c,pal[24],e*(.42+.42*f)*(1.-smoothstep(far*1.1,far*4.,min(s.a,far*3.))*.72));
+c+=(hh(px)-.5)*.035;o=vec4(c,1.);}`});
+const quad=new T.Scene;quad.add(new T.Mesh(new T.PlaneGeometry(2,2),post));quad.children[0].frustumCulled=false;const flat=new T.Camera;
+const paperT=new T.WebGLRenderTarget(4,4,{depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.uniforms.N.value=paperT.texture;
+const grain=new T.Scene;grain.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,blending:T.NoBlending,uniforms:{res:post.uniforms.res,u:post.uniforms.u},vertexShader:post.vertexShader,fragmentShader:`precision highp float;uniform vec2 res;uniform float u;in vec2 q;out vec4 o;
+float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.5+vn(p*2.1)*.3+vn(p*4.3)*.2;}
+void main(){vec2 px=q*res;o=vec4(vn(px/(26.*u)),vn(px/(26.*u)+40.),fb(px/(90.*u)),fb(px/(5.*u)));}`})));grain.children[0].frustumCulled=false;
+
+const cam=new T.PerspectiveCamera(40,1,3,7000),rig=cam.clone(),ctl=new OrbitControls(rig,ren.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.09,screenSpacePanning:false,zoomToCursor:true,zoomSpeed:.85,rotateSpeed:.7,maxPolarAngle:1.5,minDistance:20,maxDistance:2600,autoRotate:!still,autoRotateSpeed:.18});
+// ---------- names and views ----------
+const T_=(k,h)=>{const p=Array.isArray(k)?k:LM[k]??D.towers[k]??D.gates[k];return[p[0],gy(p[0],p[1])+h,p[1]]};
+const tags=[['Old Tyne Bridge',brX,26,brZ],['St Nicholas’ Church',...T_('nich',64)],['The Castle',...T_('keep',30)],['Guildhall',...T_('guild',36)],['All Saints’ Church',...T_('allsaints',32)],['St Andrew’s Church',...T_('andrew',24)],['St John’s Church',...T_('john',27)],['St Mary’s, Gateshead',...T_('mary',30)],['St Ann’s Chapel',...T_('ann',35)],['New Gate',...T_('New_Gate',24)],['Pilgrim Gate',...T_('Pilgrim_Gate',18)],['West Gate',...T_('West_Gate',21)],['Close Gate',...T_('Close_Gate',15)],['Sand Gate',...T_('Sand_Gate',16)],['Plummer Tower',...T_('Plummer',20)],['White Friar Tower',...T_('White_Friar',18)],['Keelmen’s Hospital',...T_('keelmen',22)],['Holy Jesus Hospital',...T_('hosp',16)],['Manors Tower',...T_('manor',19)],['Workhouse',...T_('work',15)],['Surgeons’ Hall',...T_('surg',13)],['Blackett’s Hospital',...T_('black',13)],['Blackfriars',...T_('friars',15)],['Lunatic Hospital',...T_('lunatic',14)],['Charlotte Square',...T_('charlotte',15)],['Moot Hall',...T_('moothall',16)],['Surtees House',LM.surtA[0],gy(...LM.surtA)+24,LM.surtA[1]],['The Cooperage',LM.coopB[0],gy(...LM.coopB)+19,LM.coopB[1]],['The Infirmary',...T_('infirm',16)],['The Forth',...T_('forth',13)],['Pandon Dene',LM.dene[0],gy(...LM.dene)+24,LM.dene[1]],['Barras Bridge',...T_('barras',10)],['The Nuns',-560,gy(-560,-540)+10,-540],['Anderson Place',...T_('anderson',16)],['Glasshouses',1190,gy(1190,-272)+30,-272],['Long Stairs',-293.6,gy(-293.6,-5.5)+17,-5.5],['Castle Stairs',-205.5,gy(-205.5,-44.5)+17,-44.5],['Summerhill',...T_('summer',22)],['Elswick Hall',...T_('elswick',24)],['Elswick village',-2374,gy(-2374,20)+16,20],['Toll bar',-1478,gy(-1478,-429)+12,-429],['King’s Meadows',-2130,12,965],['Middle Glass Houses',1282.9,gy(1282.9,-230.8)+30,-230.8],['Low Glass Houses',1535.6,gy(1535.6,44.4)+31,44.4],['The South Shore',1306.0,gy(1306.0,100.0)+16,100.0],['Close Gate Glasshouses',-645,gy(-645,320)+27,320],['Ouseburn',985,18,-560],['Sandgate',340,24,-262],['The Quayside',100,22,-110],['Mansion House',...T_('mansion',18)],['New Greenwich',790,22,40],['Gateshead',215,gy(215,360)+22,360],['The Leazes',-1060,gy(-1060,-900)+10,-900],['Bigg Market',-575,gy(-575,-382)+14,-382],['Pilgrim Street',-268,gy(-268,-400)+16,-400],['Watermill',...T_('millN',11)],['Watermill',...T_('millM',11)],['Watermill',...T_('millS',11)]].map(([n,x,y,z])=>{const e=document.createElement('span');e.textContent=n;$('tags').append(e);return{e,p:V(x,y,z)}});
+let show=true;$('names').onclick=()=>{show=!show;$('names').setAttribute('aria-pressed',show);$('tags').hidden=!show};
+const fits=[];
+function label(){if(!show)return;fits.length=0;const low_=cam.position.y-ground2(cam.position.x,cam.position.z)<30,W=innerWidth,H=innerHeight;for(const{e,p}of tags){const q=p.clone().project(cam),x=(q.x+1)/2*W,y=(1-q.y)/2*H,w=e.offsetWidth||110;
+const ok=q.z<1&&!(low_&&p.distanceTo(cam.position)>420)&&!(e.textContent=='Watermill'&&p.distanceTo(cam.position)>480)&&x>w/2&&x<W-w/2&&y>(x-w/2<HD.w+14?HD.h+38:30)&&y<H-(FT+24)&&!fits.some(f=>Math.abs(f[0]-x)<(f[2]+w)/2+4&&Math.abs(f[1]-y)<26);
+e.style.visibility=ok?'':'hidden';if(ok){fits.push([x,y,w]);e.style.transform=`translate(${x-w/2}px,${y-24}px)`}}}
+const HD={w:300,h:80};let FT=130;const hdr=()=>{const h=document.querySelector('header');HD.w=h.offsetWidth+12;HD.h=h.offsetHeight+12;FT=document.querySelector('footer').offsetHeight};
+// where to stand, where to look, and a line about it
+const at2=(x,z,dx,dy,dz,ty)=>[V(x+dx,gy(x,z)+dy,z+dz),V(x,gy(x,z)+ty,z)];
+const views={'Whole town':[V(470,430,560),V(-190,10,-250),'About 5,000 roofs, traced from Hutton’s plan. Hutton counted near 3,000 houses and over 30,000 people.'],
+'Old Tyne Bridge':[V(-262,46,214),V(brX-6,9,brZ-4),'Medieval, with towers, houses and shops on its piers. Newcastle kept up two thirds of it, the Bishop of Durham the rest.'],
+'Quayside':[V(196,40,-26),V(20,8,-118),'Sea-going ships lie below the bridge. Behind them run the narrow alleys called chares.'],
+'Sandhill':[V(20,58,36),V(-118,10,-82),'The market place by the bridge, with the Exchange and Guildhall of the 1650s and its steeple, since taken down.'],
+'St Nicholas’':[V(-190,78,-128),V(-352,34,-234),'The parish church, a cathedral only since 1882, with its lantern spire.'],
+'The Castle':[V(-205,62,-8),V(-297,26,-108),'The Norman keep and the Black Gate, hemmed in by houses. The keep’s battlements were added later.'],
+'Surtees House':[V(LM.surtA[0]+23,gy(...LM.surtA)+13,LM.surtA[1]+12),V(LM.surtA[0]+3,gy(...LM.surtA)+8.5,LM.surtA[1]-4),'A merchant’s timber-framed house of the 1600s. Bessie Surtees climbed out of a window here to elope on 18 November 1772.',1],
+'The Cooperage':[V(LM.coopB[0]+7,gy(...LM.coopB)+36,LM.coopB[1]+24),V(LM.coopB[0]-7,gy(...LM.coopB)+6,LM.coopB[1]+1),'The building that stands on the Close today, at the foot of the Long Stairs. It looks further upriver because the Old Tyne Bridge stood where the Swing Bridge is now.',1],
+'Town wall':[V(-1060,92,-330),V(-900,50,-490),'The west wall, from West Gate up to St Andrew’s. Much of this stretch still stands.'],
+'New Gate':[V(-690,84,-770),V(-742,52,-655),'The north gate, which was also the town gaol.'],
+'Bigg Market':[V(-474,62,-322),V(-590,33,-389),'The main street down from New Gate, lined with stalls.'],
+'The Manors':[V(LM.manor[0]+52,gy(...LM.manor)+48,LM.manor[1]-72),V(LM.manor[0]-14,gy(...LM.manor)+4,LM.manor[1]+2),'Site of the Austin Friars, later the King’s Manor. One tower was left, behind the Holy Jesus Hospital. Hutton marks the workhouse, two hospitals and Surgeons’ Hall.'],
+'Blackfriars':[V(LM.friars[0]+70,gy(...LM.friars)+56,LM.friars[1]+86),V(LM.friars[0],gy(...LM.friars)+4,LM.friars[1]),'Hutton calls it The Friars. What was left of the Dominican friary had been let to nine of the town’s trade companies since 1552.'],
+'Pandon Dene':[V(26,50,-500),V(34,19,-740),'About 70 feet deep here. The burn, its mill races and both edges follow Hutton. It was filled in through the 1800s, and the railway and motorway were then cut through its line.'],
+'Lumsden’s view':[V(60,32,-935),V(cam.aspect<1?-28:-52,25,-660),'Near where John Lumsden painted the dene in 1821. St Nicholas’ steeple lines up with Plummer Tower here, much as in his picture. The New Bridge he shows was not built until 1812.',1,78],
+'Summerhill':[V(-1380,112,-215),V(-1510,62,-345),'Joseph Barber’s house, built by 1723 and burnt down in 1773. The terraces came after 1810. Westgate Road climbs past it to the toll bar.'],
+'Elswick Hall':[V(LM.elswick[0]+70,gy(...LM.elswick)+62,LM.elswick[1]+150),V(LM.elswick[0]-28,gy(...LM.elswick)+4,LM.elswick[1]-6),'A mansion of the 1600s built round a medieval tower, owned by the Hodgsons from the 1740s. It was replaced in the early 1800s. Elswick village lies to the west.'],
+'King’s Meadows':[V(-1660,120,1180),V(-2110,5,930),'The eastern tip of a 30-acre island, dredged away in the 1800s. Its shape here is approximate.'],
+'Low Glass Houses':[V(1470,95,420),V(1520,5,120),'Glassworks, a ropery and St Peter’s Quay, at the eastern end of Hutton’s plan.'],
+'The Forth':[V(-800,82,92),V(-892,34,-10),'The town’s park: a green with lime walks and a tavern on its north side. The Infirmary stands just to the south. Central Station and the streets round it have since covered most of it.'],
+'Ouseburn':[V(960,125,-95),V(1125,5,-400),'Two stone bridges cross the burn. Glasshouses stand at its mouth, and glass went out from here by the shipload.'],
+'Gateshead':[V(330,76,230),V(150,24,200),'Bottle Bank climbing from the bridge to the High Street. Hutton wrote it Battle Bank.'],
+'From above':[V(30,1900,-315),V(30,0,-325),'Lay Hutton’s plan over the ground here to compare the two.']};
+let fly=null,free_=true,snap=true;
+const say=t=>{$('note').textContent=t;hdr()};
+const fov0=cam.fov;const go=n=>{const[p,t,c,fix,wide]=views[n],k=fix?1:Math.max(1,Math.min(1.7,1.25/cam.aspect)),e=t.clone().add(p.clone().sub(t).multiplyScalar(k));
+for(const b of $('views').children)if(b.id!='bare')b.setAttribute('aria-pressed',b.textContent==n);say(c);cam.fov=wide&&cam.aspect<1?wide:fov0;cam.updateProjectionMatrix();
+free_=true;if(still||!go.up){rig.position.copy(e);ctl.target.copy(t);go.up=1;snap=true}else fly={a:rig.position.clone(),b:e,c:ctl.target.clone(),d:t,k:0}};
+for(const n in views){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ctl.autoRotate=false;go(n)};$('views').append(b)}
+ctl.addEventListener('start',()=>{ctl.autoRotate=false;fly=null;free_=false});
+// touch works like a map: one finger drags the city, two fingers pinch to zoom, twist to turn, or slide together to tilt
+const fingers=new Map,UP=V(0,1,0),slide=V(0,0,0);let two=null,tap={t:0,x:0,y:0},idle=0;ctl.touches={ONE:null,TWO:null};
+const pick=(x,y)=>{const h=innerHeight,k=Math.tan(rig.fov*Math.PI/360);rig.updateMatrixWorld();const d=V((2*x/innerWidth-1)*k*rig.aspect,(1-2*(y+Math.min(60,h*.05))/h)*k,-1).applyQuaternion(rig.quaternion).normalize();if(d.y>-.14){d.y=0;d.normalize().multiplyScalar(.99);d.y=-.14}const t=Math.min((rig.position.y-ctl.target.y)/-d.y,ctl.getDistance()*5);return rig.position.clone().addScaledVector(d,Math.max(t,1))};
+const move=(x,z)=>{const t=ctl.target;x=Math.min(X1-30,Math.max(X0+30,t.x+x))-t.x;z=Math.min(Z1-30,Math.max(Z0+30,t.z+z))-t.z;t.x+=x;t.z+=z;rig.position.x+=x;rig.position.z+=z};
+const pair=()=>{const[a,b]=[...fingers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,r:Math.atan2(b.y-a.y,b.x-a.x),a:{...a},b:{...b}}};
+const wrap_=a=>Math.atan2(Math.sin(a),Math.cos(a));
+{const el=ren.domElement,lift=e=>{if(!fingers.delete(e.pointerId))return;two=null;if(fingers.size==1){const f=[...fingers.values()][0];f.t=e.timeStamp;slide.set(0,0,0)}
+if(!fingers.size){if(e.timeStamp-idle>70)slide.set(0,0,0);const q=e.timeStamp-tap.d0<260&&tap.still;if(q&&e.timeStamp-tap.t<340&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<36){const g=pick(e.clientX,e.clientY),k=Math.max(.5,30/ctl.getDistance()),z=p=>p.clone().sub(g).multiplyScalar(k).add(g);slide.set(0,0,0);if(k<1)fly={a:rig.position.clone(),b:z(rig.position),c:ctl.target.clone(),d:z(ctl.target),k:.35,h:0};tap.t=0}else if(q)tap={t:e.timeStamp,x:e.clientX,y:e.clientY};else tap.t=0}};
+el.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;ctl.dispatchEvent({type:'start'});slide.set(0,0,0);tap.d0=fingers.size?0:e.timeStamp;tap.still=!fingers.size;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,X:e.clientX,Y:e.clientY});two=fingers.size==2?{...pair(),mode:'',turn:0}:null;if(two)two.s={...two}});
+el.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const px=f.x,py=f.y;f.x=e.clientX;f.y=e.clientY;if(Math.hypot(f.x-f.X,f.y-f.Y)>9)tap.still=false;
+if(fingers.size==1){if(tap.still)return;const a=pick(px,py),b=pick(f.x,f.y).sub(a).negate(),l=b.length(),m=ctl.getDistance()*.6;if(l>m)b.multiplyScalar(m/l);move(b.x,b.z);const dt=Math.max(.004,(e.timeStamp-f.t)/1000);slide.lerp(b.divideScalar(dt).setY(0),.35);f.t=idle=e.timeStamp}
+else if(fingers.size==2&&two){const n=pair(),s=two.s;if(!two.mode){const u=n.a.y-s.a.y,v=n.b.y-s.b.y,dd=Math.abs(n.d-s.d),dr=Math.abs(wrap_(n.r-s.r))*n.d;if(u*v>0&&Math.min(Math.abs(u),Math.abs(v))>9&&Math.abs(n.y-s.y)>1.4*Math.max(dd,dr,Math.abs(n.x-s.x)))two.mode='tilt';else if(Math.max(dd,dr,Math.abs(n.x-s.x))>12)two.mode='map';else return}
+const t=ctl.target;if(two.mode=='tilt'){const o=rig.position.clone().sub(t),L=o.length(),p=Math.acos(Math.max(-1,Math.min(1,o.y/L))),P=Math.max(.05,Math.min(1.48,p-(n.y-two.y)*.0055)),h=Math.atan2(o.x,o.z);o.set(Math.sin(P)*Math.sin(h),Math.cos(P),Math.sin(P)*Math.cos(h)).multiplyScalar(L);rig.position.copy(t).add(o)}
+else{const a=pick(two.x,two.y),b=pick(n.x,n.y);move(a.x-b.x,a.z-b.z);rig.lookAt(t);const g=pick(n.x,n.y),L=ctl.getDistance(),k=Math.max(20,Math.min(3000,L*two.d/n.d))/L;for(const p of[rig.position,t])p.sub(g).multiplyScalar(k).add(g);
+const q=wrap_(n.r-two.r);two.turn+=q;if(two.free||Math.abs(two.turn)>.1){two.free=true;for(const p of[rig.position,t])p.sub(g).applyAxisAngle(UP,q).add(g)}move(0,0)}
+rig.lookAt(t);Object.assign(two,n)}});
+for(const k of['pointerup','pointercancel'])addEventListener(k,lift)}
+const hand=dt=>{if(!fingers.size&&slide.lengthSq()>.05){move(slide.x*dt,slide.z*dt);slide.multiplyScalar(Math.exp(-dt*4.5))}
+if(touch&&!free_&&!fly){const t=ctl.target,g=Math.max(ground2(t.x,t.z),0)+1.5,y=(g-t.y)*(1-Math.exp(-dt*2.5));t.y+=y;rig.position.y+=y}};
+if(touch)$('how').textContent='Drag to move, pinch to zoom, twist to turn. Slide two fingers up or down to tilt.';else $('how').textContent='Drag to turn, right-drag to move, scroll to zoom.';
+// steer: keep the hand's camera above the land and outside buildings, then let the picture catch up
+const gaze=V(0,0,0),arrow=V(0,0,0),dir=V(0,0,0);let arm=1,hop=0,ex=0,ez=0;
+const over=p=>Math.max(ground2(p.x,p.z),.3)+3;
+const steer=dt=>{const t=ctl.target;t.x=Math.min(X1-30,Math.max(X0+30,t.x));t.z=Math.min(Z1-30,Math.max(Z0+30,t.z));
+if(!free_){const g=Math.max(ground2(t.x,t.z),0)+1.5;if(t.y<g)t.y+=(g-t.y)*(1-Math.exp(-dt*8));let m=over(rig.position);const r=roof(rig.position.x,rig.position.z);if(r>rig.position.y-3)m=Math.max(m,r+3);if(rig.position.y<m)rig.position.y+=(m-rig.position.y)*(1-Math.exp(-dt*10));rig.updateMatrixWorld()}
+arrow.copy(rig.position).sub(t);const L=arrow.length()||1;arrow.divideScalar(L);
+if(snap||still){gaze.copy(t);dir.copy(arrow);arm=L;snap=false}else{const k=1-Math.exp(-dt*(fly?14:fingers.size?26:12));gaze.lerp(t,k);dir.lerp(arrow,k).normalize();arm*=Math.pow(L/arm,k)}
+cam.position.copy(gaze).addScaledVector(dir,arm);if(!free_){cam.position.y=Math.max(cam.position.y,over(cam.position)-1.2);
+const e=cam.position,vx=(e.x-ex)/(dt||1),vz=(e.z-ez)/(dt||1);ex=e.x;ez=e.z;let w=0;if(Math.hypot(vx,vz)<900)for(const s of[0,.12,.25,.4]){const r=roof(e.x+vx*s,e.z+vz*s);if(r>e.y-2)w=Math.max(w,r+2.5-e.y)}hop+=(w-hop)*(1-Math.exp(-dt*(w>hop?14:2.5)));e.y+=hop}else hop=0;cam.lookAt(gaze);const n=Math.max(.6,Math.min(3,arm*.03));if(Math.abs(n-cam.near)>.08){cam.near=n;cam.updateProjectionMatrix()}};
+// ---------- buttons ----------
+const press=(id,f)=>{$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',v);f(v)}};
+let life=true;press('life',v=>{life=v;for(const o of[...crowd,carts.o,...boats.map(b=>b.o)])o.visible=v});
+let wantPlan=0;press('plan',v=>{wantPlan=+v;if(v)say('Hutton’s own plan, published in 1772 from a survey finished in 1770, laid over the ground it describes.')});
+// 17 November 1771: the river rises about nine feet over an ordinary spring tide, and four arches go
+let fall=0;const drowned=crowd.map(o=>{const a=[];for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);if(M.elements[13]<5.1)a.push([i,M.clone()])}return a});const bridgefolk=crowd.map((o,k)=>{const a=[];for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const x=M.elements[12],z=M.elements[14];if(Math.hypot(x-brX,z-brZ)<BL/2&&wet(x,z))a.push([i,M.clone()])}return a});
+const nil=new T.Matrix4().makeScale(0,0,0);
+press('flood',v=>{flooded=v;ctl.autoRotate=false;crowd.forEach((o,k)=>{for(const[i,m]of[...drowned[k],...bridgefolk[k]])o.setMatrixAt(i,v?nil:m);o.instanceMatrix.needsUpdate=true});if(v){go('Old Tyne Bridge');say('The Great Flood, 17 November 1771. The middle arch went first, then three more on the Gateshead side, with their houses. Hutton records six deaths here.')}else{fall=0;say('The bridge as Hutton surveyed it, before the flood.')}if(still){level=v?5.4:0;fall=v?99:0}});
+const surge=dt=>{const to=flooded?5.4:0,d=to-level;let busy=false;if(Math.abs(d)>.004){level+=Math.sign(d)*Math.min(Math.abs(d),dt*(flooded?1.5:3));busy=true}if(flooded&&level>3.4&&fall<8){fall+=dt;busy=true}
+water.position.y=level;post.uniforms.lvl.value=level;const F=frame_(0,0,BA);for(const{o,t}of doomed){const s=Math.max(0,fall-t),y=-4.2*s*s;o.visible=y>-26;if(o.position.y!=Math.max(-26,y)){o.position.y=Math.max(-26,y);o.rotation.set(0,0,0);busy=true}}wreck.visible=flooded&&fall>3;if(busy)held=false};
+const light=n=>{document.documentElement.classList.toggle('night',n);$('night').setAttribute('aria-pressed',n);pal.value=n?EVE:DAY};
+$('night').onclick=()=>light(!document.documentElement.classList.contains('night'));{const t=document.documentElement.dataset.theme;light(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)}
+// a clear view: every menu and label goes, and one small button (or the H key) brings them back
+const bare=v=>{document.body.classList.toggle('bare',v);$('back').hidden=!v;$(v?'back':'bare').focus({preventScroll:true})};$('bare').onclick=()=>bare(true);$('back').onclick=()=>bare(false);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='h'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bare(!document.body.classList.contains('bare'))});
+
+// always drawn sharp when the view is still; only while it is being moved, and only on a machine that needs it, a little lighter
+const TIERS=[[1,1],[.86,.92],[.75,.84],[.66,.74],[.58,.65]];let tier=0,moving=false,rest=1;
+const dpr=()=>Math.min(devicePixelRatio,touch?1.5:2)*(moving?Math.min(rest,TIERS[tier][0],Math.sqrt(3e6/(innerWidth*innerHeight))/Math.min(devicePixelRatio,touch?1.5:2)):rest);
+const size=()=>{const w=innerWidth,h=innerHeight,d=dpr();ren.setPixelRatio(d);ren.setSize(w,h);R.setSize(Math.round(w*d),Math.round(h*d));post.uniforms.res.value.set(Math.round(w*d),Math.round(h*d));post.uniforms.u.value=d*(h>900?1.12:1);paperT.setSize(Math.round(w*d),Math.round(h*d));ren.setRenderTarget(paperT);ren.render(grain,flat);ren.setRenderTarget(null);rig.aspect=cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.min(60,h*.05),w,h);cam.updateProjectionMatrix()};
+const sz_=()=>{if(Math.round(innerWidth*dpr())!=R.width)size()};addEventListener('resize',size);size();go('Whole town');
+const ck=new T.Clock;
+// while the view is still, the city is drawn once and kept; only traffic, trains and people are drawn again on top of it
+const HS=new T.WebGLRenderTarget(4,4,{count:2,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});HS.textures[0].type=T.UnsignedByteType;
+const copy=new T.Scene;copy.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,depthFunc:T.AlwaysDepth,blending:T.NoBlending,uniforms:{A:{value:HS.textures[0]},G:{value:HS.textures[1]},Z:{value:HS.depthTexture}},vertexShader:post.vertexShader,fragmentShader:'precision highp float;uniform sampler2D A,G;uniform highp sampler2D Z;in vec2 q;layout(location=0) out vec4 a;layout(location=1) out vec4 g;void main(){ivec2 p=ivec2(gl_FragCoord.xy);a=texelFetch(A,p,0);g=texelFetch(G,p,0);gl_FragDepth=texelFetch(Z,p,0).r;}'})));copy.children[0].frustumCulled=false;
+let kept='',held=false,redraw=0;ren.autoClear=false;const seen_=new Float64Array(33);
+const draw_=()=>{ren.autoClear=false;let same=true;const E=cam.matrixWorld.elements,P=cam.projectionMatrix.elements;for(let i=0;i<32;i++){const v=i<16?E[i]:P[i-16];if(Math.abs(v-seen_[i])>1e-7*Math.max(1,Math.abs(v)))same=false;seen_[i]=v}
+const k=[R.width,R.height,pal.value===EVE,U.look.value].join();if(k!=kept){kept=k;same=false}if(!same)held=false;ren.setClearColor(0,0);
+if(same&&!held){if(HS.width!=R.width||HS.height!=R.height)HS.setSize(R.width,R.height);ren.setRenderTarget(HS);ren.clear();cam.layers.set(0);ren.render(sc,cam);held=true}
+ren.setRenderTarget(R);ren.clear();if(held){ren.render(copy,flat);cam.layers.set(1)}else{cam.layers.set(0);cam.layers.enable(1)}ren.render(sc,cam);cam.layers.set(0);cam.layers.enable(1);window.__info=ren.info.render.triangles;window.__held=held};
+// the shaky pencil belongs to the paper, so buildings seem to ripple as they pass behind it: ease it to about a third while the view moves, back to full when it rests
+const wp=V(0,0,0),wd=V(0,0,0),wn=V(0,0,0);const steady=dt=>{cam.getWorldDirection(wn);const s=(wn.distanceTo(wd)+cam.position.distanceTo(wp)/Math.max(20,cam.position.distanceTo(ctl.target)))/Math.max(dt,.004),k=Math.min(1,s/.09),w=post.uniforms.wob,to=1-.68*k*(2-k);wd.copy(wn);wp.copy(cam.position);w.value+=(to-w.value)*(still?1:1-Math.exp(-dt*(to<w.value?12:2.6)))};
+function frame(step){const dt=step??Math.min(.1,ck.getDelta());ctl.dampingFactor=1-Math.exp(-dt*7);hand(dt);
+if(fly){fly.k=Math.min(1,fly.k+dt/1.6);const s=fly.k*fly.k*(3-2*fly.k);rig.position.lerpVectors(fly.a,fly.b,s);rig.position.y+=Math.sin(Math.PI*s)*(fly.h??30);ctl.target.lerpVectors(fly.c,fly.d,s);if(fly.k==1)fly=null}
+U.look.value+=(wantPlan*.92-U.look.value)*(still?1:1-Math.exp(-dt*5));if(Math.abs(wantPlan*.92-U.look.value)<.004)U.look.value=wantPlan*.92;
+surge(dt);if(!still){clock.value+=dt;if(life){cartGo(dt);sailOn(dt,clock.value)}mills.forEach((m,i)=>m.rotation.z-=dt*(.5+.1*i))}else sailOn(0,0);ctl.update(dt);steer(dt);post.uniforms.far.value=Math.max(170,cam.position.distanceTo(ctl.target));
+for(const m of fine){const c=m.geometry.boundingSphere,n=cam.position.distanceTo(c.center)-c.radius<300;if(n!=m.visible){m.visible=n;held=false}}
+cam.updateMatrixWorld();steady(dt);draw_();ren.setRenderTarget(null);ren.render(quad,flat);label()}
+cartGo(0);sailOn(0,0);hdr();addEventListener('resize',hdr);
+window.__t={sc,frame,cam:rig,eye:cam,ground2,deckAt,roof,ctl,ren,go,views,get held(){return held},shown};
+
+$('msg').remove();// watch the clock while the view moves: if frames come slowly draw a little less next time, and try for more again after a smooth spell
+const setTier=n=>{n=Math.max(0,Math.min(TIERS.length-1,n));if(n==tier)return;tier=n;if(moving);if(moving)size()};
+let last=0,gaps=[],slow=[],calm=0,skip=30,lid_=0,was=0,cap=0,quiet=0;const mid_=a=>a.sort((a,b)=>a-b)[a.length>>1],eyeP=V(0,0,0),eyeD=V(0,0,0),eyeN=V(0,0,0);
+const pace=(now,go_)=>{const g=now-last;last=now;if(go_){quiet=0;if(!moving){moving=true;sz_();skip=Math.max(skip,3)}}else if(moving&&(quiet+=g)>260){moving=false;sz_();skip=6;slow=[]}
+if(g>600||g<=0){skip=6;return}if(skip-->0)return;
+if(!moving){if(slow.length<24){slow.push(g);if(slow.length==24){const m=mid_(slow);if(m>24)ctl.autoRotate=false;if(m>95&&rest==1){rest=.8;size()}}}return}
+gaps.push(g);if(gaps.length<(g>60?8:24))return;const m=mid_(gaps);gaps=[];
+// some screens and battery savers hold everything to a fixed rate: if drawing less made no difference, go back to drawing well
+if(tier>=2&&was&&m>was*.93&&m<45){cap=m*1.2;was=0;lid_=0;setTier(0);skip=6;return}
+if(m>Math.max(23,cap)&&tier<TIERS.length-1){if(!tier)was=m;if(calm<0)lid_=tier+1;calm=0;setTier(tier+(m>42?2:1));skip=5}else if(m<Math.max(18.5,cap&&cap*.6)){if(++calm>10&&tier>lid_){calm=-6;setTier(tier-1);skip=5}}else calm=Math.min(calm,0)};
+const stirring=()=>{cam.getWorldDirection(eyeN);const L=Math.max(20,cam.position.distanceTo(ctl.target)),m=!!fly||fingers.size>0||(!ctl.autoRotate&&(cam.position.distanceTo(eyeP)>L*.0012||eyeN.distanceTo(eyeD)>.0012));eyeP.copy(cam.position);eyeD.copy(eyeN);return m};
+Object.assign(window.__t,{setTier,pace,stirring,tier:()=>tier,scale:()=>dpr()});
+{const gl=ren.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)&&!window.__hold){const p=document.createElement('p');p.textContent='Your browser is drawing this without the graphics card, so it will be slow. Turning on “graphics acceleration” in the browser’s settings should fix it.';p.style.maxWidth='34em';document.querySelector('header').append(p)}}
+if(!window.__hold)ren.setAnimationLoop(t=>{pace(t,stirring());frame()});
+</script></body></html>
