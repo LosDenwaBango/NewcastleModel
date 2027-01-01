@@ -44,3 +44,7 @@ The Gateshead end of the Redheugh Bridge (railway line, ground, joined carriagew
 The retaining wall and trees along Skinnerburn Road, the tunnel under Askew Road and the Metro tunnel mouth near Gateshead Stadium are made by `build/skin.py`.
 
 The Cooperage and its white neighbour on the Close are placed by `build/coop.py` and drawn by `build/coop.js`.
+
+## Test copy that loads in pieces
+
+`docs/test/` is a trial of the same model cut into 420 m squares, so that a visitor fetches only what is near, with a rough uncoloured sketch of the surrounding city beyond a dashed line. It does not affect the main map. It is made from the finished model by `build/segments/`: `dumpt.py` runs the model once and saves its shapes, `bake.py` packs them (with the surround from `sketch.py`, which needs the survey files), and `page.py` makes the page around `stream.js` and `work.js`.
