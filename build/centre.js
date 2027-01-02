@@ -1282,6 +1282,31 @@ near(()=>{const f=P(11.5,-66),y=gy(...f);taper(f[0],f[1],.11,.06,y-.3,y+9.5,33,6
 // the turning circle in front of the south door, with the tree on its island
 {const q=P(-2,90),n=22,y=gy(...q)+.28,r=[];for(let k=0;k<n;k++){const t=-k/n*Math.PI*2;r.push(P(-2+Math.cos(t)*6.5,92+Math.sin(t)*13.5))}lid([r],y,12);for(let k=0;k<n;k++){const a=r[k],b=r[(k+1)%n];sheer(a,b,y-.8,y,46);sheer(b,a,y-.8,y,46)}}
 }
+{// ---------- the Town Moor: Grandstand Road's bridge over the A167, the cattle path bridge, the Palace of Arts, cows, golf flags and allotment huts
+// Grandstand Road bridge: a wide concrete deck on one row of piers
+{const a=[-2096.5,-2281],b=[-2061.6,-2346.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],P=(t,o,y)=>[a[0]+u[0]*t+n[0]*o,y,a[1]+u[1]*t+n[1]*o],Y=t=>96.42+t*.0098,Q=(t,T_,o,O,d,s)=>quad4(P(t,o,Y(t)+d),P(t,O,Y(t)+d),P(T_,o,Y(T_)+d),P(T_,O,Y(T_)+d),s);
+for(let t=0;t<L;t+=L/6){const T_=t+L/6;Q(t,T_,-7,7,.06,11);for(const s of[-1,1]){const o=s>0?[7,10.6]:[-10.6,-7];Q(t,T_,...o,.22,13);const A=P(t,s*10.6,0),B=P(T_,s*10.6,0),p=[A[0],A[2]],q=[B[0],B[2]];const w=(p,q)=>{sheer(p,q,Y(t)-1.5,Y(t)+.25,49);sheer(p,q,Y(t)+.25,Y(t)+1.25,43)};w(p,q);w(q,p);const c=P(t,s*7,0),d=P(T_,s*7,0);sheer([c[0],c[2]],[d[0],d[2]],Y(t)-.1,Y(t)+.22,21);sheer([d[0],d[2]],[c[0],c[2]],Y(t)-.1,Y(t)+.22,21)}
+quad4(P(t,10.6,Y(t)-1.5),P(t,-10.6,Y(t)-1.5),P(T_,10.6,Y(T_)-1.5),P(T_,-10.6,Y(T_)-1.5),4)}
+for(let t=3;t<L-3;t+=7){const H=new Kit;H.beam(V(...P(t,0,Y(t)+.1)),V(...P(t+3,0,Y(t+3)+.1)),.25,.05);for(const g of H.g)put(g,33)}
+for(const o of[-8.4,-4.2,0,4.2,8.4]){const p=P(L*.5,o,0);taper(p[0],p[2],.75,.75,88.5,Y(L/2)-1.4,49,10)}}
+// the footbridge the cattle path takes over the same road
+{const a=[-1516.5,-1967.5],b=[-1482,-2026],H=new Kit,y=77.5;H.beam(V(a[0],y,a[1]),V(b[0],y,b[1]),2.6,.7);const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L*1.25,(b[0]-a[0])/L*1.25];for(const s of[-1,1])for(const k of[.75,1.5])H.beam(V(a[0]+n[0]*s,y+k,a[1]+n[1]*s),V(b[0]+n[0]*s,y+k,b[1]+n[1]*s),.1,.1);for(const g of H.g)put(g,49);for(const f of[.27,.52,.77]){const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;box6(x,70.5,z,1.1,y-70.7,1.1,49)}
+for(const[p,q]of[[a,[-1524,-1955]],[b,[-1470,-2026]]]){const K_=new Kit;K_.beam(V(p[0],y-.1,p[1]),V(q[0],gy(...q)+.05,q[1]),2.6,.5);for(const g of K_.g)put(g,49)}}
+// the Palace of Arts of 1929, now Wylam Brewery: a low square hall with an eight-sided drum and shallow dome, its portico toward the lake
+{const x0=-684.6,x1=-645.2,z0=-2071.4,z1=-2032,g=58.4,t=65,S=[front([x0,z1],[x1,z1]),front([x1,z1],[x1,z0]),front([x1,z0],[x0,z0]),front([x0,z0],[x0,z1])],c=[-665.3,-2051.7];
+S.forEach((F,k)=>{const L=F.L;F.q(0,L,0,g-1.5,t,44);F.box(0,L,0,.25,g-.5,g+.9,49);for(const[o,y0,y1]of[[.35,t-.1,t+.35],[.2,t+.35,t+.7],[.05,t+.7,t+1.05]])F.box(-o,L+o,-.6,o,y0,y1,49);F.box(0,L,0,.18,t-1.3,t-.6,49);
+if(k){const n=20;for(let i=0;i<n;i++){const x=(i+.5)*L/n;F.box(x-.42,x+.42,0,.3,g+.9,t-1.3,49);near(()=>{for(const d of[-.18,.18])F.q(x+d-.05,x+d+.05,.33,g+1.1,t-1.5,43)})}}else for(const m of[0,1])for(let i=0;i<3;i++){const x=m?L-2.2-i*3.3:2.2+i*3.3;F.q(x-.85,x+.85,.04,g+1.9,g+5,43);F.box(x-1,x+1,0,.2,g+5,g+5.25,49)}});
+lid([[[x0,z1],[x1,z1],[x1,z0],[x0,z0]]],t+.3,49);
+{const F=S[0],m=F.L/2,w=9.6,o=3.4;for(let i=0;i<7;i++)F.box(m-w-.3-(6-i)*.25,m+w+.3+(6-i)*.25,0,o+.5+(6-i)*.4,g-1.2,g-.35+i*.17,21);F.q(m-w+.4,m+w-.4,.06,g+.6,t-1.2,22);for(const d of[-5,0,5])F.q(m+d-1.1,m+d+1.1,.1,g+.7,g+4.2,31);for(let i=0;i<10;i++){const x=m-w+.6+i*(2*w-1.2)/9;F.box(x-.48,x+.48,o-1,o,g+.7,t-1.2,44);near(()=>{for(const d of[-.2,0,.2])F.q(x+d-.045,x+d+.045,o+.03,g+.8,t-1.4,43)})}
+F.box(m-w-.2,m+w+.2,0,o+.25,t-1.2,t+.3,44);for(const[e,y0,y1]of[[.45,t+.3,t+.6],[.2,t+.6,t+.95]])F.box(m-w-e,m+w+e,0,o+.2+e,y0,y1,49)}
+taper(c[0],c[1],10.6,10.6,t,t+2.2,44,8);taper(c[0],c[1],10.9,10.9,t+2.2,t+2.6,49,8);taper(c[0],c[1],8.6,8.3,t+2.6,t+5,22,8);taper(c[0],c[1],8.9,8.9,t+5,t+5.4,49,8);taper(c[0],c[1],8.6,5.6,t+5.4,t+8,43,8);taper(c[0],c[1],5.6,1.2,t+8,t+9.4,43,8);taper(c[0],c[1],.5,.3,t+9.4,t+10.6,49,6)}
+// the freemen's cattle, in loose herds facing much the same way
+{const rn=i=>{const s=Math.sin(i*127.1+3.7)*43758.5;return s-Math.floor(s)};let q=0;for(const[X,Z,n,R,dir]of[[-1120,-2590,12,60,.6],[-1330,-2250,9,45,2.1],[-1840,-2960,10,55,3.6],[-2480,-2170,8,40,1.2],[-790,-3200,8,35,5],[-900,-2400,7,40,2.8],[-1950,-1890,9,45,.2]])for(let i=0;i<n;i++){q++;const r=R*Math.sqrt(rn(q)),t=rn(q+500)*6.283,x=X+r*Math.cos(t),z=Z+r*Math.sin(t),y=gy(x,z),h=dir+(rn(q+900)-.5)*1.7,c=Math.cos(h),s=Math.sin(h),S=[45,24,45,33,20][rn(q+70)*5|0],W=(u,v,k)=>V(x+c*u-s*v,y+k,z+s*u+c*v),H=new Kit;
+H.beam(W(-1,0,1.15),W(.95,0,1.2),.75,.85);H.beam(W(.9,0,1.3),W(1.5,0,rn(q+33)<.6?.45:1.55),.38,.42);for(const g of H.g)put(g,S);if(S==24)near(()=>{const K_=new Kit;K_.beam(W(-.35,0,1.16),W(.25,0,1.18),.79,.89);for(const g of K_.g)put(g,33)});near(()=>{const K_=new Kit;for(const u of[-.8,.75])for(const v of[-.25,.25])K_.beam(W(u,v,-.1),W(u,v,.85),.17,.17);for(const g of K_.g)put(g,S)})}}
+// flags on the greens of the city's golf course
+for(let i=0;i<D.pins.length;i+=3){const[x,y,z]=D.pins.slice(i,i+3);taper(x,z,.07,.05,y-.2,y+3.2,33,4);quad4([x,y+2.3,z],[x+1.3,y+2.45,z+.5],[x,y+3.2,z],[x+1.3,y+2.9,z+.5],62);quad4([x+1.3,y+2.45,z+.5],[x,y+2.3,z],[x+1.3,y+2.9,z+.5],[x,y+3.2,z],62)}
+// allotment huts
+for(let i=0;i<D.huts.length;i+=3){const[x,y,z]=D.huts.slice(i,i+3),k=(i*7)%5;box6(x,y-.5,z,2.3,2.5,1.9,[20,45,16,20,60][k]);box6(x,y+2,z,2.7,.15,2.3,[7,5,43,7,5][k])}}
 
 {// ---------- terraces, house by house: [front left, front right, back right, back left, ground, eaves, ridge, offshoot length and height]
 // w wall, d dressings, b basement height and slot, bay storeys (0 none), f floor height, wide = door in the middle, dm dormers, band = coloured course under the eaves

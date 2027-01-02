@@ -4,8 +4,8 @@ from skimage.morphology import skeletonize
 from shapely.geometry import LineString,Point
 m=json.load(open('/home/claude/city3/meta.json'));n=256*2**18*.8;s0=.4284906
 D='/tmp/claude-tool-results/55fdb3d4-62a5-589c-860c-0b5930122064/'
-V=[('xdfir2',-2400,-2700),('dk4jdb',1500,-2700),('6udoaa',-2400,-240),('4di5x0',1500,-240),('yjf5kq',-2400,2220),('ej72vn',1500,2220)]
-U=1.6;X0,Z0,X1,Z1=-4300,-3880,3330,3400;W,H=int((X1-X0)/U),int((Z1-Z0)/U);M=np.full((H,W,3),255,np.uint8);got=np.zeros((H,W),np.uint8)
+V=[('xdfir2',-2400,-2700),('dk4jdb',1500,-2700),('6udoaa',-2400,-240),('4di5x0',1500,-240),('yjf5kq',-2400,2220),('ej72vn',1500,2220),('ryrsli',-2400,-5160),('acfv7n',1500,-5160)]
+U=1.6;X0,Z0,X1,Z1=-4300,-5100,3330,3400;W,H=int((X1-X0)/U),int((Z1-Z0)/U);M=np.full((H,W,3),255,np.uint8);got=np.zeros((H,W),np.uint8)
 assert 1
 px=156543.034*math.cos(math.radians(54.97))/2**15/.8*1.0
 for k,x,z in V:

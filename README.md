@@ -53,6 +53,8 @@ Arthur's Hill is traced from the height survey by `build/arthur_trace.py` (run b
 
 Gateshead's terraces and estates are traced by `build/area_trace.py` and placed by `build/gatehomes.py`; the Civic Centre is drawn by `build/civic.js`.
 
+The Town Moor and the streets round it were added beyond the old edge. `build/frames.py` lays out the survey and the map pictures, `build/moor_roads.py` traces them, `build/moor_build.py` turns them into `moor.json` and `moor_ground.png` (settings read by eye are in `cfg_moor.py`), and `build/extend.py` joins them to the map on every build. `build/moor.js` draws the bridges, the Palace of Arts, cattle, golf flags and allotment huts. The careful map is now made up of several rectangles, listed in `city.json` as `cut`.
+
 ## The website loads in pieces
 
 The map visitors see (`docs/`) is the finished model cut into 420 m squares, so that a browser fetches only what is near, with a rough uncoloured sketch of the surrounding city beyond a dashed line. `build/g.sh` makes the model in one piece in `docs/whole/`; `build/segments/` then cuts it up: `dumpt.py` runs the model once and saves its shapes, `bake.py` packs them (with the surround from `sketch.py`, which needs the survey files), and `page.py` makes the page around `stream.js` and `work.js`. The roads in the surround are in `sketch_roads.json`, traced from OpenStreetMap by `trace_roads.py`. `docs/test/` only forwards old links to the main page.

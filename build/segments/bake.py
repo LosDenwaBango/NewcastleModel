@@ -82,7 +82,7 @@ for k,l in buck.items():
         s=np.linalg.norm(tri[:,[1,2,0],:3]-tri[:,:,:3],axis=2).max(1);add((k[0],k[1],'R',k[3],k[4]),tri[(s>6)|(k[3]==1)])
 import sketch
 ld=np.fromfile(RAW+'land.f4','f4').reshape(sm['HH'],sm['HW']);at_=lambda x,z:float(ld[min(sm['HH']-1,max(0,round((z-Z0)/4))),min(sm['HW']-1,max(0,round((x-X0)/4)))])
-for (i,j),t in sketch.build([X0+10,Z0+10,X1-10,Z1-10],at_,sm['net']).items(): add((i,j,'S',3,0),t)
+for (i,j),t in sketch.build(C['cut'],C['edge'],at_,sm['net']).items(): add((i,j,'S',3,0),t)
 man=collections.defaultdict(dict);size=collections.Counter()
 for (i,j,w),l in files.items():
     n=pack(f't/{i}_{j}_{w}.bin',[q[0] for q in l],[b for q in l for b in q[1]]);man[f'{i}_{j}'][w]=n;size[w]+=n
@@ -98,7 +98,7 @@ for k in [q for q in man if 'F' in man[q] or 'N' in man[q]]:
     for g,st_ in zip(G,(36,36,17)): g=(np.round(g[c:d,a:b]/float(st_))*st_).clip(0,255).astype(np.uint8);f=io.BytesIO();Image.fromarray(g[:,:,::-1]).save(f,'webp',lossless=True,quality=80,method=5);im.append(f.getvalue())
     hd=json.dumps({'box':[X0+a/kx,Z0+c/kz,(b-a)/kx,(d-c)/kz],'n':[len(q) for q in im]}).encode();hd+=b' '*(-len(hd)%4);q=len(hd).to_bytes(4,'little')+hd+b''.join(im);open(f'{OUT}t/{k}_G.bin','wb').write(q);man[k]['G']=len(q);size['G']+=len(q)
 # ---------- what every visit needs
-core={k:C[k] for k in('mstairs','ext','nx','nz','st','folk','parked','bo','net','nn','tracks','hid','br')};core.update(chim=[[round(a,2) for a in c] for c in sm['chim']],stands=sm['stands'],topcars=sm['topcars'],HW=sm['HW'],HH=sm['HH'],T=T,man=man)
+core={k:C[k] for k in('cut','edge','mstairs','ext','nx','nz','st','folk','parked','bo','net','nn','tracks','hid','br')};core.update(chim=[[round(a,2) for a in c] for c in sm['chim']],stands=sm['stands'],topcars=sm['topcars'],HW=sm['HW'],HH=sm['HH'],T=T,man=man)
 core['F']=sm['F'];core.update({k:sm[k] for k in('folk','parked','net','tracks','hid','bo','nn') if sm.get(k) is not None})
 grid=lambda a,n:enc(np.round(a.reshape(-1,n)*10).astype(np.int64).T)     # each column follows on from its neighbour
 land=np.fromfile(RAW+'land.f4','f4').reshape(sm['HH'],sm['HW']);roofs=np.fromfile(RAW+'roofs.f4','f4').reshape(sm['HH'],sm['HW'])

@@ -21,15 +21,19 @@ def earcut(P):                               # P counter-clockwise (n,2)
         else: break
     if len(idx)>=3: out+= [(idx[0],idx[k],idx[k+1]) for k in range(1,len(idx)-1)]
     return out
-def build(cut,land,net,margin=2000,st=24.,T=420.):
-    """cut: the border x0,z0,x1,z1; land(x,z): heights of the careful model along it. Returns triangles (n,3,12) for each square."""
-    DT,DS=whole('dtm'),whole('dsm');x0,z0,x1,z1=cut;sx0,sz0,sx1,sz1=x0-margin,z0-margin,x1+margin,z1+margin
-    col=lambda x:np.clip((E0+np.asarray(x)-420000),0,9999);row=lambda z:np.clip(570000-(N0-np.asarray(z)),0,9999)
-    r0,r1,c0,c1=int(row(sz0)),int(row(sz1)),int(col(sx0)),int(col(sx1));D=DT[r0:r1,c0:c1].copy();S=DS[r0:r1,c0:c1].copy();X=lambda c:c+c0+420000-E0+.5;Z=lambda r:N0-570000+(r+r0)+.5
+def build(cut,edges,land,net,outer=(-4300,-5050,3330,3323),st=24.,T=420.):
+    """cut: the rectangles that make up the careful map, edges: the straight pieces of its outline (1 across or 0 down, where, from, to, 1 if the map lies on the greater side); land(x,z): its heights. Returns triangles (n,3,12) for each square."""
+    import sys;sys.path.insert(0,'/home/claude/lowry');import frames
+    from shapely.geometry import LineString,Point,Polygon,box
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    sx0,sz0,sx1,sz1=outer;inner=unary_union([box(*q) for q in cut]).simplify(.01);pin=prep(inner);X=lambda c:c+sx0;Z=lambda r:r+sz0;raw={}
+    for k in('dtm','dsm'): w=whole(k);raw[k]=frames.lay(np.where(np.isnan(w),-99,w).astype(np.float32),sx0,sz0,sx1,sz1,1.);del w
+    D,S=[np.where(raw[k]<-50,np.nan,raw[k]) for k in('dtm','dsm')];del raw
     bad=np.isnan(D);print('survey missing beyond the border',round(bad.mean()*100,2),'%')
     if bad.any(): D=D[tuple(nd.distance_transform_edt(bad,return_distances=False,return_indices=True))]
     S=np.where(np.isnan(S),D,S);sm=cv2.blur(D,(9,9))
-    low=(sm<2.2).astype(np.uint8);low=cv2.morphologyEx(low,cv2.MORPH_OPEN,np.ones((15,15),np.uint8));lb,n=nd.label(low);sz=nd.sum(low,lb,range(1,n+1));river=np.isin(lb,[i+1 for i in range(n) if sz[i]>60000]);print('river',round(river.sum()/1e4),'ha; level',round(float(np.median(D[river])),2))
+    low=(sm<-.2).astype(np.uint8);low=cv2.morphologyEx(low,cv2.MORPH_OPEN,np.ones((15,15),np.uint8));lb,n=nd.label(low);sz=nd.sum(low,lb,range(1,n+1));river=np.isin(lb,[i+1 for i in range(n) if sz[i]>60000]);print('river',round(river.sum()/1e4),'ha; level',round(float(np.median(D[river])),2))
     tri=[]
     def add(P,slot,N=None):
         P=np.asarray(P,float).reshape(-1,3,3);a=np.zeros((len(P),3,12));a[:,:,:3]=P
@@ -37,22 +41,26 @@ def build(cut,land,net,margin=2000,st=24.,T=420.):
         else: a[:,:,3:6]=N
         a[:,:,11]=slot;tri.append(a)
     # land and water, on a grid that meets the border exactly
-    ax=lambda a,b,c,d:np.r_[np.arange(b-st,a,-st)[::-1],b,np.arange(b+st,c-st/2,st),c,np.arange(c+st,d,st)]
-    gx,gz=ax(sx0,x0,x1,sx1),ax(sz0,z0,z1,sz1);GX,GZ=np.meshgrid(gx,gz)
-    ci=np.clip((GX-X(0)).round().astype(int),0,D.shape[1]-1);ri=np.clip((GZ-Z(0)).round().astype(int),0,D.shape[0]-1);H=sm[ri,ci]-.35;rv=cv2.blur(river.astype(np.float32),(13,13))[ri,ci]>.5;H=np.where(rv,-3.,np.maximum(H,.5))
-    rim=((abs(GX-x0)<.1)|(abs(GX-x1)<.1))&(GZ>=z0-.1)&(GZ<=z1+.1)|((abs(GZ-z0)<.1)|(abs(GZ-z1)<.1))&(GX>=x0-.1)&(GX<=x1+.1)
+    def ax(a,d,v):
+        v=sorted({a,d,*v});o=[a]
+        for p,q in zip(v,v[1:]): n=max(1,round((q-p)/st));o+=[p+(q-p)*i/n for i in range(1,n+1)]
+        return np.array(o)
+    gx,gz=ax(sx0,sx1,[e[1] for e in edges if not e[0]]),ax(sz0,sz1,[e[1] for e in edges if e[0]]);GX,GZ=np.meshgrid(gx,gz)
+    ci=np.clip((GX-X(0)).round().astype(int),0,D.shape[1]-1);ri=np.clip((GZ-Z(0)).round().astype(int),0,D.shape[0]-1);H=sm[ri,ci]-.3;rv=cv2.blur(river.astype(np.float32),(13,13))[ri,ci]>.5;H=np.where(rv,-3.,np.maximum(H,.5))
+    rim=np.zeros(GX.shape,bool)
+    for a_,c_,lo_,hi_,_ in edges: rim|=(abs((GZ if a_ else GX)-c_)<.1)&((GX if a_ else GZ)>=lo_-.1)&((GX if a_ else GZ)<=hi_+.1)
     for r,c in np.argwhere(rim): H[r,c]=max(land(GX[r,c],GZ[r,c]),-3) if not rv[r,c] else -3
     gy,gxg=np.gradient(H,gz,gx);NN=np.dstack([-gxg,np.ones_like(H),-gy]);NN/=np.linalg.norm(NN,axis=2,keepdims=True);V=np.dstack([GX,H,GZ])
-    cx,cz=(gx[1:]+gx[:-1])/2,(gz[1:]+gz[:-1])/2;CX,CZ=np.meshgrid(cx,cz);out=~((CX>x0)&(CX<x1)&(CZ>z0)&(CZ<z1))
+    cx,cz=(gx[1:]+gx[:-1])/2,(gz[1:]+gz[:-1])/2;CX,CZ=np.meshgrid(cx,cz);inn=np.zeros(CX.shape,bool)
+    for q in cut: inn|=(CX>q[0])&(CX<q[2])&(CZ>q[1])&(CZ<q[3])
+    out=~inn
     a,b,c,d=[(slice(i,i-1 or None),slice(j,j-1 or None)) for i,j in((0,0),(1,0),(0,1),(1,1))]
     q=lambda A:np.stack([np.stack([A[a][out],A[b][out],A[c][out]],1),np.stack([A[c][out],A[b][out],A[d][out]],1)],1).reshape(-1,3,3)
     add(q(V),PAPER,q(NN));lo=np.minimum.reduce([H[a],H[b],H[c],H[d]])<0;keep=out;out=out&lo;W=np.dstack([GX,np.zeros_like(H)-.02,GZ]);add(q(W),WATER);out=keep
     # roads, traced from the map: laid just over the land, straight across water, and joined to the careful map's roads where those meet the border
     import json
-    from shapely.geometry import LineString,Point,Polygon,box
-    from shapely.ops import unary_union
     from shapely.strtree import STRtree
-    inner=box(x0,z0,x1,z1);frame=box(sx0+30,sz0+30,sx1-30,sz1-30).difference(inner);R_=[]
+    frame=box(sx0+30,sz0+30,sx1-30,sz1-30).difference(inner);R_=[]
     for w,p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sketch_roads.json'))):
         g=LineString(np.array(p).reshape(-1,2)).intersection(frame)
         for l in (g.geoms if hasattr(g,'geoms') else [g]):
@@ -71,8 +79,8 @@ def build(cut,land,net,margin=2000,st=24.,T=420.):
                     c=np.array(l.interpolate(t).coords[0]);v=c-[a_[0],a_[2]];L=np.hypot(*v)
                     if 1<L<60 and v@u/L>.55 and (best is None or L-20*(v@u/L)<best[0]): best=(L-20*(v@u/L),c,R_[i][0])
             if best: meet.append([max(e[3],best[2]*.8),LineString([(a_[0],a_[2]),tuple(best[1])])]);joined+=1
-            elif u@(np.array([a_[0],a_[2]])-[(x0+x1)/2,(z0+z1)/2])>0: meet.append([e[3],LineString([(a_[0],a_[2]),(a_[0]+u[0]*45,a_[2]+u[1]*45)])])
-    meet=[[w,g] for w,l in meet for g in [l.difference(box(x0+1,z0+1,x1-1,z1-1))] if g.geom_type=='LineString' and g.length>1]
+            elif not pin.contains(Point(a_[0]+u[0]*30,a_[2]+u[1]*30)): meet.append([e[3],LineString([(a_[0],a_[2]),(a_[0]+u[0]*45,a_[2]+u[1]*45)])])
+    meet=[[w,g] for w,l in meet for g in [l.difference(inner.buffer(-1,join_style=2))] if g.geom_type=='LineString' and g.length>1]
     print('roads beyond the border',len(R_),'pieces',round(sum(l.length for _,l in R_)/1000),'km; joined at the border',joined,'of',len(meet));R_+=meet
     def hh(x,z):                             # the height of the land as drawn
         i=int(np.clip(np.searchsorted(gx,x)-1,0,len(gx)-2));j=int(np.clip(np.searchsorted(gz,z)-1,0,len(gz)-2));fx=(x-gx[i])/(gx[i+1]-gx[i]);fz=(z-gz[j])/(gz[j+1]-gz[j]);a,b,c,d=H[j,i],H[j+1,i],H[j,i+1],H[j+1,i+1]
@@ -94,7 +102,7 @@ def build(cut,land,net,margin=2000,st=24.,T=420.):
     Q=np.array(Q).reshape(-1,3,3);f=np.cross(Q[:,1]-Q[:,0],Q[:,2]-Q[:,0])[:,1]<0;Q[f]=Q[f][:,::-1];add(Q,ROAD,UP)
     # blocks: whatever stands up with a smooth top; rough tops are trees and are left out
     h=S-D;rough=cv2.blur(abs(S-cv2.medianBlur(S,5)),(5,5));B=((h>2.6)&(rough<.42)).astype(np.uint8);B=cv2.morphologyEx(B,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));B=cv2.morphologyEx(B,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8));B=cv2.morphologyEx(B,cv2.MORPH_OPEN,np.ones((4,4),np.uint8));B[river]=0
-    a0,b0,a1,b1=[int(round(v)) for v in(x0-X(0)-1,z0-Z(0)-1,x1-X(0)+1,z1-Z(0)+1)];B[b0:b1,a0:a1]=0
+    for q in cut: a0,b0,a1,b1=[max(0,int(round(v))) for v in(q[0]-sx0-1,q[1]-sz0-1,q[2]-sx0+1,q[3]-sz0+1)];B[b0:b1,a0:a1]=0
     n,lab,stt,_=cv2.connectedComponentsWithStats(B,connectivity=4);nb=0;gone=0;MR=[l for w,l in R_ if w>=9]+[l for _,l in meet];MT=STRtree(MR)
     for i in range(1,n):
         x,y,w,k,A=stt[i]
@@ -115,7 +123,7 @@ def build(cut,land,net,margin=2000,st=24.,T=420.):
     print('blocks',nb,'taken off the roads',gone)
     # the border: a dark red dashed line on the ground, just outside the careful map
     def hgt(x,z): return max(land(x,z),0)+.7
-    for (ax_,az),(bx,bz),(ox,oz) in(((x0,z0),(x1,z0),(0,-1)),((x1,z0),(x1,z1),(1,0)),((x1,z1),(x0,z1),(0,1)),((x0,z1),(x0,z0),(-1,0))):
+    for (ax_,az),(bx,bz),(ox,oz) in [(((lo_,c_),(hi_,c_),(0,-1 if g_ else 1)) if a_ else ((c_,lo_),(c_,hi_),(-1 if g_ else 1,0))) for a_,c_,lo_,hi_,g_ in edges]:
         L=np.hypot(bx-ax_,bz-az);u=((bx-ax_)/L,(bz-az)/L);t=0.
         while t<L:
             for k in range(3):

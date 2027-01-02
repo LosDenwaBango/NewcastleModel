@@ -113,12 +113,12 @@ vec4 W=modelMatrix*vec4(q,1.);
 #endif
 w=W.xyz;W=viewMatrix*W;vz=-W.z;gl_Position=projectionMatrix*W;}`;
 const FS=`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform vec3 pal[83];uniform vec4 st[3];uniform sampler2D ground,ground2,ground3;uniform float look;uniform vec4 box,cutb;flat in float vs,vh;in float vz;in vec2 vc;flat in vec2 vn;in vec3 w,nn;
+uniform vec3 pal[83];uniform vec4 st[3];uniform sampler2D ground,ground2,ground3;uniform float look;uniform vec4 box,cutr[8];flat in float vs,vh;in float vz;in vec2 vc;flat in vec2 vn;in vec3 w,nn;
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
 float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){int s=int(vs+.5);
 #ifdef EDGE
-if(w.x<cutb.x||w.z<cutb.y||w.x>cutb.z||w.z>cutb.w)discard;if(s==15&&vn.x<.5&&abs(nn.y)>.5&&(w.x<cutb.x+.3||w.z<cutb.y+.3||w.x>cutb.z-.3||w.z>cutb.w-.3))discard;
+float ins=-9.;for(int i=0;i<8;i++){vec2 e=min(w.xz-cutr[i].xy,cutr[i].zw-w.xz);ins=max(ins,min(e.x,e.y));}if(ins<0.||(s==15&&vn.x<.5&&abs(nn.y)>.5&&ins<.3))discard;
 #endif
 bool cut=s==36,bank=s==37;if(cut||bank)s=10;vec3 c=pal[s];float a=1.;vec2 sp0=vec2(w.x*.82+w.z*.57,w.z*.82-w.x*.57);
 vec3 n=normalize(nn);if(s!=10&&!gl_FrontFacing)n=-n;float up=abs(n.y);
@@ -226,7 +226,7 @@ if(s==74){// the sliced edge of the ground: turf or tarmac, then earth, clay and
 if(s==75){float k=(vc.x+vc.y)/1.5,fk=fwidth(k);c=mix(pal[47],pal[9],.35);c=mix(c,pal[24],.4*mix(step(.8,fract(k)),.2,smoothstep(.25,.7,fk)));a=1.;}
 #endif
 o0=vec4(c,a);o1=vec4(n.x,n.z,w.y,vz);if(fen){o0.a=.75;o1.xy=vec2(0.);}}`;
-const U={pal,clock,ground:{value:null},ground2:{value:null},ground3:{value:null},look:{value:1},st:{value:[0,1,2].map(()=>new T.Vector4(1e6,1e6,1,0))},box:{value:new T.Vector4},cutb:{value:new T.Vector4}};
+const U={pal,clock,ground:{value:null},ground2:{value:null},ground3:{value:null},look:{value:1},st:{value:[0,1,2].map(()=>new T.Vector4(1e6,1e6,1,0))},box:{value:new T.Vector4},cutr:{value:Array.from({length:8},()=>new T.Vector4(1e7,1e7,1e7,1e7))}};
 const make=d=>new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:U,vertexShader:VS,fragmentShader:FS,defines:d||{}});
 // one large shader, compiled as several small ones: ground, windowed walls, plain surfaces, and everything else. Only pieces at the edge of the map test for the cut
 const paint=make({KIND:0,EDGE:1}),plain_=make({KIND:3,EDGE:1}),walk=make({KIND:3,EDGE:1,WALK:1}),puff=make({KIND:3,EDGE:1,PUFF:1}),SKIN=[[paint,paint],[make({KIND:1}),make({KIND:1,EDGE:1})],[make({KIND:2}),make({KIND:2,EDGE:1})],[make({KIND:3}),plain_]];
@@ -243,7 +243,7 @@ ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-labe
 const pic=n=>new T.TextureLoader().loadAsync(n).then(t=>{t.flipY=false;t.anisotropy=8;t.colorSpace=T.NoColorSpace;return t});
 const[D,...pics]=await Promise.all([fetch('city.json').then(r=>{if(!r.ok)throw 0;return r.json()}),...['ground.webp','ground2.webp','ground3.webp'].map(pic)]).catch(()=>{$('msg').textContent='The city did not load. Try reloading the page.';throw 0});
 U.ground.value=pics[0];U.ground2.value=pics[1];U.ground3.value=pics[2];D.mstairs.forEach(([x,z,a,b],i)=>{const l=Math.hypot(a,b);U.st.value[i].set(x,z,a/l,b/l)});
-const{ext:[X0,Z0,X1,Z1],nx,nz,st}=D,hh=(i,j)=>D.h[Math.min(nz-1,Math.max(0,j))*nx+Math.min(nx-1,Math.max(0,i))]/10;U.box.value.set(X0,Z0,X1-X0,Z1-Z0);const CUT=[X0+10,Z0+10,X1-10,Z1-10],slices=[[],[],[],[]];U.cutb.value.set(...CUT);
+const{ext:[X0,Z0,X1,Z1],nx,nz,st}=D,hh=(i,j)=>D.h[Math.min(nz-1,Math.max(0,j))*nx+Math.min(nx-1,Math.max(0,i))]/10;U.box.value.set(X0,Z0,X1-X0,Z1-Z0);const CUT=D.cut,EDGE=D.edge,slices=EDGE.map(()=>[]),whole=(x0,z0,x1,z1)=>CUT.some(q=>x0>q[0]+1&&z0>q[1]+1&&x1<q[2]-1&&z1<q[3]-1);CUT.forEach((q,i)=>U.cutr.value[i].set(...q));
 const ground=(x,z)=>{const a=(x-X0)/st,b=(z-Z0)/st,i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j;return(hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v};
 // the lie of the land on a 4 m grid, used to keep the camera out of the ground and out of buildings
 const HG=4,HW=Math.ceil((X1-X0)/HG)+1,HH=Math.ceil((Z1-Z0)/HG)+1,land=new Float32Array(HW*HH),roofs=new Float32Array(HW*HH).fill(-99);
@@ -261,10 +261,10 @@ let band='';const tiles=new Map,SZ={position:3,normal:3,slot:1,cell:2,cnt:2,seed
 class Buf{constructor(){this.n=0;this.cap=12000;this.a={};for(const k in SZ)this.a[k]=new Float32Array(this.cap*SZ[k])}
  grow(m){if(this.n+m<=this.cap)return;while(this.n+m>this.cap)this.cap*=2;for(const k in SZ){const b=new Float32Array(this.cap*SZ[k]);b.set(this.a[k]);this.a[k]=b}}}
 const tile=(x,z,kd)=>{const k=((Math.floor(x/420)+32)*64+Math.floor(z/420)+32)*12+(band=='N'?1:band=='F'?2:0)*4+kd;let t=tiles.get(k);if(!t)tiles.set(k,t=new Buf);return t};
-const rim=(x,z)=>x<CUT[0]+40||z<CUT[1]+40||x>CUT[2]-40||z>CUT[3]-40;
+const rim=(x,z)=>EDGE.some(([a,c,lo,hi])=>Math.abs((a?z:x)-c)<40&&(a?x:z)>lo-40&&(a?x:z)<hi+40);
 let slicing=false;
 const raw=(p,slot,cell,cnt,seed=0,nor)=>{const t=tile(p[0],p[2],kindOf(slot,cnt)),m=p.length/3;t.grow(m);const{position:P,normal:N,slot:S,cell:C,cnt:Q,seed:H}=t.a;
-if(!slicing&&(m>300||rim(p[0],p[2])||Math.abs(p[3]-p[0])+Math.abs(p[5]-p[2])+Math.abs(p[m*3-3]-p[0])+Math.abs(p[m*3-1]-p[2])+Math.abs(p[6]-p[0])+Math.abs(p[8]-p[2])>30))for(let k=0;k<4;k++){const ax=k&1?2:0,C=CUT[k],D_=slices[k];if(slot==15||(slot==10&&band=='F'))continue;for(let o=0;o<m*3;o+=9){const c0=p[o+ax]-C,c1=p[o+3+ax]-C,c2=p[o+6+ax]-C;if((c0<0)==(c1<0)&&(c1<0)==(c2<0))continue;const c=[c0,c1,c2],q=[];for(let e=0;e<3;e++){const f=(e+1)%3;if((c[e]<0)!=(c[f]<0)){const t=c[e]/(c[e]-c[f]),g=o+e*3,h=o+f*3;q.push(p[g+2-ax]+(p[h+2-ax]-p[g+2-ax])*t,p[g+1]+(p[h+1]-p[g+1])*t)}}D_.push(slot,...q)}}
+if(!slicing&&(m>300||rim(p[0],p[2])||Math.abs(p[3]-p[0])+Math.abs(p[5]-p[2])+Math.abs(p[m*3-3]-p[0])+Math.abs(p[m*3-1]-p[2])+Math.abs(p[6]-p[0])+Math.abs(p[8]-p[2])>30))for(let k=0;k<EDGE.length;k++){const ax=EDGE[k][0]?2:0,C=EDGE[k][1],D_=slices[k];if(slot==15||(slot==10&&band=='F'))continue;for(let o=0;o<m*3;o+=9){const c0=p[o+ax]-C,c1=p[o+3+ax]-C,c2=p[o+6+ax]-C;if((c0<0)==(c1<0)&&(c1<0)==(c2<0))continue;const c=[c0,c1,c2],q=[];for(let e=0;e<3;e++){const f=(e+1)%3;if((c[e]<0)!=(c[f]<0)){const t=c[e]/(c[e]-c[f]),g=o+e*3,h=o+f*3;q.push(p[g+2-ax]+(p[h+2-ax]-p[g+2-ax])*t,p[g+1]+(p[h+1]-p[g+1])*t)}}D_.push(slot,...q)}}
 for(let i=0;i<m;i+=3){const o=i*3,ax=p[o+3]-p[o],ay=p[o+4]-p[o+1],az=p[o+5]-p[o+2],bx=p[o+6]-p[o],by=p[o+7]-p[o+1],bz=p[o+8]-p[o+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const l=Math.hypot(x,y,z)||1;
 for(let j=0;j<3;j++){const k=t.n+i+j,q=(i+j)*3;P[k*3]=p[q];P[k*3+1]=p[q+1];P[k*3+2]=p[q+2];if(nor){N[k*3]=nor[q];N[k*3+1]=nor[q+1];N[k*3+2]=nor[q+2]}else{N[k*3]=x/l;N[k*3+1]=y/l;N[k*3+2]=z/l}
 S[k]=slot;if(cell){C[k*2]=cell[(i+j)*2];C[k*2+1]=cell[(i+j)*2+1]}if(cnt){Q[k*2]=cnt[0];Q[k*2+1]=cnt[1]}H[k]=seed}}t.n+=m};
@@ -275,7 +275,7 @@ free=(x,z,r,t)=>roads.every(q=>q[1]>t-2||Math.hypot(q[0]-x,q[2]-z)>r+q[3]);
 const gx1=x=>Math.max(X0,Math.min(X1,x)),gz1=z=>Math.max(Z0,Math.min(Z1,z));
 
 // the sheet is not a plain rectangle: it steps out to the west and south to reach the Staithes
-const cX=v=>Math.max(0,Math.min(nx-1,Math.round((v-X0)/st))),cZ=v=>Math.max(0,Math.min(nz-1,Math.round((v-Z0)/st))),sheet_=[[-1e4,-1e4,1e4,1e4]].map(([a,b,c,d])=>[cX(a),cZ(b),cX(c),cZ(d)]),inS=(i,j)=>i>=0&&j>=0&&i<nx-1&&j<nz-1&&sheet_.some(q=>i>=q[0]&&i<q[2]&&j>=q[1]&&j<q[3]);
+const cX=v=>Math.max(0,Math.min(nx-1,Math.round((v-X0)/st))),cZ=v=>Math.max(0,Math.min(nz-1,Math.round((v-Z0)/st))),sheet_=CUT.map(([a,b,c,d])=>[a-10.5,b-10.5,c+10.5,d+10.5]).map(([a,b,c,d])=>[cX(a),cZ(b),cX(c),cZ(d)]),inS=(i,j)=>i>=0&&j>=0&&i<nx-1&&j<nz-1&&sheet_.some(q=>i>=q[0]&&i<q[2]&&j>=q[1]&&j<q[3]);
 // hills, quaysides, river, cut edges
 {const nrm=(i,j)=>{const x=hh(i-1,j)-hh(i+1,j),z=hh(i,j-1)-hh(i,j+1),y=2*st,l=Math.hypot(x,y,z);return[x/l,y/l,z/l]};
 const cell=(i,j,s)=>{if(!inS(i,j))return;const h=[hh(i,j),hh(i,j+s),hh(i+s,j),hh(i+s,j+s)];if(Math.max(...h)<-5)return;const x=X0+i*st,z=Z0+j*st,X=Math.min(X1,x+st*s),Z=Math.min(Z1,z+st*s),a=nrm(i,j),b=nrm(i,j+s),c=nrm(i+s,j),d=nrm(i+s,j+s);raw([x,h[0],z,x,h[1],Z,X,h[2],z,X,h[2],z,x,h[1],Z,X,h[3],Z],10,0,0,0,[...a,...b,...c,...c,...b,...d])};
@@ -330,11 +330,11 @@ for(let i=0;i<D.piers.length;i+=4){const[x,z,a,b]=D.piers.slice(i,i+4),w=b-a>14?
 for(let i=0;i<D.trees.length;i+=4){const[x,z,y,h]=D.trees.slice(i,i+4),w=Math.min(5.2,1.3+h*.27);for(const k of[1,0]){band=k?'N':'F';const g=new T.IcosahedronGeometry(k?1:1.1,k);g.scale(w,h*.42,w);g.translate(x,y+h*.62,z);put(g,19);if(k)box6(x,y-.5,z,.8,h*.45,.8,20)}band=''}
 const tb=tyne(ground),hl=high(ground),sw=swing(ground),mb=millennium(),kb=edward(D.br.edward),qb=metro(D.br.metro),rb=redheugh(D.br.redheugh);sc.add(tb,hl,sw,mb,kb,qb,rb,jetty());
 // where the sheet is cut: the ground in section, and whatever stands across the line sliced clean through
-{slicing=true;band='';const Q=.5;for(let k=0;k<4;k++){const ax=k&1,C=CUT[k],lo=CUT[ax?0:1],hi=CUT[ax?2:3],n=Math.ceil((hi-lo)/Q),gr=new Float32Array(n+1).fill(-5),ys=new Map,S=slices[k],E_=C+(k<2?.05:-.05),P=(t,y)=>ax?[t,y,E_]:[E_,y,t];
+{slicing=true;band='';const Q=.5;for(let k=0;k<EDGE.length;k++){const[ax,C,lo,hi,neg]=EDGE[k],n=Math.ceil((hi-lo)/Q),gr=new Float32Array(n+1).fill(-5),ys=new Map,S=slices[k],E_=C+(neg?.05:-.05),P=(t,y)=>ax?[t,y,E_]:[E_,y,t];
 for(let i=0;i<S.length;i+=5){const s=S[i],a=S[i+1]<=S[i+3],t0=a?S[i+1]:S[i+3],y0=a?S[i+2]:S[i+4],t1=a?S[i+3]:S[i+1],y1=a?S[i+4]:S[i+2],g=s==10||s==36||s==37||s==35;for(let j=Math.max(0,Math.ceil((t0-lo)/Q));j<=Math.min(n,(t1-lo)/Q);j++){const f=(lo+j*Q-t0)/Math.max(1e-6,t1-t0),y=y0+(y1-y0)*f;if(g)gr[j]=Math.max(gr[j],y);else(ys.get(j)??ys.set(j,[]).get(j)).push(y)}}
 // the underside follows a smoothed lie of the land
 const w=90,mn=gr.map((_,j)=>{let m=1e9;for(let i=Math.max(0,j-w);i<=Math.min(n,j+w);i+=6)m=Math.min(m,gr[i]);return m}),ba=mn.map((_,j)=>{let a=0,c=0;for(let i=Math.max(0,j-w);i<=Math.min(n,j+w);i+=6){a+=mn[i];c++}return a/c-12});
-const face=(j,J,y0,y1,Y0,Y1,s,d0,d1,D0,D1)=>{const a=lo+j*Q,b=lo+J*Q;raw([...P(a,y0),...P(b,Y0),...P(a,y1),...P(a,y1),...P(b,Y0),...P(b,Y1)],s,[a,d0,b,D0,a,d1,a,d1,b,D0,b,D1],0,0,Array(6).fill(ax?[0,0,k<2?-1:1]:[k<2?-1:1,0,0]).flat())};
+const face=(j,J,y0,y1,Y0,Y1,s,d0,d1,D0,D1)=>{const a=lo+j*Q,b=lo+J*Q;raw([...P(a,y0),...P(b,Y0),...P(a,y1),...P(a,y1),...P(b,Y0),...P(b,Y1)],s,[a,d0,b,D0,a,d1,a,d1,b,D0,b,D1],0,0,Array(6).fill(ax?[0,0,neg?-1:1]:[neg?-1:1,0,0]).flat())};
 for(let j=0;j<n;){let J=Math.min(n,j+8);while(J>j+1){let ok=true;for(let i=j+1;i<J&&ok;i++){const f=(i-j)/(J-j);ok=Math.abs(gr[i]-gr[j]-(gr[J]-gr[j])*f)<.12}if(ok)break;J=J>j+4?j+4:J-1}
 const g=gr[j],G=gr[J],m=Math.min(g,G)-.0,H=ba[j],K=ba[J],top=Math.max(g,G);face(j,J,H,g,K,G,74,g-H,.0,G-K,.0);face(j,J,-60,H,-60,K,74,-5,-5,-5,-5);if(top<.05)face(j,J,Math.min(g,-.05),0,Math.min(G,-.05),0,15,0,0,0,0);j=J}
 // buildings and decks
@@ -350,7 +350,7 @@ for(;;){const e=tab[k];if(e<0){tab[k]=u;src[u]=i;at[i]=u++;break}const j=src[e],
 const g=new T.BufferGeometry,o={position:new Float32Array(u*3),normal:new Int16Array(u*4),slot:new Uint8Array(u),cell:new Float32Array(u*2),cnt:new Int16Array(u*2),seed:new Float32Array(u)};let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
 for(let e=0;e<u;e++){const i=src[e],x=P[i*3],z=P[i*3+2];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);for(let k=0;k<3;k++){o.position[e*3+k]=P[i*3+k];o.normal[e*4+k]=Math.round(N[i*3+k]*32767)}for(let k=0;k<2;k++){o.cell[e*2+k]=C[i*2+k];o.cnt[e*2+k]=Q[i*2+k]}o.slot[e]=S[i];o.seed[e]=H[i]}
 g.setIndex(new T.BufferAttribute(u<65536?Uint16Array.from(at):at,1));for(const k in o)g.setAttribute(k,new T.BufferAttribute(o[k],k=='normal'?4:SZ[k],k=='normal'));return{g,x0,z0,x1,z1}};
-let lodK=1;const lod=[],herds=[],fixed=[];for(const[key,t]of tiles){const kd=key%4,w=['','N','F'][(key%12)>>2],a=Math.floor(key/12/64)-32,b=Math.floor(key/12)%64-32,{g,x0,z0,x1,z1}=weld(t),edge=x0<CUT[0]+1||z0<CUT[1]+1||x1>CUT[2]-1||z1>CUT[3]-1||U.st.value.some(s=>s.x>x0-12&&s.x<x1+12&&s.y>z0-12&&s.y<z1+12),m=new T.Mesh(g,SKIN[kd][+edge]);
+let lodK=1;const lod=[],herds=[],fixed=[];for(const[key,t]of tiles){const kd=key%4,w=['','N','F'][(key%12)>>2],a=Math.floor(key/12/64)-32,b=Math.floor(key/12)%64-32,{g,x0,z0,x1,z1}=weld(t),edge=!whole(x0,z0,x1,z1)||U.st.value.some(s=>s.x>x0-12&&s.x<x1+12&&s.y>z0-12&&s.y<z1+12),m=new T.Mesh(g,SKIN[kd][+edge]);
 m.matrixAutoUpdate=false;t.a=null;sc.add(m);const l={m,w,x:(+a+.5)*420,z:(+b+.5)*420,near:true};fixed.push(l);if(w)lod.push(l)}tiles.clear();
 // nearest pieces are drawn first, so what they hide costs nothing
 const thin=()=>{const p=cam.position;for(const l of fixed){const d=Math.hypot(Math.max(0,Math.abs(p.x-l.x)-210),p.y-30,Math.max(0,Math.abs(p.z-l.z)-210));l.m.renderOrder=Math.round(Math.hypot(p.x-l.x,p.z-l.z)/60);if(!l.w)continue;l.near=d<(l.near?620:560)*lodK;l.m.visible=l.near==(l.w=='N')}
@@ -378,7 +378,7 @@ bus=[[0,.45,0,2.6,1.35,9.2,32],[0,1.8,0,2.62,.8,8.6,22],[0,2.6,0,2.6,.75,9.2,33]
 const bos=new Set(D.bo);const lanes=D.net.map(([a,b,one,w,k,p],bi_)=>{const n=p.length/3,L=[0];for(let i=1;i<n;i++)L.push(L[i-1]+Math.hypot(p[i*3]-p[i*3-3],p[i*3+2]-p[i*3-1]));return{a,b,one,k,p,L,n,bo:bos.has(bi_),len:L[n-1],off:one?0:Math.min(3,Math.max(1.5,w*.24)),two:one&&w>6.6}});
 const exits=Array.from({length:D.nn},()=>[]);lanes.forEach((e,i)=>{exits[e.a].push([i,1]);if(!e.one)exits[e.b].push([i,-1])});
 const start=(()=>{const c=[];let s=0;for(const e of lanes){s+=e.len*(e.k==1?5.2:e.k&&e.k<4?2.3:e.k?1.7:.8);c.push(s)}return()=>{const r=rnd()*s;let i=c.findIndex(v=>v>r);const e=lanes[i];return{e,d:e.one||rnd()<.5?1:-1,s:rnd()*e.len}}})();
-const fleet=[[car,520,()=>rnd()<.72?30:[31,5,2,7][rnd()*4|0],8.2],[van,104,()=>[1,7,31,21][rnd()*4|0],7.4],[bus,44,()=>32,6.6]].map(([g,n,tone,v])=>({o:herd(model(g),plain_,n,tone,g.slice(0,g==bus?5:2)),v,c:Array.from({length:n},()=>({...start(),q:null,o:rnd()<.62?1.75:-1.75}))}));
+const fleet=[[car,620,()=>rnd()<.72?30:[31,5,2,7][rnd()*4|0],8.2],[van,124,()=>[1,7,31,21][rnd()*4|0],7.4],[bus,50,()=>32,6.6]].map(([g,n,tone,v])=>({o:herd(model(g),plain_,n,tone,g.slice(0,g==bus?5:2)),v,c:Array.from({length:n},()=>({...start(),q:null,o:rnd()<.62?1.75:-1.75}))}));
 {const seen=new Map;for(const f of fleet)for(const c of f.c){for(let t=0;t<9;t++){if(c.e.bo&&f.v!=6.6){Object.assign(c,start());continue}const k=c.e.a+'_'+c.e.b+'_'+c.d,l=seen.get(k)||[];if(l.every(s=>Math.abs(s-c.s)>11)){l.push(c.s);seen.set(k,l);break}Object.assign(c,start())}}}
 const place=(c,o)=>{const{e}=c,p=e.p,L=e.L,s=c.d>0?c.s:e.len-c.s;let i=c.i||0;if(i>e.n-2)i=0;while(i<e.n-2&&L[i+1]<s)i++;while(i>0&&L[i]>s)i--;c.i=i;const t=(s-L[i])/(L[i+1]-L[i]||1),a=i*3,b=a+3;let dx=(p[b]-p[a])*c.d,dy=(p[b+1]-p[a+1])*c.d,dz=(p[b+2]-p[a+2])*c.d;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
 const sd=e.two?c.o:e.off;o.x=p[a]+(p[b]-p[a])*t+dz*sd;o.y=p[a+1]+(p[b+1]-p[a+1])*t+.2;o.z=p[a+2]+(p[b+2]-p[a+2])*t-dx*sd;o.a=Math.atan2(dx,dz);o.p=-Math.atan2(dy,l);return o};

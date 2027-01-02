@@ -4,12 +4,13 @@ from shapely.geometry import LineString,Point
 from shapely.strtree import STRtree
 O=json.load(open('street_ocr.json'));C=json.load(open('site/city.json'));X0,Z0,X1,Z1=C['ext']
 SUF='Street|Road|Lane|Place|Terrace|Crescent|Avenue|Row|Square|Way|Close|Gardens|Grove|Court|Drive|Bank|Chare|Walk|Side|Quayside|Wynd|Market|Boulevard|Bypass|Motorway|Hill|Parade|Gate|Garth|Green|Link|View|Mews|Villas|East|West|North|South|Bridge|Broadway|Stairs|Steps|Yard|Pass|Edge'
-ODD={'Groat Market','Cloth Market','Bigg Market','Side','Quayside','Broad Chare','Haymarket','Gallowgate','Newgate','Sandhill','Sandgate','Close','The Close','Percy Street','Swinburne Street','Oakwellgate','Hillgate','Pipewellgate','Felling Bypass','Central Motorway East','Windmill Hills','Fossway','Askew Road','Askew Road West','Tower Street','Cowgate','Melbourne Street','Coast Road','Bottle Bank','Akenside Hill','Lort Burn','Great North Road','Dog Bank','Pudding Chare','Plummer Chare','Mosley Street','Monument Mall','Old Eldon Square','New Mills','Foundry Lane','Cut Bank','Byker Bank'}
+ODD={'Highbury','Westfield','Oaklands','Woodlands','Moorfield','Groat Market','Cloth Market','Bigg Market','Side','Quayside','Broad Chare','Haymarket','Gallowgate','Newgate','Sandhill','Sandgate','Close','The Close','Percy Street','Swinburne Street','Oakwellgate','Hillgate','Pipewellgate','Felling Bypass','Central Motorway East','Windmill Hills','Fossway','Askew Road','Askew Road West','Tower Street','Cowgate','Melbourne Street','Coast Road','Bottle Bank','Akenside Hill','Lort Burn','Great North Road','Dog Bank','Pudding Chare','Plummer Chare','Mosley Street','Monument Mall','Old Eldon Square','New Mills','Foundry Lane','Cut Bank','Byker Bank'}
 T=[];
 for t,c,x,z,a,_ in O:
     t=t.replace("’","'").strip(' .,-');t=re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t);t=re.sub(r'\s+',' ',t).replace("St. ","St ")
     if c<.8 or len(t)<4 or re.search(r'\d|[^A-Za-z\' ]',t) or not(t in ODD or re.search(r'(^|[\w\'] )('+SUF+')$',t)) or not(X0+5<x<X1-5 and Z0+5<z<Z1-5): continue
     if t!=t.title().replace("'S","'s") and not re.match(r'^([A-Z][a-z\']+ ?(of |the |and )?)+$',t): continue
+    if not any(q[0]+5<x<q[2]-5 and q[1]+5<z<q[3]-5 for q in C.get('cut',[[X0,Z0,X1,Z1]])): continue
     T.append([t,c,x,z,a])
 n=collections.Counter(t[0] for t in T)
 def canon(t,x,z):
@@ -23,6 +24,7 @@ def colour(x,z,u):
         for o in(-2.5,0,2.5):
             i,j=int((x+u[0]*t-u[1]*o)/.4284906+m['CX']),int((z+u[1]*t+u[0]*o)/.4284906+m['CY'])
             if 0<=j<M.shape[0] and 0<=i<M.shape[1]: c.append(M[j,i])
+    if not c: k=E[tr.nearest(Point(x,z))][4];return float(k in(1,2,3)),float(k==4)          # beyond that picture: the kind of road already worked out
     c=np.array(c);f=lambda q,d:float((abs(c-q).max(1)<d).mean());return max(f((232,146,162),20),f((249,178,156),20),f((252,214,164),20)),f((247,250,191),16)
 B=collections.defaultdict(list)
 for t,c,x,z,a in T:

@@ -17,6 +17,6 @@ fr=s[s.index('const roads=[];for(const e of D.net)'):s.index('const gx1=x=>')]
 s=s[:a]+fr+"const gx1=x=>Math.max(X0,Math.min(X1,x)),gz1=z=>Math.max(Z0,Math.min(Z1,z));const hash=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};\n"+s[b:c]+open(H+'/stream.js').read()+s[d:]
 r("$('msg').remove();","");r("thin();cam.updateMatrixWorld();","thin();if(!LD.first)return;cam.updateMatrixWorld();");r("U.look.value,lodK].join()","U.look.value,lodK,fresh].join()");r("window.__sc=sc;","window.__sc=sc;window.__ld={LD,segs,D};")
 r("$('v').append(ren.domElement);","$('v').append(ren.domElement);ren.domElement.style.cssText='opacity:0;transition:opacity .5s';")
-r("let show=true;$('names').onclick","{const c=[(CUT[0]+CUT[2])/2,(CUT[1]+CUT[3])/2];for(const[x,z]of[[c[0],CUT[1]],[CUT[2],c[1]],[c[0],CUT[3]],[CUT[0],c[1]]]){const e=document.createElement('span');e.textContent='Rough sketch beyond this line';e.className='rim';$('tags').append(e);tags.push({e,p:V(x,ground2(x,z)+12,z)})}}\nlet show=true;$('names').onclick")
+r("let show=true;$('names').onclick","{for(const[x,z]of D.edge.filter(e=>e[3]-e[2]>600).map(([a,c,lo,hi])=>a?[(lo+hi)/2,c]:[c,(lo+hi)/2])){const e=document.createElement('span');e.textContent='Rough sketch beyond this line';e.className='rim';$('tags').append(e);tags.push({e,p:V(x,ground2(x,z)+12,z)})}}\nlet show=true;$('names').onclick")
 r('#bare{position:sticky','#tags .rim{background:#7b2f2b;color:#fff}#bare{position:sticky')
 open(H+'/out/index.html','w').write(s);print('page',len(s))
