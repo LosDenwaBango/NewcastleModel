@@ -1,10 +1,10 @@
 {// ---------- the Town Moor: Grandstand Road's bridge over the A167, the cattle path bridge, the Palace of Arts, cows, golf flags and allotment huts
-// Grandstand Road bridge: a wide concrete deck on one row of piers
-{const a=[-2096.5,-2281],b=[-2061.6,-2346.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],P=(t,o,y)=>[a[0]+u[0]*t+n[0]*o,y,a[1]+u[1]*t+n[1]*o],Y=t=>96.42+t*.0098,Q=(t,T_,o,O,d,s)=>quad4(P(t,o,Y(t)+d),P(t,O,Y(t)+d),P(T_,o,Y(T_)+d),P(T_,O,Y(T_)+d),s);
-for(let t=0;t<L;t+=L/6){const T_=t+L/6;Q(t,T_,-7,7,.06,11);for(const s of[-1,1]){const o=s>0?[7,10.6]:[-10.6,-7];Q(t,T_,...o,.22,13);const A=P(t,s*10.6,0),B=P(T_,s*10.6,0),p=[A[0],A[2]],q=[B[0],B[2]];const w=(p,q)=>{sheer(p,q,Y(t)-1.5,Y(t)+.25,49);sheer(p,q,Y(t)+.25,Y(t)+1.25,43)};w(p,q);w(q,p);const c=P(t,s*7,0),d=P(T_,s*7,0);sheer([c[0],c[2]],[d[0],d[2]],Y(t)-.1,Y(t)+.22,21);sheer([d[0],d[2]],[c[0],c[2]],Y(t)-.1,Y(t)+.22,21)}
-quad4(P(t,10.6,Y(t)-1.5),P(t,-10.6,Y(t)-1.5),P(T_,10.6,Y(T_)-1.5),P(T_,-10.6,Y(T_)-1.5),4)}
+// road bridges: a flat deck with kerbs and parapets, on one row of piers where the gap is wide
+for(const[ax,az,ya,bx_,bz,yb,hw,hW]of[[-2096.5,-2281,96.42,-2061.6,-2346.5,97.15,7,10.6],...D.spans]){const a=[ax,az],b=[bx_,bz],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],P=(t,o,y)=>[a[0]+u[0]*t+n[0]*o,y,a[1]+u[1]*t+n[1]*o],Y=t=>ya+(yb-ya)*t/L,Q=(t,T_,o,O,d,s)=>quad4(P(t,o,Y(t)+d),P(t,O,Y(t)+d),P(T_,o,Y(T_)+d),P(T_,O,Y(T_)+d),s),brick=hW<9;
+for(let t=0;t<L-.01;t+=L/6){const T_=t+L/6;Q(t,T_,-hw,hw,.06,11);for(const s of[-1,1]){const o=s>0?[hw,hW]:[-hW,-hw];Q(t,T_,...o,.22,13);const A=P(t,s*hW,0),B=P(T_,s*hW,0),p=[A[0],A[2]],q=[B[0],B[2]];const w=(p,q)=>{sheer(p,q,Y(t)-1.5,Y(t)+.25,brick?43:49);sheer(p,q,Y(t)+.25,Y(t)+(brick?1.5:1.25),brick?2:43)};w(p,q);w(q,p);const c=P(t,s*hw,0),d=P(T_,s*hw,0);sheer([c[0],c[2]],[d[0],d[2]],Y(t)-.1,Y(t)+.22,21);sheer([d[0],d[2]],[c[0],c[2]],Y(t)-.1,Y(t)+.22,21)}
+quad4(P(t,hW,Y(t)-1.5),P(t,-hW,Y(t)-1.5),P(T_,hW,Y(T_)-1.5),P(T_,-hW,Y(T_)-1.5),4)}
 for(let t=3;t<L-3;t+=7){const H=new Kit;H.beam(V(...P(t,0,Y(t)+.1)),V(...P(t+3,0,Y(t+3)+.1)),.25,.05);for(const g of H.g)put(g,33)}
-for(const o of[-8.4,-4.2,0,4.2,8.4]){const p=P(L*.5,o,0);taper(p[0],p[2],.75,.75,88.5,Y(L/2)-1.4,49,10)}}
+if(L>50)for(const o of[-8.4,-4.2,0,4.2,8.4]){const p=P(L*.5,o,0);taper(p[0],p[2],.75,.75,88.5,Y(L/2)-1.4,49,10)}}
 // the footbridge the cattle path takes over the same road
 {const a=[-1516.5,-1967.5],b=[-1482,-2026],H=new Kit,y=77.5;H.beam(V(a[0],y,a[1]),V(b[0],y,b[1]),2.6,.7);const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L*1.25,(b[0]-a[0])/L*1.25];for(const s of[-1,1])for(const k of[.75,1.5])H.beam(V(a[0]+n[0]*s,y+k,a[1]+n[1]*s),V(b[0]+n[0]*s,y+k,b[1]+n[1]*s),.1,.1);for(const g of H.g)put(g,49);for(const f of[.27,.52,.77]){const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;box6(x,70.5,z,1.1,y-70.7,1.1,49)}
 for(const[p,q]of[[a,[-1524,-1955]],[b,[-1470,-2026]]]){const K_=new Kit;K_.beam(V(p[0],y-.1,p[1]),V(q[0],gy(...q)+.05,q[1]),2.6,.5);for(const g of K_.g)put(g,49)}}

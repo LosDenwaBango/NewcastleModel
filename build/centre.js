@@ -1283,12 +1283,12 @@ near(()=>{const f=P(11.5,-66),y=gy(...f);taper(f[0],f[1],.11,.06,y-.3,y+9.5,33,6
 {const q=P(-2,90),n=22,y=gy(...q)+.28,r=[];for(let k=0;k<n;k++){const t=-k/n*Math.PI*2;r.push(P(-2+Math.cos(t)*6.5,92+Math.sin(t)*13.5))}lid([r],y,12);for(let k=0;k<n;k++){const a=r[k],b=r[(k+1)%n];sheer(a,b,y-.8,y,46);sheer(b,a,y-.8,y,46)}}
 }
 {// ---------- the Town Moor: Grandstand Road's bridge over the A167, the cattle path bridge, the Palace of Arts, cows, golf flags and allotment huts
-// Grandstand Road bridge: a wide concrete deck on one row of piers
-{const a=[-2096.5,-2281],b=[-2061.6,-2346.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],P=(t,o,y)=>[a[0]+u[0]*t+n[0]*o,y,a[1]+u[1]*t+n[1]*o],Y=t=>96.42+t*.0098,Q=(t,T_,o,O,d,s)=>quad4(P(t,o,Y(t)+d),P(t,O,Y(t)+d),P(T_,o,Y(T_)+d),P(T_,O,Y(T_)+d),s);
-for(let t=0;t<L;t+=L/6){const T_=t+L/6;Q(t,T_,-7,7,.06,11);for(const s of[-1,1]){const o=s>0?[7,10.6]:[-10.6,-7];Q(t,T_,...o,.22,13);const A=P(t,s*10.6,0),B=P(T_,s*10.6,0),p=[A[0],A[2]],q=[B[0],B[2]];const w=(p,q)=>{sheer(p,q,Y(t)-1.5,Y(t)+.25,49);sheer(p,q,Y(t)+.25,Y(t)+1.25,43)};w(p,q);w(q,p);const c=P(t,s*7,0),d=P(T_,s*7,0);sheer([c[0],c[2]],[d[0],d[2]],Y(t)-.1,Y(t)+.22,21);sheer([d[0],d[2]],[c[0],c[2]],Y(t)-.1,Y(t)+.22,21)}
-quad4(P(t,10.6,Y(t)-1.5),P(t,-10.6,Y(t)-1.5),P(T_,10.6,Y(T_)-1.5),P(T_,-10.6,Y(T_)-1.5),4)}
+// road bridges: a flat deck with kerbs and parapets, on one row of piers where the gap is wide
+for(const[ax,az,ya,bx_,bz,yb,hw,hW]of[[-2096.5,-2281,96.42,-2061.6,-2346.5,97.15,7,10.6],...D.spans]){const a=[ax,az],b=[bx_,bz],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],P=(t,o,y)=>[a[0]+u[0]*t+n[0]*o,y,a[1]+u[1]*t+n[1]*o],Y=t=>ya+(yb-ya)*t/L,Q=(t,T_,o,O,d,s)=>quad4(P(t,o,Y(t)+d),P(t,O,Y(t)+d),P(T_,o,Y(T_)+d),P(T_,O,Y(T_)+d),s),brick=hW<9;
+for(let t=0;t<L-.01;t+=L/6){const T_=t+L/6;Q(t,T_,-hw,hw,.06,11);for(const s of[-1,1]){const o=s>0?[hw,hW]:[-hW,-hw];Q(t,T_,...o,.22,13);const A=P(t,s*hW,0),B=P(T_,s*hW,0),p=[A[0],A[2]],q=[B[0],B[2]];const w=(p,q)=>{sheer(p,q,Y(t)-1.5,Y(t)+.25,brick?43:49);sheer(p,q,Y(t)+.25,Y(t)+(brick?1.5:1.25),brick?2:43)};w(p,q);w(q,p);const c=P(t,s*hw,0),d=P(T_,s*hw,0);sheer([c[0],c[2]],[d[0],d[2]],Y(t)-.1,Y(t)+.22,21);sheer([d[0],d[2]],[c[0],c[2]],Y(t)-.1,Y(t)+.22,21)}
+quad4(P(t,hW,Y(t)-1.5),P(t,-hW,Y(t)-1.5),P(T_,hW,Y(T_)-1.5),P(T_,-hW,Y(T_)-1.5),4)}
 for(let t=3;t<L-3;t+=7){const H=new Kit;H.beam(V(...P(t,0,Y(t)+.1)),V(...P(t+3,0,Y(t+3)+.1)),.25,.05);for(const g of H.g)put(g,33)}
-for(const o of[-8.4,-4.2,0,4.2,8.4]){const p=P(L*.5,o,0);taper(p[0],p[2],.75,.75,88.5,Y(L/2)-1.4,49,10)}}
+if(L>50)for(const o of[-8.4,-4.2,0,4.2,8.4]){const p=P(L*.5,o,0);taper(p[0],p[2],.75,.75,88.5,Y(L/2)-1.4,49,10)}}
 // the footbridge the cattle path takes over the same road
 {const a=[-1516.5,-1967.5],b=[-1482,-2026],H=new Kit,y=77.5;H.beam(V(a[0],y,a[1]),V(b[0],y,b[1]),2.6,.7);const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L*1.25,(b[0]-a[0])/L*1.25];for(const s of[-1,1])for(const k of[.75,1.5])H.beam(V(a[0]+n[0]*s,y+k,a[1]+n[1]*s),V(b[0]+n[0]*s,y+k,b[1]+n[1]*s),.1,.1);for(const g of H.g)put(g,49);for(const f of[.27,.52,.77]){const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;box6(x,70.5,z,1.1,y-70.7,1.1,49)}
 for(const[p,q]of[[a,[-1524,-1955]],[b,[-1470,-2026]]]){const K_=new Kit;K_.beam(V(p[0],y-.1,p[1]),V(q[0],gy(...q)+.05,q[1]),2.6,.5);for(const g of K_.g)put(g,49)}}
@@ -1307,6 +1307,26 @@ H.beam(W(-1,0,1.15),W(.95,0,1.2),.75,.85);H.beam(W(.9,0,1.3),W(1.5,0,rn(q+33)<.6
 for(let i=0;i<D.pins.length;i+=3){const[x,y,z]=D.pins.slice(i,i+3);taper(x,z,.07,.05,y-.2,y+3.2,33,4);quad4([x,y+2.3,z],[x+1.3,y+2.45,z+.5],[x,y+3.2,z],[x+1.3,y+2.9,z+.5],62);quad4([x+1.3,y+2.45,z+.5],[x,y+2.3,z],[x+1.3,y+2.9,z+.5],[x,y+3.2,z],62)}
 // allotment huts
 for(let i=0;i<D.huts.length;i+=3){const[x,y,z]=D.huts.slice(i,i+3),k=(i*7)%5;box6(x,y-.5,z,2.3,2.5,1.9,[20,45,16,20,60][k]);box6(x,y+2,z,2.7,.15,2.3,[7,5,43,7,5][k])}}
+{// ---------- Byker out to Chillingham Road: the two Metro stations, and the Byker Wall where it faces the bypass
+for(const[x,z,ux,uz,y,L]of[[1645,-898.2,.964,-.266,43.05,90],[2192.5,-1677,.887,-.462,36.1,90]]){const nx=-uz,nz=ux,P=(t,o,h)=>v3([x+ux*t+nx*o,z+uz*t+nz*o],y+h);
+for(const s of[-1,1]){const a=s*3.45,b=s*7.2,T=-L/2,E=L/2,w=(p,q,lo,hi,c)=>{quad4([p[0],lo,p[2]],[q[0],lo,q[2]],[p[0],hi,p[2]],[q[0],hi,q[2]],c);quad4([q[0],lo,q[2]],[p[0],lo,p[2]],[q[0],hi,q[2]],[p[0],hi,p[2]],c)},f=(o,O,h,c)=>{const q=[P(T,o,h),P(T,O,h),P(E,o,h),P(E,O,h)];s>0?quad4(...q,c):quad4(q[1],q[0],q[3],q[2],c)};
+f(a,b,.95,13);f(a+s*.45,a+s*.7,.97,32);w(P(T,a,0),P(E,a,0),y-.6,y+.95,21);w(P(T,b,0),P(E,b,0),y-2,y+1.1,21);w(P(T,a,0),P(T,b,0),y-1,y+.95,21);w(P(E,a,0),P(E,b,0),y-1,y+.95,21);
+// shelters in the system's cream and black, with a flat roof, and a rail along the back
+for(const t of[-20,18]){const c=(m,o,h)=>P(t+m,a+s*(1.3+o),h);w(c(-7,2,0),c(7,2,0),y+.95,y+3.2,22);for(const m of[-7,7])w(c(m,.3,0),c(m,2,0),y+.95,y+3.2,22);const H=new Kit;H.beam(V(...P(t-7.8,a+s*2.2,3.35)),V(...P(t+7.8,a+s*2.2,3.35)),3.2,.3);for(const g of H.g)put(g,33);near(()=>w(c(-7.02,2.02,0),c(7.02,2.02,0),y+2.7,y+3,32))}
+near(()=>{const H=new Kit;for(const h of[1.5,2])H.beam(V(...P(T,b,h)),V(...P(E,b,h)),.07,.07);for(let t=T;t<=E;t+=3)H.beam(V(...P(t,b,.9)),V(...P(t,b,2)),.07,.07);for(const g of H.g)put(g,24)});
+crowd&&crowd(...(()=>{const p=P(s*12,a+s*1.7,0);return[p[0],p[2],9,s>0?5:4]})())}}
+msign(1663,-919);msign(2205,-1661);
+// footbridge at the end of the Chillingham Road platforms, and the path that crosses the two lines west of it
+for(const[a,b,h]of[[[2215,-1700],[2226,-1680],43.2]]){const H=new Kit,L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L*1.1,(b[0]-a[0])/L*1.1];H.beam(V(a[0],h,a[1]),V(b[0],h,b[1]),2.3,.5);for(const s of[-1,1])for(const k of[.6,1.3])H.beam(V(a[0]+n[0]*s,h+k,a[1]+n[1]*s),V(b[0]+n[0]*s,h+k,b[1]+n[1]*s),.1,.1);for(const g of H.g)put(g,59);for(const p of[a,b])box6(p[0],gy(...p)-1,p[1],1.2,h-gy(...p)+.9,1.2,4)}
+// the Wall: patterned brick and few windows to the road, painted timber balconies to the sun
+const hz=(a,b)=>{const s=Math.sin(a*12.9+b*78.2)*43758.5;return s-Math.floor(s)},BR=[1,74,79,2,81,45],TB=[59,16,31,32,77,60];
+for(const[g,t,r]of D.wallb){let A=0;const n=r.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;A+=r[i*2]*r[j*2+1]-r[j*2]*r[i*2+1]}const R=Array.from({length:n},(_,i)=>[r[i*2],r[i*2+1]]);if(A<0)R.reverse();// clockwise seen from above, so each front faces out
+lid([R],t,9);const fl=Math.max(1,Math.round((t-g)/2.7)),f=(t-g)/fl;
+for(let i=0;i<n;i++){const F=front(R[(i+1)%n],R[i]),L=F.L;if(L<.6)continue;const o=F.P(0,1),q=F.P(0,0),south=(o[1]-q[1])>.25,m=Math.max(1,Math.round(L/6));
+for(let k=0;k<m;k++){const x0=k*L/m,x1=x0+L/m,h=hz(R[i][0]+k*3.1,R[i][1]),c=BR[h*6|0],c2=BR[(h*6+1+hz(k,h)*3|0)%6],s1=g+f*Math.ceil(fl*(.25+.5*hz(h,3)));F.q(x0,x1,0,g-2,s1,c);if(s1<t)F.q(x0,x1,0,s1,t+.5,c2);else F.q(x0,x1,0,t-.01,t+.5,c2);
+for(let j=0;j<fl;j++){const y=g+j*f,z=hz(x0+j*7.7,h);if(south){if(j&&z<.72){const col=TB[(h*6+j)%6|0];F.box(x0+.5,x1-.5,0,1.5,y-.15,y,20);F.box(x0+.5,x1-.5,1.42,1.5,y,y+1,col)}F.q(x0+.9,x1-.9,.04,y+.3,y+2.15,j%2?22:33);near(()=>F.q((x0+x1)/2-.5,(x0+x1)/2+.5,.07,y+.05,y+2.1,TB[(z*6)|0]))}
+else if(z<.62&&x1-x0>2.4){const w=.35+.3*hz(z,j);F.q((x0+x1)/2-w-.9,(x0+x1)/2+w-.9,.04,y+1.1,y+2,22);if(z<.3)F.q((x0+x1)/2+.9-w,(x0+x1)/2+.9+w,.04,y+1.1,y+2,22)}}}
+F.box(0,L,0,.25,t+.45,t+.65,TB[hz(R[i][0],1)*3|0])}}}
 
 {// ---------- terraces, house by house: [front left, front right, back right, back left, ground, eaves, ridge, offshoot length and height]
 // w wall, d dressings, b basement height and slot, bay storeys (0 none), f floor height, wide = door in the middle, dm dormers, band = coloured course under the eaves

@@ -113,12 +113,12 @@ vec4 W=modelMatrix*vec4(q,1.);
 #endif
 w=W.xyz;W=viewMatrix*W;vz=-W.z;gl_Position=projectionMatrix*W;}`;
 const FS=`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform vec3 pal[83];uniform vec4 st[3];uniform sampler2D ground,ground2,ground3;uniform float look;uniform vec4 box,cutr[8];flat in float vs,vh;in float vz;in vec2 vc;flat in vec2 vn;in vec3 w,nn;
+uniform vec3 pal[83];uniform vec4 st[3];uniform sampler2D ground,ground2,ground3;uniform float look;uniform vec4 box,cutr[12];flat in float vs,vh;in float vz;in vec2 vc;flat in vec2 vn;in vec3 w,nn;
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
 float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){int s=int(vs+.5);
 #ifdef EDGE
-float ins=-9.;for(int i=0;i<8;i++){vec2 e=min(w.xz-cutr[i].xy,cutr[i].zw-w.xz);ins=max(ins,min(e.x,e.y));}if(ins<0.||(s==15&&vn.x<.5&&abs(nn.y)>.5&&ins<.3))discard;
+float ins=-9.;for(int i=0;i<12;i++){vec2 e=min(w.xz-cutr[i].xy,cutr[i].zw-w.xz);ins=max(ins,min(e.x,e.y));}if(ins<0.||(s==15&&vn.x<.5&&abs(nn.y)>.5&&ins<.3))discard;
 #endif
 bool cut=s==36,bank=s==37;if(cut||bank)s=10;vec3 c=pal[s];float a=1.;vec2 sp0=vec2(w.x*.82+w.z*.57,w.z*.82-w.x*.57);
 vec3 n=normalize(nn);if(s!=10&&!gl_FrontFacing)n=-n;float up=abs(n.y);
@@ -226,7 +226,7 @@ if(s==74){// the sliced edge of the ground: turf or tarmac, then earth, clay and
 if(s==75){float k=(vc.x+vc.y)/1.5,fk=fwidth(k);c=mix(pal[47],pal[9],.35);c=mix(c,pal[24],.4*mix(step(.8,fract(k)),.2,smoothstep(.25,.7,fk)));a=1.;}
 #endif
 o0=vec4(c,a);o1=vec4(n.x,n.z,w.y,vz);if(fen){o0.a=.75;o1.xy=vec2(0.);}}`;
-const U={pal,clock,ground:{value:null},ground2:{value:null},ground3:{value:null},look:{value:1},st:{value:[0,1,2].map(()=>new T.Vector4(1e6,1e6,1,0))},box:{value:new T.Vector4},cutr:{value:Array.from({length:8},()=>new T.Vector4(1e7,1e7,1e7,1e7))}};
+const U={pal,clock,ground:{value:null},ground2:{value:null},ground3:{value:null},look:{value:1},st:{value:[0,1,2].map(()=>new T.Vector4(1e6,1e6,1,0))},box:{value:new T.Vector4},cutr:{value:Array.from({length:12},()=>new T.Vector4(1e7,1e7,1e7,1e7))}};
 const make=d=>new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:U,vertexShader:VS,fragmentShader:FS,defines:d||{}});
 // one large shader, compiled as several small ones: ground, windowed walls, plain surfaces, and everything else. Only pieces at the edge of the map test for the cut
 const paint=make({KIND:0,EDGE:1}),plain_=make({KIND:3,EDGE:1}),walk=make({KIND:3,EDGE:1,WALK:1}),puff=make({KIND:3,EDGE:1,PUFF:1}),SKIN=[[paint,paint],[make({KIND:1}),make({KIND:1,EDGE:1})],[make({KIND:2}),make({KIND:2,EDGE:1})],[make({KIND:3}),plain_]];

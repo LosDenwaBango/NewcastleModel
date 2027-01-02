@@ -1,4 +1,4 @@
-"""Roads, paths and kinds of ground for the added parts of the map, read from the OpenStreetMap picture frames.py laid out (© OpenStreetMap contributors). Run by hand: python3 moor_roads.py moor|heaton; writes net.pkl and ground classes beside the picture."""
+"""Roads, paths and kinds of ground for the added parts of the map, read from the OpenStreetMap picture frames.py laid out (© OpenStreetMap contributors). Run by hand: python3 moor_roads.py moor|byk2; writes net.pkl and ground classes beside the picture."""
 import cv2,json,math,sys,pickle,numpy as np,sknw
 from skimage.morphology import skeletonize
 from shapely.geometry import LineString

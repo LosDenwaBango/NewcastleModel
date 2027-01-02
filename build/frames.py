@@ -1,4 +1,4 @@
-"""Survey heights and ordinary OpenStreetMap views for the parts added to the map, laid in the model's own frame. Run by hand: python3 frames.py moor|heaton. Needs the survey tiles and the views; writes G.npy, S.npy, osm.png and meta.json for that part."""
+"""Survey heights and ordinary OpenStreetMap views for the parts added to the map, laid in the model's own frame. Run by hand: python3 frames.py moor|byk2. Needs the survey tiles and the views; writes G.npy, S.npy, osm.png and meta.json for that part."""
 import numpy as np,cv2,json,glob,sys,os
 sys.path.insert(0,'/home/claude/seg')
 from pyproj import Transformer
@@ -10,7 +10,7 @@ def lay(win,x0,z0,x1,z1,st):         # part of a survey sheet (420-430 km E, 560
     a=np.linalg.lstsq(P,E.ravel()-420000,rcond=None)[0];b=np.linalg.lstsq(P,570000-N.ravel(),rcond=None)[0]
     x=np.arange(x0,x1,st)[None];z=np.arange(z0,z1,st)[:,None];return cv2.remap(win,(a[0]+a[1]*x+a[2]*z+a[3]*x*z-.5).astype(np.float32),(b[0]+b[1]*x+b[2]*z+b[3]*x*z-.5).astype(np.float32),1)-2.4
 V={'moor':dict(box=(-3190,-3590,-180,-1430),v=[('1adrf9',-2660,-3280),('kcdyd5',-2660,-2690),('mlz5nz',-2660,-2100),('zh31tw',-2660,-1790),('2y4uf8',-1700,-3280),('i565dw',-1700,-2690),('7010a2',-1700,-2100),('0fy8aq',-1700,-1790),('d4dg96',-740,-3280),('pfeau2',-740,-2690),('ymbl2m',-740,-2100),('cw1a51',-740,-1790)]),
-   'heaton':dict(box=(1190,-1830,2420,-650),v=[('7thpfs',1790,-1530),('0l3cyz',1790,-960)])}
+   'byk2':dict(box=(1190,-1830,2420,-650),v=[('7thpfs',1790,-1530),('0l3cyz',1790,-960)])}
 if __name__=='__main__':
     import sketch
     k=sys.argv[1];x0,z0,x1,z1=V[k]['box'];O=f'/home/claude/city5/{k}/';os.makedirs(O,exist_ok=True)

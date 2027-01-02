@@ -14,6 +14,17 @@ def at(A,x,z,r=2): i,j=int(round(x/s+m['CX'])),int(round(z/s+m['CY']));i=min(W-r
 # ---------- heights, on the model's own 6 m lattice carried on
 ia,ib=math.ceil((m['CX']*-s+6-OX0)/st),math.floor(((W-m['CX'])*s-6-OX0)/st);ja,jb=math.ceil((-m['CY']*s+6-OZ0)/st),math.floor(((H-m['CY'])*s-6-OZ0)/st)
 gx=OX0+np.arange(ia,ib+1)*st;gz=OZ0+np.arange(ja,jb+1)*st;GS=cv2.blur(np.array(G,np.float32),(7,7));hg=np.array([[GS[min(H-1,max(0,int(round(z/s+m['CY'])))),min(W-1,max(0,int(round(x/s+m['CX']))))] for x in gx] for z in gz])
+LINES=[]                                     # railways and sunken roads: the ground is cut to their own level along them
+for L0 in getattr(cfg,'CARVE',[]):
+    l=LineString(L0['p']);t=np.arange(0,l.length+.1,4);P=np.array([l.interpolate(v).coords[0] for v in t]);y=np.array([float(np.median(np.array(G[max(0,int(z/s+m['CY'])-2):int(z/s+m['CY'])+3,max(0,int(x/s+m['CX'])-2):int(x/s+m['CX'])+3]))) for x,z in P])
+    for a,b in L0.get('level',[]):
+        i=(P[:,0]>=a)&(P[:,0]<=b);k_=np.where(~i)[0];y[i]=np.interp(np.where(i)[0],k_,y[k_])
+    for x0,x1,v0,v1 in L0.get('fix',[]): i=(P[:,0]>=x0)&(P[:,0]<=x1)&(P[:,1]>L0.get('z',(-1e9,))[0]);y[i]=np.interp(t[i],[t[i][0],t[i][-1]],[v0 if v0 is not None else y[i][0],v1 if v1 is not None else y[i][-1]])
+    k_=np.hanning(13)[1:-1];k_/=k_.sum();y=np.convolve(np.pad(y,5,'edge'),k_,'valid');LINES.append((L0,l,t,P,y))
+    if L0.get('hw'):
+        for j,i in np.argwhere(np.ones(hg.shape,bool)&(gx[None]>P[:,0].min()-15)&(gx[None]<P[:,0].max()+15)&(gz[:,None]>P[:,1].min()-15)&(gz[:,None]<P[:,1].max()+15)):
+            p_=Point(gx[i],gz[j]);d=l.distance(p_)
+            if d<L0['hw'] and any(a<=gx[i]<=b for a,b in L0.get('x',[(-1e9,1e9)])) and not('z' in L0 and gx[i]>1700 and gz[j]>L0['z'][0]): hg[j,i]=float(np.interp(l.project(p_),t,y))-L0.get('dip',0)
 def grd(x,z):
     a=min(len(gx)-1.001,max(0,(x-gx[0])/st));b=min(len(gz)-1.001,max(0,(z-gz[0])/st));i,j=int(a),int(b);p,q=a-i,b-j;return (hg[j,i]*(1-p)+hg[j,i+1]*p)*(1-q)+(hg[j+1,i]*(1-p)+hg[j+1,i+1]*p)*q
 # ---------- roads
@@ -46,6 +57,7 @@ for rnd in range(3):
     for g,a,b in sorted(cand):
         if a in used or b in used: continue
         l=LineString([H_[a][0],H_[b][0]])
+        if l.intersection(er).length>6: continue          # across ground drawn by hand instead
         if any(LineString(E[i][0]).intersects(l) for i in range(len(E)) if i not in(lo[a][0],lo[b][0])) and l.length>20: continue
         used|={a,b};i=lo[a][0];E.append([[tuple(H_[a][0]),tuple(H_[b][0])],min(E[i][1],E[lo[b][0]][1]),0,E[i][3],0]);n+=1
     # a loose end pointing straight at a road not far off reaches it
@@ -56,7 +68,7 @@ for rnd in range(3):
             if i==v[0]: continue
             q=ray.intersection(LineString(E[i][0]))
             if not q.is_empty: c=np.array(q.coords[0] if q.geom_type in('Point','LineString') else q.geoms[0].coords[0]);g=np.hypot(*(c-p));best=(g,i,c) if best is None or g<best[0] else best
-        if best and not NEW.boundary.distance(Point(p))<4:
+        if best and not NEW.boundary.distance(Point(p))<4 and LineString([p,best[2]]).intersection(er).length<6:
             _,i,c=best;l=LineString(E[i][0]);a=l.project(Point(c));E.append([[tuple(p),tuple(c)],E[v[0]][1],0,E[v[0]][3],0])
             if 2<a<l.length-2: q=E[i];x,y=substring(l,0,a),substring(l,a,l.length);E[i]=[[*list(x.coords)[:-1],tuple(c)],*q[1:]];E.append([[tuple(c),*list(y.coords)[1:]],*q[1:]])
     print('joined',n)
@@ -117,7 +129,7 @@ grass=np.isin(cls,[1,2,7,8]).astype(np.uint8);sand=(cls==7).astype(np.uint8);san
 for M_,lim in((pond,900),(rough,1500)):
     k,l,stt,_=cv2.connectedComponentsWithStats(M_);M_[np.isin(l,[i for i in range(1,k) if stt[i,4]*px*px<lim])]=0
 grass[(cls==3)&(rough==0)]=1;grass[(cls==4)&(pond==0)]=1
-town=np.isin(cls,[5,10]).astype(np.uint8);yard=np.isin(cls,[6]).astype(np.uint8)
+town=np.isin(cls,[5,10]).astype(np.uint8);yard=cv2.morphologyEx(cv2.morphologyEx(np.isin(cls,[6]).astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(2,(27,27))),cv2.MORPH_OPEN,cv2.getStructuringElement(2,(17,17)));town[yard>0]=0
 dr=cv2.distanceTransform(1-RN,cv2.DIST_L2,5)*px;db=cv2.distanceTransform(1-bm,cv2.DIST_L2,5)*px
 gz_=np.zeros((H,W),np.uint8)
 for q in cfg.GARDENS: cv2.fillPoly(gz_,[Q(q)],1,cv2.LINE_8,4)
@@ -125,6 +137,7 @@ gard=((cls==5)&(dr>cfg.GARD)&(db>1.6)&(gz_>0)).astype(np.uint8);gard=cv2.morphol
 verge=((dr<30)&(cls==5)&(db>25)&(cv2.blur(np.isin(cls,[1,2]).astype(np.float32),(141,141))>.35)).astype(np.uint8);grass|=verge          # the strips beside the moor roads are grass, not pavement
 pave=np.zeros((H,W),np.uint8)
 for w,P in cfg.PATHS: line(pave,smooth(P,8),w)
+for w,P in getattr(cfg,'PAVEL',[]): line(pave,P,w)
 for q in cfg.PAVED: cv2.fillPoly(pave,[Q(q)],1,cv2.LINE_8,4)
 for w,P in cfg.MID: line(RN,P,w,0);line(grass,P,w)
 grass[(sand>0)|(pond>0)|(RN>0)|(pave>0)]=0;pave[RN>0]=0
@@ -141,7 +154,7 @@ cv2.imwrite(NAME+'_ground.png',np.vstack([g1,g2,g3]).round().clip(0,255).astype(
 h=np.array(S)-np.array(G);NP=prep(REG.buffer(-1));NQ=prep(NEW.buffer(1));oldb=[Polygon(np.array(b[4]).reshape(-1,2)).buffer(0) for b in C['b'] if b[3]!=-1];oldb=[p for p in oldb if p.area and p.intersects(NEW.buffer(30))]
 LN=[LineString(np.array(e[5]).reshape(-1,3)[:,[0,2]]) for e in net];RT=STRtree(LN);road=lambda p:LN[RT.nearest(Point(p))].distance(Point(p));WW=lambda x,y:(x*s-m['CX']*s,y*s-m['CY']*s)
 B=cv2.morphologyEx(bm,cv2.MORPH_OPEN,np.ones((6,6),np.uint8));k,l,stt,_=cv2.connectedComponentsWithStats(B,connectivity=4)
-rows=[];blocks=[];foot=[];hide=[];gone=0;thin=0
+rows=[];blocks=[];foot=[];hide=[];wall=[];gone=0;thin=0
 def row(A,B_,w,kind,n,side,hr,tone,gr):
     A,B_=np.array(A,float),np.array(B_,float);d=(B_-A)/np.hypot(*(B_-A));q=np.array([-d[1],d[0]]);c=(A+B_)/2
     if (road(c+q*9)>road(c-q*9)) if side is None else side<0: A,B_=B_,A;d=-d;q=-q
@@ -161,6 +174,10 @@ for i in range(1,k):
     (cx,cy),(rw,rh),t=cv2.minAreaRect(cs)
     if rw<rh: rw,rh,t=rh,rw,t+90
     un=np.array([math.cos(math.radians(t)),math.sin(math.radians(t))]);L,w=rw*s+.4,rh*s+.4;ctr=np.array(WW(cx+x0,cy+y0));dist=cv2.distanceTransform(cv2.copyMakeBorder(mm,1,1,1,1,0),cv2.DIST_L2,5)[1:-1,1:-1];wmax=dist.max()*2*s;tone=1+(i*7)%3 if cfg.TONE(X,Z) is None else cfg.TONE(X,Z);full=ar>.74*rw*rh
+    sp=cfg.SHOPS(X,Z,a_) if hasattr(cfg,'SHOPS') else None
+    if sp is not None and hr<15: continue        # laid out as parades of shops below
+    if hasattr(cfg,'WALL') and cfg.WALL(X,Z) and hr>5.5:
+        p=cv2.approxPolyDP(cs,1.8,True)[:,0];wall.append([r1(gr),r1(gr+md),[r1(c) for q in p for c in WW(q[0]+x0,q[1]+y0)]]);foot.append(wall[-1][2]);continue
     foot.append([r1(c) for p in cv2.approxPolyDP(cs,1.5,True)[:,0] for c in WW(p[0]+x0,p[1]+y0)])
     if hr<3.1 and a_<60: blocks.append([gr,gr+md,0,foot[-1],56]);continue
     if full and w<13.5 and hr<12.5 and hr>3.4:
@@ -186,6 +203,28 @@ for i in range(1,k):
     p=cv2.approxPolyDP(cs,2.4,True)[:,0];ring=[r1(c) for q in p for c in WW(q[0]+x0,q[1]+y0)]
     if len(ring)<8: continue
     blocks.append([gr,gr+(md if hr<14 else float(np.percentile(good,70))),[ctr[0],ctr[1],L,w,math.radians(t)] if full and w<22 and hr<15 and hr-md>.8 else 0,ring,cfg.KD(X,Z,hr,a_)])
+# ---------- the high streets: parades of shops set out along the road wherever the survey shows a front standing
+if hasattr(cfg,'PARADE'):
+    done=unary_union([Polygon(np.array(f).reshape(-1,2)).buffer(0) for f in foot if len(f)>7]);net_=unary_union([q.buffer(3.2) for q in LN]);hs=cv2.blur(np.where(h>25,0,h).astype(np.float32),(3,3));HH=lambda p:float(hs[min(H-1,max(0,int(p[1]/s+m['CY']))),min(W-1,max(0,int(p[0]/s+m['CX'])))]);ns=0
+    for P in cfg.PARADE:
+        l=LineString(P)
+        for sd in(1,-1):
+            run_=[]
+            def flush():
+                global ns
+                if run_:
+                    t0,t1=run_[0][0]-3.2,run_[-1][0]+3.2;a,b=np.array(l.interpolate(max(0,t0)).coords[0]),np.array(l.interpolate(t1).coords[0]);U=(b-a)/np.hypot(*(b-a));V=np.array([-U[1],U[0]])*sd;f0=float(np.median([q[1] for q in run_]));D_=min(11.,max(7.,float(np.median([q[2] for q in run_]))));hr=float(np.median([q[3] for q in run_]));L=np.hypot(*(b-a));c=(a+b)/2+V*(f0+D_/2);R=[r1(v) for e_,d_ in((0,0),(1,0),(1,1),(0,1)) for v in a+U*L*e_+V*(f0+D_*d_)];gr=grd(*((a+b)/2+V*(f0-1)));e=max(5.4,hr-1.9);z=int(abs(a[0]*.37+a[1]*.11))
+                    blocks.append([gr,gr+e,[c[0],c[1],L,D_,math.atan2(U[1],U[0]),gr+max(hr,e+1.8)],R,[42,42,2,42,44,42][z%6],[7,5,7,9][z%4]]);foot.append(R);ns+=len(run_)
+                run_.clear()
+            for t in np.arange(4,l.length-4,6.4):
+                a=np.array(l.interpolate(t).coords[0]);b=np.array(l.interpolate(t+1).coords[0]);V=np.array([-(b-a)[1],(b-a)[0]])*sd;U=b-a;col=[float(np.median([HH(a+V*v+U*q) for q in(-2.4,0,2.4)])) for v in range(5,36)];f=next((i for i in range(20) if min(col[i:i+4])>3.4),None)
+                if f is None: flush();continue
+                d=next((i for i in range(f,len(col)) if col[i]<3),len(col))-f;v=float(np.median(col[f:f+min(d,9)]));fr=f+5-.3;c=a+V*(fr+4);box_=Polygon([a+V*fr-U*3,a+V*fr+U*3,a+V*(fr+7)+U*3,a+V*(fr+7)-U*3])
+                if d<5 or v>14 or box_.intersection(done).area>8 or box_.intersection(net_).area>3 or not NP.contains(Point(*c)) or not NQ.contains(Point(*c)): flush();continue
+                if run_ and (abs(run_[-1][1]-fr)>1.6 or abs(run_[-1][3]-v-1)>1.5 or len(run_)>3): flush()
+                run_.append((t,fr,d,v+1))
+            flush();done=unary_union([done]+[Polygon(np.array(f).reshape(-1,2)).buffer(0) for f in foot[-60:] if len(f)==8])
+    print('shop units',ns)
 for a,b,c,d,w,n,k_,t in cfg.EXTRA: g=grd((a+c)/2,(b+d)/2);rows.append([a,b,c,d,w,n,r1(g),r1(g+4.9),r1(g+7.2),[],k_,t]);foot.append([a,b,c,d,c,d-w,a,b-w])
 print('rows',len(rows),'blocks',len(blocks),'already there',gone,'nothing standing',thin)
 FZ=unary_union([Polygon(np.array(f).reshape(-1,2)).buffer(.3) for f in foot if len(f)>7]);
@@ -247,7 +286,18 @@ pins=[];k,l,stt,cc=cv2.connectedComponentsWithStats(cv2.morphologyEx((L_['cls']=
 for i in range(1,k):
     X,Z=cc[i][0]*u-m['CX']*s,cc[i][1]*u-m['CY']*s
     if 60<stt[i,4]*u*u<1100 and cfg.GOLF(X,Z): pins+=[r1(X),r1(grd(X,Z)),r1(Z)]
-print('pins',len(pins)//3);json.dump(dict(pins=pins,huts=huts,hide=hide,x=ia,z=ja,nx=len(gx),nz=len(gz),h=[int(round(v*10)) for v in hg.ravel()],cut=cfg.CUT,net=net,nn=len(nodes),rows=rows,blocks=[[r1(a-1),r1(b),[r1(c) if j<4 else round(float(c),3) for j,c in enumerate(r)] if r else 0,p,kd] for a,b,r,p,kd in blocks],trees=trees,parked=parked,folk=folk,K=[K,KZ]),open(NAME+'.json','w'),separators=(',',':'))
+print('pins',len(pins)//3)
+def spot(x,z): return float(np.median(np.array(S[int(z/s+m['CY'])-2:int(z/s+m['CY'])+3,int(x/s+m['CX'])-2:int(x/s+m['CX'])+3])))
+spans=[[*map(float,a),r2(spot(*a)),*map(float,b),r2(spot(*b)),w,W_] for a,b,w,W_ in getattr(cfg,'SPANS',[])];print('spans',spans)
+rail=[]
+for L0,l,t,P,y in LINES:
+    if 'rail' in L0:
+        d=np.gradient(P,axis=0);d/=np.hypot(*d.T)[:,None];rail.append(dict(rail=L0['rail'],tracks=[[n,[v for p,q,h in zip(P,d,y) for v in(r1(p[0]-q[1]*o),r2(h+L0['up']),r1(p[1]+q[0]*o))]] for n,o in L0.get('tracks',[])],parts=[[v for p,h in zip(P,y) if a<=(p[0] if ax=='x' else p[1])<=b for v in(r1(p[0]),r2(h+L0['up']),r1(p[1]),r2(grd(*p)))] for ax,a,b in L0.get('show',[('x',-1e9,1e9)])],**{k:v for k,v in L0.items() if k in('open','tun','piers','append')}))
+for P,o,gap in getattr(cfg,'CROWD',[]):
+    l=LineString(P)
+    for t in np.arange(0,l.length,gap):
+        if rng.random()<.7: a,b=np.array(l.interpolate(t).coords[0]),np.array(l.interpolate(t+1).coords[0]);d=b-a;q=a+np.array([-d[1],d[0]])*(o+rng.uniform(-1,1))*(1 if rng.random()<.5 else -1);folk+=[r1(q[0]),r2(grd(*q)+.03),r1(q[1])] if dr[int(q[1]/s+m['CY']),int(q[0]/s+m['CX'])]>.8 and not bm[int(q[1]/s+m['CY']),int(q[0]/s+m['CX'])] else []
+json.dump(dict(rail=rail,spans=spans,wall=wall,pins=pins,huts=huts,hide=hide,x=ia,z=ja,nx=len(gx),nz=len(gz),h=[int(round(v*10)) for v in hg.ravel()],cut=cfg.CUT,net=net,nn=len(nodes),rows=rows,blocks=[[r1(a-1),r1(b),[round(float(c),3) if j==4 else r1(c) for j,c in enumerate(r)] if r else 0,p,*kd] for a,b,r,p,*kd in blocks],trees=trees,parked=parked,folk=folk,K=[K,KZ]),open(NAME+'.json','w'),separators=(',',':'))
 v=(cv2.imread(O+'osm.png')*.45+130).astype(np.uint8);v[RN>0]=(110,110,110);v[grass>0]=(150,200,160);v[pave>0]=(235,240,245);v[rough>0]=(120,180,170)
 for r in rows:
     A,D=np.array(r[0:2]),np.array(r[2:4]);d=(D-A)/max(.1,np.hypot(*(D-A)));q=np.array([d[1],-d[0]])*r[4];cv2.fillPoly(v,[Q([A,D,D+q,A+q])],(70,80,170),cv2.LINE_8,4);cv2.line(v,*[tuple(map(int,Q([p])[0]//16)) for p in(A,D)],(0,0,0),2)

@@ -2,7 +2,7 @@
 import json,cv2,numpy as np,math
 from shapely.geometry import Polygon,box,Point
 from shapely.ops import unary_union
-C=json.load(open('site/city.json'));st=C['st'];X0,Z0,X1,Z1=C['ext'];nx,nz=C['nx'],C['nz'];PARTS=[json.load(open(n+'.json'))|{'n':n} for n in('moor',)]
+C=json.load(open('site/city.json'));st=C['st'];X0,Z0,X1,Z1=C['ext'];nx,nz=C['nx'],C['nz'];PARTS=[json.load(open(n+'.json'))|{'n':n} for n in('moor','byk2')]
 K,KZ=PARTS[0]['K'];cut=[]
 for p in PARTS:
     for q in p['cut']:
@@ -29,17 +29,31 @@ for k,n in enumerate(('ground','ground2','ground3')):
     m=cv2.warpAffine(m,T,(W,H),flags=0)>0;S[m]=w[m];cv2.imwrite(f'site/{n}.png',S)
 # roads, houses, trees, cars, people
 hide=0
+N0=C['nn']
 for p in PARTS:
+    sh=C['nn']-N0
+    for q in p['net']:
+        for k in(0,1): q[k]+=sh if q[k]>=N0 else 0
     C['net']+=p['net'];C['nn']=max(C['nn'],max(max(e[:2]) for e in p['net'])+1);Z=unary_union([Polygon(np.array(q).reshape(-1,2)).buffer(0) for q in p['hide'] if len(q)>6])
     for i,b in enumerate(C['b']):
         if b[3]==-1 or Z.is_empty: continue
         g=Polygon(np.array(b[4]).reshape(-1,2)).buffer(0)
         if g.area and g.intersection(Z).area>.3*g.area: hide+=1;b[3]=-1;b[2]=0;C['kd'].pop(str(i),None);C['eave']=[e for e in C['eave'] if not g.buffer(1).contains(Point((e[0]+e[2])/2,(e[1]+e[3])/2))]
     C['semi']+=p['rows']
-    for a,t,r,ring,kd in p['blocks']:
+    for a,t,r,ring,kd,*rc in p['blocks']:
         rf=0
-        if r: e=t-.5;rf=[*r[:4],r[4],round(e,1),round(e+min(4,1+r[3]*.25),1),0];t=rf[5]
-        C['b'].append([a,t,rf,int(Polygon(np.array(ring).reshape(-1,2)).area),ring]);C['rc'].append(45 if rf else 9);C['kd'][str(len(C['b'])-1)]=kd
+        if r and len(r)>5: rf=[*r[:5],t,max(r[5],t+1.4),0]
+        elif r: e=t-.5;rf=[*r[:4],r[4],round(e,1),round(e+min(4,1+r[3]*.25),1),0];t=rf[5]
+        C['b'].append([a,t,rf,int(Polygon(np.array(ring).reshape(-1,2)).area),ring]);C['rc'].append(rc[0] if rc else 45 if rf else 9);C['kd'][str(len(C['b'])-1)]=kd
+    for w in p.get('wall',[]): C.setdefault('wallb',[]).append(w)
+    C.setdefault('spans',[]).extend(p.get('spans',[]))
+    for R in p.get('rail',[]):                # railways carried on from the old edge
+        o=next(r for r in C['rails'] if r['n']==R['rail'] and r['p'][-4]>X1-9);k0=sum(math.hypot(o['p'][i+4]-o['p'][i],o['p'][i+6]-o['p'][i+2]) for i in range(0,len(o['p'])-4,4));part=R['parts'][0];o['p']+=part[4*3:]
+        for a,b,k in R.get('open',[]): o['o'].append([round(k0+a,1),round(k0+b,1),k])
+        for t in R['parts'][1:]: C['rails'].append(dict(bk=0,w=o['w'],t=o['t'],n=R['rail']+'2',o=[],p=t))
+        for n,v in R['tracks']:
+            T=next(t for t in C['tracks'] if t[0]==n)[1];i=3*int(np.argmax(T[::3]));del T[i+3:];T+=v[3*3:]          # anything after the edge was a stray
+        C['tun']+=R.get('tun',[]);C['piers']+=R.get('piers',[])
     C['trees']+=p['trees'];C['parked']+=p['parked'];C['folk']+=p['folk'];C.setdefault('huts',[]).extend(p['huts']);C.setdefault('pins',[]).extend(p['pins'])
 # the outline: rectangles that make up the careful map, and each straight piece of its edge
 U=unary_union([box(*q) for q in cut]);P=list(U.exterior.coords);E=[]
