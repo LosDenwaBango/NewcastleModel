@@ -10,6 +10,7 @@ for t,c,x,z,a,_ in O:
     t=t.replace("’","'").strip(' .,-');t=re.sub(r'(?<=[a-z])(?=[A-Z])',' ',t);t=re.sub(r'\s+',' ',t).replace("St. ","St ")
     if c<.8 or len(t)<4 or re.search(r'\d|[^A-Za-z\' ]',t) or not(t in ODD or re.search(r'(^|[\w\'] )('+SUF+')$',t)) or not(X0+5<x<X1-5 and Z0+5<z<Z1-5): continue
     if t!=t.title().replace("'S","'s") and not re.match(r'^([A-Z][a-z\']+ ?(of |the |and )?)+$',t): continue
+    if t=='Park Road' and x>1262 and z<0: continue                       # the end of Heaton Park Road
     if not any(q[0]+5<x<q[2]-5 and q[1]+5<z<q[3]-5 for q in C.get('cut',[[X0,Z0,X1,Z1]])): continue
     T.append([t,c,x,z,a])
 n=collections.Counter(t[0] for t in T)
