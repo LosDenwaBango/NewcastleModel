@@ -1,7 +1,7 @@
 import sys,http.server,threading,functools,os,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-d,out,port=sys.argv[1],sys.argv[2],int(sys.argv[3]);W,Hh=980,690
+d,out,port=sys.argv[1],sys.argv[2],int(sys.argv[3]);W,Hh=[int(v) for v in os.environ.get('size','980,690').split(',')]
 H=functools.partial(http.server.SimpleHTTPRequestHandler,directory=d)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
@@ -15,6 +15,7 @@ with sync_playwright() as p:
         elif '127.0.0.1' in u: route.continue_()
         else: route.abort()
     g.route('**/*',r);g.add_init_script('window.__hold=1');g.goto(f'http://127.0.0.1:{port}/');g.wait_for_function('window.__t',timeout=90000)
+    if 'stn' in os.environ: g.evaluate("document.getElementById('stname').click()")
     if 'night' in os.environ: g.evaluate("document.getElementById('night').click()")
     im=[]
     for i,v in enumerate(sys.argv[4:]):

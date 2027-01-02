@@ -1237,6 +1237,9 @@ const ey=e-h*(r-e)/(dep/2);quad4(p(-h,h,ey),p(L+h,h,ey),p(-h,m,r),p(L+h,m,r),roo
 F.box(-h,L+h,h-.1,h+.05,ey-.16,ey+.02,33);K.box(-h,L+h,h-.1,h+.05,ey-.16,ey+.02,33);for(const[x,o]of[[-h,0],[L+h,1]])for(const[a,b]of[[h,m],[-dep-h,m]]){const A=p(x,a,ey-.2),B=p(x,b,r-.2),A1=p(x,a,ey+.02),B1=p(x,b,r+.02);(a>b)==(o==1)?quad4(A,B,A1,B1,33):quad4(B,A,B1,A1,33)}
 if(ri%3==1)for(let i=0;i<n;i+=4){const q=F.P(Math.min(L-.5,i*w+w*.98),m);box6(q[0],r-.6,q[1],.7,1.6,.7,s0)}})}
 
+// ---------- shops on the ends of Arthur's Hill's terraces
+D.shopend.forEach(([ax,az,bx,bz,g],i)=>{const F=front([ax,az],[bx,bz]);shopf(F,.1,F.L-.1,.06,[31,16,59,32,12,62,24,76][i%8],{h:3.1})});
+
 {// ---------- terraces, house by house: [front left, front right, back right, back left, ground, eaves, ridge, offshoot length and height]
 // w wall, d dressings, b basement height and slot, bay storeys (0 none), f floor height, wide = door in the middle, dm dormers, band = coloured course under the eaves
 const SY=[{w:44,d:33,b:1.1,bs:44,bay:9,f:3.5,dm:1},{w:81,d:40,b:1.5,bs:40,bay:9,f:3.5,wide:1,band:1,dm:1},{w:79,d:44,b:.7,bs:44,bay:2,f:3.4,dm:1},{w:79,d:44,b:.3,bs:40,bay:1,f:3.1},{w:80,d:44,b:.5,bs:40,bay:2,f:3.2},{w:1,d:44,b:.8,bs:40,bay:9,f:3.4,dm:1},{w:82,d:44,b:1.7,bs:44,bay:0,f:3.3,rail:1},{w:82,d:44,b:1.4,bs:44,bay:0,f:3.2,rail:1},{w:44,d:33,b:.9,bs:43,bay:0,f:3.2,rail:1,par:1},{w:1,d:40,b:.3,bs:1,bay:1,f:3},{w:1,d:40,b:.3,bs:1,bay:1,f:3,dm:1},{w:81,d:40,b:.3,bs:42,bay:0,f:3}],tri=(a,b,c,s)=>raw([...a,...b,...c],s);const cub=(F,a,b,o,O,y,Y,s)=>{F.box(a,b,o,O,y,Y,s);F.q(b,a,o,y,Y,s)};

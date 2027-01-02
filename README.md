@@ -49,6 +49,8 @@ The steps, terrace and retaining wall at the two street corners of St James' Par
 
 The ruined lead mill on Skinnerburn Road and the houses of Cormorant Drive, Dunston Promenade and Collingwood Terrace are placed by `build/mill.py` and drawn by `build/mill.js`; Rose Street and the estate behind it are traced from the height survey by `build/teams.py`.
 
+Arthur's Hill is traced from the height survey by `build/arthur_trace.py` (run by hand) and placed by `build/arthur.py`. The street names shown by the Street names button were read off the OpenStreetMap picture, corrected by hand in `build/street_fix.json` and placed by `build/streets.py`.
+
 ## The website loads in pieces
 
 The map visitors see (`docs/`) is the finished model cut into 420 m squares, so that a browser fetches only what is near, with a rough uncoloured sketch of the surrounding city beyond a dashed line. `build/g.sh` makes the model in one piece in `docs/whole/`; `build/segments/` then cuts it up: `dumpt.py` runs the model once and saves its shapes, `bake.py` packs them (with the surround from `sketch.py`, which needs the survey files), and `page.py` makes the page around `stream.js` and `work.js`. The roads in the surround are in `sketch_roads.json`, traced from OpenStreetMap by `trace_roads.py`. `docs/test/` only forwards old links to the main page.

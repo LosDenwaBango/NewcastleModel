@@ -1,0 +1,410 @@
+{
+"Nood Road": null,
+"Hiafield Street": null,
+"Hiafveld Street": null,
+"Oale Green": null,
+"Wington Road": null,
+"Luxor Row": null,
+"Street West": null,
+"Nat West": null,
+"Lane Bridge": null,
+"Road Bridge": null,
+"The Bridge": null,
+"New Bridge": null,
+"Camima Street": null,
+"Banks Road": null,
+"Cails Yard": null,
+"North East": null,
+"North Side": null,
+"North West Side": null,
+"Road West": null,
+"Ve Green": null,
+"The Chare": null,
+"The Garth": null,
+"The View": null,
+"Street": null,
+"Road": null,
+"Place": null,
+"Terrace": null,
+"Court": null,
+"Square": null,
+"Bridge": null,
+"Bank": null,
+"Chare": null,
+"Crescent": null,
+"Drive": null,
+"Gardens": null,
+"Garth": null,
+"Gate": null,
+"Green": null,
+"Grove": null,
+"Market": null,
+"Newgate": null,
+"North": null,
+"South": null,
+"West": null,
+"East": null,
+"Parade": null,
+"Stairs": null,
+"Steps": null,
+"Villas": null,
+"Boulevard": null,
+"Lane": null,
+"Row": null,
+"Way": null,
+"Walk": null,
+"Avenue": null,
+"Hill": null,
+"Yard": null,
+"View": null,
+"Wynd": null,
+"Mews": null,
+"Pass": null,
+"Edge": null,
+"Link": null,
+"Broadway": null,
+"Terrace Place": null,
+"North Road": null,
+"Andrews Street": null,
+"George's Way": null,
+"Edward's Walk": null,
+"Nicholas Street": null,
+"Motorway": null,
+"Dale Street": null,
+"Park View West": null,
+"Falconar's Court": null,
+"Motorway East": null,
+"North Street East": null,
+"Askew Ro Road": "Askew Road",
+"Coliery Road": "Colliery Road",
+"Nevile Street": "Neville Street",
+"Nevime Street": "Neville Street",
+"Mary's Place": "Saint Mary's Place",
+"Mgibourne Street": "Melbourne Street",
+"Savile Place": "Saville Place",
+"Westgab Road": "Westgate Road",
+"Alblon Yard": "Albion Yard",
+"Amstrong Lane": "Armstrong Lane",
+"Back Goldspiok Lane": "Back Goldspink Lane",
+"Back New Bnidge Street": "Back New Bridge Street",
+"Beigrave Parade": "Belgrave Parade",
+"Britannla Place": "Britannia Place",
+"Cambrsridge Street": "Cambridge Street",
+"Chariotte Close": "Charlotte Close",
+"Ciaremont Street": "Claremont Street",
+"Ciarewood Court": "Clarewood Court",
+"Colege Lane": "College Lane",
+"Couithards Lane": "Coulthards Lane",
+"Couthard's Lane": "Coulthards Lane",
+"Great North": "Great North Road",
+"Int Bede's Drive": "Saint Bede's Drive",
+"Nevonshire Terrace": "Devonshire Terrace",
+"Northumberiand Street": "Northumberland Street",
+"Oid Eldon Square": "Old Eldon Square",
+"Old Duiham Road": "Old Durham Road",
+"Phifip Place": "Philip Place",
+"Phiip Place": "Philip Place",
+"Phitip Place": "Philip Place",
+"Raihway Street": "Railway Street",
+"Raihway Terrace": "Railway Terrace",
+"Rear Westgote Road": "Rear Westgate Road",
+"Sth Avenue": "South Avenue",
+"Summerhi W Terrace": "Summerhill Terrace",
+"Summerhil Terrace": "Summerhill Terrace",
+"Summerhiw Terrace": "Summerhill Terrace",
+"Summerhw Terrace": "Summerhill Terrace",
+"Summerhil Street": "Summerhill Street",
+"Summerhis Street": "Summerhill Street",
+"Swinbume Street": "Swinburne Street",
+"Swinburme Street": "Swinburne Street",
+"Tanrworth Road": "Tamworth Road",
+"Tanworth Road": "Tamworth Road",
+"Tertace Place": null,
+"Tindat Street": "Tindal Street",
+"Waiter Terrace": "Walker Terrace",
+"Walter Terrace": "Walker Terrace",
+"Wellestey Terrace": "Wellesley Terrace",
+"Westgate Hil Terrace": "Westgate Hill Terrace",
+"Wifred Street": "Wilfred Street",
+"Windmil Court": "Windmill Court",
+"Grey Street": [
+"Grey Street",
+1
+],
+"Grainger Street": [
+"Grainger Street",
+1
+],
+"Clayton Street": [
+"Clayton Street",
+1
+],
+"Blackett Street": [
+"Blackett Street",
+1
+],
+"Northumberland Street": [
+"Northumberland Street",
+1
+],
+"John Dobson Street": [
+"John Dobson Street",
+1
+],
+"Pilgrim Street": [
+"Pilgrim Street",
+1
+],
+"Dean Street": [
+"Dean Street",
+1
+],
+"Quayside": [
+"Quayside",
+1
+],
+"Stowell Street": [
+"Stowell Street",
+1
+],
+"Forth Street": [
+"Forth Street",
+1
+],
+"Stanhope Street": [
+"Stanhope Street",
+1
+],
+"Fenham Road": [
+"Fenham Road",
+1
+],
+"Heaton Park Road": [
+"Heaton Park Road",
+1
+],
+"Westmorland Road": [
+"Westmorland Road",
+1
+],
+"Claremont Road": [
+"Claremont Road",
+1
+],
+"Richardson Road": [
+"Richardson Road",
+1
+],
+"Skinnerburn Road": [
+"Skinnerburn Road",
+1
+],
+"Bensham Road": [
+"Bensham Road",
+1
+],
+"Coatsworth Road": [
+"Coatsworth Road",
+1
+],
+"Saltmeadows Road": [
+"Saltmeadows Road",
+1
+],
+"South Shore Road": [
+"South Shore Road",
+1
+],
+"Queen Victoria Road": [
+"Queen Victoria Road",
+1
+],
+"Hawks Road": [
+"Hawks Road",
+1
+],
+"High Street": [
+"High Street",
+1
+],
+"West Street": [
+"West Street",
+1
+],
+"Rose Street": [
+"Rose Street",
+1
+],
+"Hunter's Road": [
+"Hunter's Road",
+1
+],
+"Old Durham Road": [
+"Old Durham Road",
+1
+],
+"Osborne Road": [
+"Osborne Road",
+1
+],
+"Shields Road West": [
+"Shields Road West",
+1
+],
+"Side": [
+"Side",
+1
+],
+"Mill Road": [
+"Mill Road",
+1
+],
+"Quarryfield Road": [
+"Quarryfield Road",
+1
+],
+"Askew Road West": [
+"Askew Road West",
+1
+],
+"Newington Road": [
+"Newington Road",
+1
+],
+"Market Street": [
+"Market Street",
+1
+],
+"Sandhill": [
+"Sandhill",
+1
+],
+"Haymarket": [
+"Haymarket",
+1
+],
+"Leazes Park Road": [
+"Leazes Park Road",
+1
+],
+"Strawberry Place": [
+"Strawberry Place",
+1
+],
+"Saint Mary's Place": [
+"Saint Mary's Place",
+1
+],
+"Trinity Square": [
+"Trinity Square",
+1
+],
+"Colliery Road": [
+"Colliery Road",
+1
+],
+"Ouseburn Road": [
+"Ouseburn Road",
+1
+],
+"Lime Street": [
+"Lime Street",
+1
+],
+"Great North Road": [
+"Great North Road",
+1
+],
+"Redheugh Bridge Road": [
+"Redheugh Bridge Road",
+1
+],
+"Helmsley Road": [
+"Helmsley Road",
+1
+],
+"Warwick Street": [
+"Warwick Street",
+1
+],
+"Beaconsfield Street": [
+"Beaconsfield Street",
+1
+],
+"Brighton Grove": [
+"Brighton Grove",
+1
+],
+"Tower Street": [
+"Tower Street",
+1
+],
+"Melbourne Street": [
+"Melbourne Street",
+1
+],
+"Arena Way": [
+"Arena Way",
+1
+],
+"Northumberland Road": [
+"Northumberland Road",
+1
+],
+"King's Road": [
+"King's Road",
+1
+],
+"Grantham Road": [
+"Grantham Road",
+1
+],
+"Swing Bridge": [
+"Swing Bridge",
+1
+],
+"Railway Street": [
+"Railway Street",
+2
+],
+"Regent Street": [
+"Regent Street",
+2
+],
+"Regent Terrace": [
+"Regent Terrace",
+2
+],
+"Ord Street": [
+"Ord Street",
+2
+],
+"Charles Street": [
+"Charles Street",
+2
+],
+"Railway Terrace": [
+"Railway Terrace",
+2
+],
+"Collingwood Street": [
+"Collingwood Street",
+0
+],
+"Neville Street": [
+"Neville Street",
+0
+],
+"The Green": null,
+"The Quayside": null,
+"The Gate": null,
+"The Mews": null,
+"Central Motorwoy East": "Central Motorway East",
+"Centrar Motorway East": "Central Motorway East",
+"Centrat Motorway East": "Central Motorway East",
+"Meibourne Street": "Melbourne Street",
+"St James' Boulevard": "St James Boulevard",
+"Wanwick Street": "Warwick Street",
+"Westmoriand Road": "Westmorland Road",
+"Dobson Street": null
+}
