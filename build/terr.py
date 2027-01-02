@@ -47,6 +47,8 @@ ROWS=[
 ('Winchester Terrace',7,7,[(-1451,-281),(-1440.5,-343)])]
 ROWS+=[(a,b,c,[tuple(q) for q in d]) for a,b,c,d in json.load(open('heaton.json'))]     # traced by heaton.py
 ROWS+=[(a,b,c,[tuple(q) for q in d]) for a,b,c,d in json.load(open('arthur_rows.json'))]     # traced by arthur_trace.py
+ROWS+=[(a,b,c,[tuple(q) for q in d]) for a,b,c,d in json.load(open('gateshead_rows.json'))]     # traced by area_trace.py
+ROWS+=[('Walker Terrace',13,13.4,[(99.5,765.5),(9,808)]),('Regent Terrace',12,7.4,[(57.5,862),(192.5,797.5)])]
 LONG={'Jesmond Road West, south':1,'Ravensworth Terrace east':1,'Winchester Terrace':0}     # rows that ran off my survey picture: follow the roof to its end
 def along(P,n):
     P=np.array(P,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];T=np.linspace(0,t[-1],n+1);return np.c_[np.interp(T,t,P[:,0]),np.interp(T,t,P[:,1])],t[-1]

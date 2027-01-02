@@ -28,9 +28,9 @@ const q=Math.min(L,dep)/2+.38,wide=L>=dep,h=.4,A=p(-h,h,e),B=p(L+h,h,e),Cc=p(L+h
 if(wide){quad4(A,B,U,V_,c);quad4(Cc,Dd,V_,U,c);tri(B,Cc,V_,c);tri(Dd,A,U,c)}else{tri(A,B,U,c);quad4(B,Cc,U,V_,c);tri(Cc,Dd,V_,c);quad4(Dd,A,V_,U,c)}return}
 const w=L/n,hip=kind==2,roof=hip?(tone?45:6):tone?45:RF[ri%3],h=.35,two=e-gr>3.9,br=i=>tone?[1,81,45][tone-1]:hip?1:BR[((i>>1)+ri)%4];for(let i=0;i<n;i++){const a=i*w,b=a+w,s=br(i),fl=i%2,X=t=>fl?b-t*w:a+t*w;F.q(a,b,0,lo,e,s);K.q(L-b,L-a,0,lo,e,s);
 const wd=p=>Math.min(p,w*.36);F.q(X(.24)-.62,X(.24)+.62,.05,gr,gr+2.25,33);F.q(X(.24)-.47,X(.24)+.47,.08,gr+.05,gr+2.1,[31,16,59,20,24,77][(i*5+ri)%6]);
-F.box(X(.24)-.85,X(.24)+.85,0,.95,gr+2.38,gr+2.52,33);win(F,X(.68),gr+.85,wd(1.9),1.25);if(two)for(const t of[.26,.72])win(F,X(t),e-1.75,wd(1.25),1.15);
+F.box(X(.24)-.85,X(.24)+.85,0,.95,gr+2.38,gr+2.52,33);win(F,X(.68),gr+.85,wd(1.9),1.25);if(two)for(const t of[.26,.72])win(F,X(t),e-1.75,wd(1.25),1.15);if(e-gr>7.3)for(const t of[.26,.72])win(F,X(t),(gr+.85+e-1.75)/2+.1,wd(1.25),1.15);
 near(()=>{F.q(a,b,.03,lo,gr+.35,42);if(two&&!hip)F.q(a,b,.04,gr+2.72,gr+2.88,40);F.q(a-.05,a+.05,.09,gr,e-.1,33);for(const o of[-.05,.05])F.box(a-.04+o,a+.04+o,-.1,0,gr,gr+.1,33)});
-K.q(L-X(.7)-.95,L-X(.7)+.95,.06,gr+.1,gr+2.15,33);K.q(L-X(.7)-.85,L-X(.7)+.85,.09,gr+.15,gr+2.05,22);win(K,L-X(.25),gr+1,1,1.05);if(two)for(const t of[.27,.73])win(K,L-X(t),e-1.7,wd(1.15),1.1);
+K.q(L-X(.7)-.95,L-X(.7)+.95,.06,gr+.1,gr+2.15,33);K.q(L-X(.7)-.85,L-X(.7)+.85,.09,gr+.15,gr+2.05,22);win(K,L-X(.25),gr+1,1,1.05);if(two)for(const t of[.27,.73])win(K,L-X(t),e-1.7,wd(1.15),1.1);if(e-gr>7.3)for(const t of[.27,.73])win(K,L-X(t),(gr+1+e-1.7)/2+.1,wd(1.15),1.1);
 if(!tone)near(()=>{const u=K.P(L-a,0),v=K.P(L-a,6);sheer(u,v,lo,gr+1.6,20);sheer(v,u,lo,gr+1.6,20);const c=K.P(L-b,6);sheer(c,v,lo,gr+1.6,20);sheer(v,c,lo,gr+1.6,20);if(i==n-1){const d=K.P(0,0);sheer(c,d,lo,gr+1.6,20);sheer(d,c,lo,gr+1.6,20)}});
 // a gable facing the street, and one at the back
 if(gab.includes(i))for(const[G,u]of[[F,a],[K,L-b]]){const c=u+w/2,t=Math.min(r-.15,e+w*.5),P=(x,o,y)=>v3(G.P(x,o),y);G.box(u+.1,u+w-.1,0,.5,lo,e,s);tri(P(u+.1,.5,e),P(u+w-.1,.5,e),P(c,.5,t),s);win(G,c,e-1.75,1.5,1.25,.5);win(G,c,gr+.85,1.5,1.25,.5);const bk=-dep/2*(t-e)/(r-e);
